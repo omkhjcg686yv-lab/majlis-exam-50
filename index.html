@@ -113,14 +113,56 @@ function isLooseMath(ch){
   var plain = ch.replace(/<[^>]*>/g,'').replace(/\u0640/g,'');
   return /[\u00b2\u00b3\u00b9\u2070-\u207f\u2080-\u209c\/]/.test(plain);
 }
+/* مقطع Σ كامل — من الرمز إلى نهاية حدّه — يُعزل قطعة واحدة */
+function isolateSigma(html){
+  var out = '', i = 0, store = [];
+  while(i < html.length){
+    if(html[i] !== '\u03a3'){ out += html[i++]; continue; }
+    var j = i + 1;
+    while(j < html.length && /\s/.test(html[j])) j++;
+    if(html[j] !== '('){ out += html[i++]; continue; }
+    var depth = 0, k = j;
+    for(; k < html.length; k++){
+      if(html[k] === '(') depth++;
+      else if(html[k] === ')'){ depth--; if(depth === 0){ k++; break; } }
+    }
+    /* الحد بعد الأقواس: كتلة بلا مسافة، مع احتساب الأقواس المتداخلة */
+    var m = k;
+    while(m < html.length && /\s/.test(html[m])) m++;
+    var term = m, d2 = 0;
+    for(; term < html.length; term++){
+      var c = html[term];
+      if(c === '(') d2++;
+      else if(c === ')'){ if(d2 === 0) break; d2--; }
+      else if(d2 === 0 && /[\s\u060c.،؟!]/.test(c)) break;
+    }
+    /* «= ٥٠» بعد المقطع تبقى معه، فلا تنفصل الإشارة عن الرمز */
+    var eq = term;
+    while(eq < html.length && /\s/.test(html[eq])) eq++;
+    if(html[eq] === '='){
+      var t2 = eq + 1;
+      while(t2 < html.length && /\s/.test(html[t2])) t2++;
+      while(t2 < html.length && !/[\s\u060c.،؟!]/.test(html[t2])) t2++;
+      term = t2;
+    }
+    var slice = html.slice(i, Math.max(k, term)).replace(/\s+$/, '');
+    store.push('<bdo class="math" dir="ltr">' + slice + '</bdo>');
+    out += '@@S' + (store.length - 1) + '@@';
+    i = i + slice.length;
+  }
+  return {html: out, store: store};
+}
 function mathize(html, loose){
   if(html==null) return html;
+  var sig = isolateSigma(String(html));
+  html = sig.html;
   var parts = String(html).split(/(\s+)/);
   var toks = [], kinds = [];
   parts.forEach(function(ch){
     if(ch==='') return;
     toks.push(ch);
     if(/^\s+$/.test(ch)) kinds.push('space');
+    else if(/^@@S\d+@@$/.test(ch)) kinds.push('text');   /* مقطع Σ معزول سلفًا */
     else if(CONNECTORS[ch]) kinds.push('conn');
     else if(isMathChunk(ch) && (!loose || isLooseMath(ch))) kinds.push('math');
     else kinds.push('text');
@@ -140,7 +182,8 @@ function mathize(html, loose){
   }
   flush();
   /* لا يبدأ سطر بـ «=»: نلصقها بما قبلها */
-  return out.join('').replace(/ = /g, '\u00a0= ');
+  var done = out.join('').replace(/ = /g, '\u00a0= ');
+  return done.replace(/@@S(\d+)@@/g, function(_, n){ return sig.store[+n]; });
 }
 function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
 var view=document.getElementById("view"), nav=document.getElementById("nav"),
