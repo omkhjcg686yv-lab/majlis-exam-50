@@ -171,7 +171,8 @@ function renderResult(){
   DATA.forEach(function(q,i){ if(answers[i]===q.answer) score++; });
   view.innerHTML="";
   var s = el("div","score");
-  s.appendChild(el("div","big", ar(score) + " / " + ar(DATA.length)));
+  var big = el("div","big"); big.innerHTML = '<bdo dir="ltr">' + ar(score) + " / " + ar(DATA.length) + '</bdo>';
+  s.appendChild(big);
   s.appendChild(el("div","sub", "أجبت صحيحًا عن " + ar(score) + " من " + ar(DATA.length) + " — النسبة " + ar(Math.round(score/DATA.length*100)) + "٪"));
   view.appendChild(s);
   DATA.forEach(function(q,i){
@@ -187,11 +188,12 @@ function renderResult(){
     var r1 = el("div","row " + (ok?"ok":"bad"));
     r1.appendChild(el("div","k","إجابتك"));
     var v1 = el("div","v");
-    v1.innerHTML = answers[i]===null ? "لم تُجب" : mathize(LETTERS[answers[i]] + ") " + q.options[answers[i]]);
+    v1.innerHTML = answers[i]===null ? "لم تُجب"
+      : LETTERS[answers[i]] + ") " + mathize(q.options[answers[i]]);
     r1.appendChild(v1); card.appendChild(r1);
     var r2 = el("div","row ok");
     r2.appendChild(el("div","k","الصحيحة"));
-    var v2 = el("div","v"); v2.innerHTML = mathize(LETTERS[q.answer] + ") " + q.options[q.answer]);
+    var v2 = el("div","v"); v2.innerHTML = LETTERS[q.answer] + ") " + mathize(q.options[q.answer]);
     r2.appendChild(v2); card.appendChild(r2);
     var ex=el("div","exp"); ex.innerHTML=mathize(q.explain); card.appendChild(ex);
     view.appendChild(card);
