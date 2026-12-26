@@ -111,7 +111,9 @@ function isMathChunk(ch){
 function isLooseMath(ch){
   if(/<(sub|sup)>/i.test(ch)) return true;
   var plain = ch.replace(/<[^>]*>/g,'').replace(/\u0640/g,'');
-  return /[\u00b2\u00b3\u00b9\u2070-\u207f\u2080-\u209c\/]/.test(plain);
+  if(/[\u00b2\u00b3\u00b9\u2070-\u207f\u2080-\u209c\/]/.test(plain)) return true;
+  /* العدد السالب يحتاج عزلًا وإلا انقلبت الإشارة */
+  return /[\u2212-]\s*[\u0660-\u06690-9]/.test(plain) || /[\u0660-\u06690-9]\s*[\u2212-]/.test(plain);
 }
 function mathize(html, loose){
   if(html==null) return html;
