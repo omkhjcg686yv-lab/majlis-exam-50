@@ -108,7 +108,12 @@ function isMathChunk(ch){
   if(bare && bare !== plain && VAR.test(bare)) return true;
   return MATH_RE.test(plain);
 }
-function mathize(html){
+function isLooseMath(ch){
+  if(/<(sub|sup)>/i.test(ch)) return true;
+  var plain = ch.replace(/<[^>]*>/g,'').replace(/\u0640/g,'');
+  return /[\u00b2\u00b3\u00b9\u2070-\u207f\u2080-\u209c\/]/.test(plain);
+}
+function mathize(html, loose){
   if(html==null) return html;
   var parts = String(html).split(/(\s+)/);
   var toks = [], kinds = [];
@@ -117,7 +122,8 @@ function mathize(html){
     toks.push(ch);
     if(/^\s+$/.test(ch)) kinds.push('space');
     else if(CONNECTORS[ch]) kinds.push('conn');
-    else kinds.push(isMathChunk(ch) ? 'math' : 'text');
+    else if(isMathChunk(ch) && (!loose || isLooseMath(ch))) kinds.push('math');
+    else kinds.push('text');
   });
   /* الواصل (و، ،) يصير رياضيًا فقط إن كان بين مقطعين رياضيَّين */
   for(var i=0;i<toks.length;i++){
@@ -198,7 +204,7 @@ function renderResult(){
     r2.appendChild(el("div","k","الصحيحة"));
     var v2 = el("div","v"); v2.innerHTML = LETTERS[q.answer] + ") " + mathize(q.options[q.answer]);
     r2.appendChild(v2); card.appendChild(r2);
-    var ex=el("div","exp"); ex.innerHTML=mathize(q.explain); card.appendChild(ex);
+    var ex=el("div","exp"); ex.innerHTML=mathize(q.explain, true); card.appendChild(ex);
     view.appendChild(card);
   });
   prevB.disabled=true; nextB.textContent="إعادة الامتحان";
