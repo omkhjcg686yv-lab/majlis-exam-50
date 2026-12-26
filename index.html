@@ -139,7 +139,8 @@ function mathize(html, loose){
     if(kinds[j]==='math'){ run.push(toks[j]); } else { flush(); out.push(toks[j]); }
   }
   flush();
-  return out.join('');
+  /* لا يبدأ سطر بـ «=»: نلصقها بما قبلها */
+  return out.join('').replace(/ = /g, '\u00a0= ');
 }
 function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
 var view=document.getElementById("view"), nav=document.getElementById("nav"),
