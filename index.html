@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>امتحان شامل — ٥٠ سؤالًا اختيار من متعدد</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1b2430; --muted:#6b7684;
+  --line:#e3e7ec; --brand:#0f766e; --brand-soft:#e6f4f1;
+  --ok:#1a7f4b; --ok-soft:#e8f6ee; --bad:#b4232c; --bad-soft:#fdeceb;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#12161c;--card:#1a2027;--ink:#e9edf2;--muted:#9aa5b1;--line:#2a323c;
+        --brand:#4fd1c5;--brand-soft:#12312f;--ok:#66d19e;--ok-soft:#122a1f;--bad:#ff8a8a;--bad-soft:#2e1618;}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+  font-size:17px; line-height:1.95;
+  padding:14px 14px calc(150px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:760px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
+.title{font-size:16px;font-weight:700;color:var(--muted)}
+.count{font-size:15px;font-weight:700;color:var(--brand);background:var(--brand-soft);
+  padding:4px 12px;border-radius:999px;white-space:nowrap}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .25s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 15px;
+  box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.qhead{display:flex;gap:8px;align-items:baseline;margin-bottom:8px}
+.qnum{color:var(--muted);font-size:14px;font-weight:700;white-space:nowrap}
+.stem{font-size:18px;font-weight:600;line-height:2;margin:0 0 14px;white-space:normal;word-break:break-word}
+.opts{display:grid;gap:9px}
+.opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:right;
+  background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;
+  font:inherit;font-size:17px;color:var(--ink);cursor:pointer;line-height:1.85}
+.opt .lbl{flex:0 0 26px;height:26px;border-radius:50%;background:var(--bg);border:1.5px solid var(--line);
+  display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--muted);margin-top:4px}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+.opt.sel .lbl{background:var(--brand);border-color:var(--brand);color:#fff}
+.opt .txt{flex:1}
+.nav{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:9}
+.nav .wrap{display:flex;gap:10px;width:100%}
+button.primary,button.ghost{font:inherit;font-weight:700;border-radius:12px;padding:12px 16px;cursor:pointer;border:1.5px solid transparent}
+button.primary{background:var(--brand);color:#fff;flex:1}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line);flex:0 0 auto}
+button:disabled{opacity:.45;cursor:default}
+.score{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;text-align:center;margin-bottom:14px}
+.score .big{font-size:40px;font-weight:800;color:var(--brand);line-height:1.3}
+.score .sub{color:var(--muted);font-size:15px}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.rev .stem{font-size:17px;margin-bottom:10px}
+.row{display:flex;gap:8px;font-size:16px;padding:7px 0;border-top:1px dashed var(--line);align-items:flex-start}
+.row:first-of-type{border-top:0}
+.row .k{flex:0 0 84px;color:var(--muted);font-size:14px;font-weight:700;padding-top:2px}
+.row.ok .v{color:var(--ok);font-weight:700}
+.row.bad .v{color:var(--bad);font-weight:700}
+.exp{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px;margin-top:10px;color:var(--ink)}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;margin-inline-start:6px}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.intro{color:var(--muted);font-size:15px;margin:0 0 14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">امتحان شامل — اختيار من متعدد</div>
+    <div class="count" id="count"></div>
+  </header>
+  <div class="bar"><i id="bar"></i></div>
+  <p class="intro" id="intro">٥٠ سؤالًا. اختر إجابة واحدة لكل سؤال، ويمكنك الرجوع لأي سؤال قبل التسليم. عند التسليم تظهر الدرجة ومراجعة كل سؤال مع شرح الإجابة.</p>
+  <div id="view"></div>
+</div>
+<div class="nav" id="nav">
+  <div class="wrap">
+    <button class="ghost" id="prev">السابق</button>
+    <button class="primary" id="next">التالي</button>
+  </div>
+</div>
+<script>
+var DATA = [{"exam": "الامتحان الشامل السادس", "q": 1, "stem": "المعادلة التربيعية التي جذراها ٢ و ٣− هي:", "options": ["س² − س − ٦ = ٠", "س² + س + ٦ = ٠", "س² + س − ٦ = ٠", "س² − س + ٦ = ٠"], "answer": 2, "explain": "مجموع الجذرين = ٢ + (−٣) = −١ وحاصل ضربهما = −٦، فالمعادلة س² − (المجموع) س + (الضرب) = ٠ أي س² + س − ٦ = ٠."}, {"exam": "الامتحان الشامل السادس", "q": 2, "stem": "المستقيمات التي معادلتها س + ص − ٣ + ك(٢س − ص + ١) = ٠ حيث ك عدد حقيقي تمر جميعها بنقطة ثابتة. إحداثيا هذه النقطة هما:", "options": ["(٤/٣ ، ٥/٣)", "(٣ ، ٠)", "(١ ، ٢)", "(٢/٣ ، ٧/٣)"], "answer": 3, "explain": "نضع معاملي ك يساويان صفرًا: س + ص = ٣ و ٢س − ص = −١، وبالحل نحصل على س = ٢/٣ و ص = ٧/٣."}, {"exam": "الامتحان الشامل السادس", "q": 3, "stem": "المتطابقة (س² − ص²)/(س + ص) = س − ص صحيحة بشرط:", "options": ["س ≠ ص", "س ≠ ٠ و ص ≠ ٠", "س ≠ −ص", "لكل س، ص دون قيود"], "answer": 2, "explain": "الاختصار يحتاج ألا يكون المقام صفرًا: س + ص ≠ ٠ أي س ≠ −ص."}, {"exam": "الامتحان الشامل السادس", "q": 4, "stem": "المتتابعة الحسابية أ<sub>ن</sub> = (٣ن − ١)/٢ . قيمة أ₁ تساوي:", "options": ["−١/٢", "١", "٢", "٣/٢"], "answer": 1, "explain": "نعوّض ن = ١: أ₁ = (٣ − ١)/٢ = ٢/٢ = ١."}, {"exam": "الامتحان الشامل السادس", "q": 5, "stem": "في تحليل س³ − ٦س² + ١١س − ٦ = (س − ٣)(س² + أ س + ب) ، قيمة ب تساوي:", "options": ["−٢", "٣", "−٣", "٢"], "answer": 3, "explain": "بقسمة كثيرة الحدود على (س − ٣) نحصل على س² − ٣س + ٢، إذن ب = ٢ (والحد الثابت −٣ × ٢ = −٦ ✓)."}, {"exam": "الامتحان الشامل السادس", "q": 6, "stem": "المستقيم ص = ٢س + ك يقطع الدائرة س² + ص² = ٥ في نقطتين مختلفتين. فإن قيم ك هي:", "options": ["٠ < ك < ٥", "−٥ < ك < ٥", "٥ < ك", "−√٥ < ك < √٥"], "answer": 1, "explain": "نعوّض ص = ٢س + ك في معادلة الدائرة فنحصل على ٥س² + ٤ك س + ك² − ٥ = ٠، وللحصول على حلين مختلفين يجب أن يكون المميز موجبًا: ١٦ك² − ٢٠(ك² − ٥) > ٠ أي ١٠٠ − ٤ك² > ٠، إذن −٥ < ك < ٥."}, {"exam": "الامتحان الشامل السادس", "q": 7, "stem": "بسّط المقدار (س³ − ٨)/(س² − ٤) × (س + ٢)/(س² + ٢س + ٤) :", "options": ["س − ٢", "١", "(س + ٢)/(س − ٢)", "(س − ٢)/(س + ٢)"], "answer": 1, "explain": "نحلل: س³ − ٨ = (س − ٢)(س² + ٢س + ٤) و س² − ٤ = (س − ٢)(س + ٢)، وبالاختصار يبقى ١."}, {"exam": "الامتحان الشامل السادس", "q": 8, "stem": "ما مجموع  Σ (من ك = ٠ إلى ٤) ٢^ك ؟", "options": ["٣١", "٣٢", "٣٠", "١٥"], "answer": 0, "explain": "المجموع = ٢⁰ + ٢¹ + ٢² + ٢³ + ٢⁴ = ١ + ٢ + ٤ + ٨ + ١٦ = ٣١."}, {"exam": "الامتحان الشامل السادس", "q": 9, "stem": "أصغر عدد صحيح موجب ك يجعل جذري المعادلة ٢س² + ك س + ك = ٠ حقيقيين هو:", "options": ["٨", "٤", "٢", "١٦"], "answer": 0, "explain": "الجذور حقيقية عندما يكون المميز ≥ ٠: ك² − ٨ك ≥ ٠ أي ك(ك − ٨) ≥ ٠، فأصغر قيمة موجبة هي ك = ٨."}, {"exam": "الامتحان الشامل السادس", "q": 10, "stem": "على خط الأعداد، النقطة A = −٥، والنقطة م = ١ تقسم القطعة AB من الداخل بحيث مB : مA = ٣ : ٢. فإن إحداثي B يساوي:", "options": ["٥", "١٠", "−١٠", "٧"], "answer": 1, "explain": "بما أن م تقسم AB داخليًا بنسبة ٣ : ٢ فإن م = (٢B + ٣A)/٥، أي ١ = (٢B − ١٥)/٥ ومنها ٢B = ٢٠ فـ B = ١٠."}, {"exam": "الامتحان الشامل السادس", "q": 11, "stem": "إذا كان س + ١/س = ٣ فإن قيمة س² + ١/س² تساوي:", "options": ["٩", "١١", "٧", "٥"], "answer": 2, "explain": "نربّع الطرفين: (س + ١/س)² = ٩ أي س² + ٢ + ١/س² = ٩، إذن س² + ١/س² = ٧."}, {"exam": "الامتحان الشامل السادس", "q": 12, "stem": "في إثبات ٢ + ٤ + ⋯ + ٢ن = ن(ن + ١) بالاستقراء، عند التحقق من ن = ١ يكون الطرفان:", "options": ["١ = ١", "٢ = ٢", "٤ = ٢", "٢ = ٤"], "answer": 1, "explain": "عند ن = ١: الطرف الأيسر = ٢، والطرف الأيمن = ١ × (١ + ١) = ٢، فالطرفان ٢ = ٢."}, {"exam": "الامتحان الشامل السادس", "q": 13, "stem": "إذا كان (أ + ب ت)² = ٥ + ١٢ت حيث أ، ب ∈ ح فإن أحد الزوجين المرتبين (أ، ب) هو:", "options": ["(٢ ، ٣)", "(٣ ، ٢)", "(٣ ، −٢)", "(−٢ ، ٣)"], "answer": 1, "explain": "نفكّك: أ² − ب² = ٥ و ٢أب = ١٢ أي أب = ٦، والزوج (٣ ، ٢) يحقق ٩ − ٤ = ٥ و ٣×٢ = ٦."}, {"exam": "الامتحان الشامل السادس", "q": 14, "stem": "أوجد معادلة الدائرة التي أحد أقطارها القطعة المستقيمة الواصلة بين النقطتين A(١ ، ٢) و B(٥ ، −٤).", "options": ["(س − ٣)² + (ص + ١)² = ١٣", "(س − ٣)² + (ص + ١)² = ٥٢", "(س − ٣)² + (ص + ١)² = ٢٦", "(س + ٣)² + (ص − ١)² = ١٣"], "answer": 0, "explain": "المركز منتصف القطر: ((١+٥)/٢ ، (٢−٤)/٢) = (٣ ، −١)، ونصف القطر تربيع = (١−٣)² + (٢+١)² = ٤ + ٩ = ١٣."}, {"exam": "الامتحان الشامل السادس", "q": 15, "stem": "عدد الحدود في مفكوك (أ + ب + جـ)⁴ بعد التبسيط يساوي:", "options": ["١٢", "٨١", "٤", "١٥"], "answer": 3, "explain": "عدد الحدود = مضروب ٤+٣−١ على ٤! × (٣−١)! = ٦!/(٤!×٢!) = ١٥ حدًا."}, {"exam": "الامتحان الشامل السادس", "q": 16, "stem": "المتتابعة أ₁ = ٢ و أ<sub>ن</sub> = ن أ<sub>ن</sub>₋₁ : احسب أ₄.", "options": ["١٢", "٢٤", "٣٦", "٤٨"], "answer": 3, "explain": "نحسب حدًّا بعد حد: أ₂ = ٢×٢ = ٤، أ₃ = ٣×٤ = ١٢، أ₄ = ٤×١٢ = ٤٨."}, {"exam": "الامتحان الشامل السادس", "q": 17, "stem": "قيمة س³ − ٢س² + ٤س − ٥ عندما س = ٢ تساوي:", "options": ["−٣", "٥", "٣", "٠"], "answer": 2, "explain": "نعوّض س = ٢: ٨ − ٨ + ٨ − ٥ = ٣."}, {"exam": "الامتحان الشامل السادس", "q": 18, "stem": "طول الوتر المشترك للدائرتين س² + ص² = ١٠ و س² + ص² − ٢س − ٢ص − ٦ = ٠ يساوي:", "options": ["٢√٢", "٨", "٤√٢", "٢√١٠"], "answer": 2, "explain": "بطرح المعادلتين نحصل على الوتر المشترك: س + ص = ٢. بعد المركز (٠،٠) عن المستقيم = ٢/√٢ = √٢، فنصف الوتر = √(١٠ − ٢) = ٢√٢ والوتر = ٤√٢."}, {"exam": "الامتحان الشامل السادس", "q": 19, "stem": "إذا كان (٣س + ٣)/((س − ١)(س + ٢)) = A/(س − ١) + B/(س + ٢) لكل س، فإن قيمة B تساوي:", "options": ["٢", "−١", "١", "٣"], "answer": 2, "explain": "نضرب الطرفين في (س−١)(س+٢): ٣س + ٣ = A(س+٢) + B(س−١). وبوضع س = −٢ نحصل على −٣ = −٣B أي B = ١."}, {"exam": "الامتحان الشامل السادس", "q": 20, "stem": "إذا كان  Σ (ك=١ إلى ١٠) أ_ك = ٥٠ و  Σ (ك=١ إلى ١٠) ب_ك = ٢٠ فإن  Σ (ك=١ إلى ١٠) (٢أ_ك − ٣ب_ك) يساوي:", "options": ["١٠٠", "٠", "١٦٠", "٤٠"], "answer": 3, "explain": "المجموع = ٢ × ٥٠ − ٣ × ٢٠ = ١٠٠ − ٦٠ = ٤٠."}, {"exam": "الامتحان الشامل السادس", "q": 21, "stem": "إذا كان α، β جذري المعادلة س² − ٣س + ١ = ٠ فإن α³ + β³ =", "options": ["٢٧", "١٨", "٩", "١٤"], "answer": 1, "explain": "α + β = ٣ و αβ = ١، ومن المتطابقة α³ + β³ = (α+β)³ − ٣αβ(α+β) = ٢٧ − ٩ = ١٨."}, {"exam": "الامتحان الشامل السادس", "q": 22, "stem": "النقطة م تقع على امتداد القطعة AB خارجها بحيث مB : مA = ١ : ٢، حيث A(١ ، ١) و B(٤ ، ٧). فإن إحداثيات م هي:", "options": ["(٣ ، ٥)", "(٤ ، ٥/٢)", "(٧ ، ١٣)", "(−٧ ، −١٣)"], "answer": 2, "explain": "القسمة خارجية بنسبة مA : مB = ٢ : ١، إذن م = ٢B − A = (٨ − ١ ، ١٤ − ١) = (٧ ، ١٣)."}, {"exam": "الامتحان الشامل السادس", "q": 23, "stem": "ناتج ضرب (س² − ٤)/(س² + ٢س) في (س + ٣)/(س − ٢) بعد الاختصار يساوي:", "options": ["(س − ٣)/س", "(س + ٣)/س", "س/(س + ٣)", "(س + ٢)/س"], "answer": 1, "explain": "نحلل: س² − ٤ = (س−٢)(س+٢) و س² + ٢س = س(س+٢)، فيصبح المقدار (س−٢)/س × (س+٣)/(س−٢) = (س+٣)/س."}, {"exam": "الامتحان الشامل السادس", "q": 24, "stem": "يُعطى  Σ (ك=١ إلى ن) ١/(√(ك+١) + √ك) = √(ن+١) − ١ . قيمة المجموع عندما ن = ٣ هي:", "options": ["٠", "١", "٢", "√٣ − ١"], "answer": 1, "explain": "نعوّض ن = ٣: √٤ − ١ = ٢ − ١ = ١."}, {"exam": "الامتحان الشامل السادس", "q": 25, "stem": "المقدار (س + ١)¹⁰ عند س = ١ يساوي:", "options": ["١٠٢٤", "٥١٢", "−١٠٢٤", "١"], "answer": 0, "explain": "نعوّض: (١ + ١)¹⁰ = ٢¹⁰ = ١٠٢٤."}, {"exam": "الامتحان الشامل السادس", "q": 26, "stem": "طول الوتر الناتج من تقاطع الدائرة (س − ٢)² + (ص + ١)² = ٢٥ مع المستقيم ٤س + ٣ص = ٠ يساوي:", "options": ["٤√٦", "٢√٢٦", "١٠", "٦"], "answer": 0, "explain": "بعد المركز (٢ ، −١) عن المستقيم = |٨ − ٣|/٥ = ١، فنصف الوتر = √(٢٥ − ١) = √٢٤ = ٢√٦، والوتر = ٤√٦."}, {"exam": "الامتحان الشامل السادس", "q": 27, "stem": "إذا كان ٢س² + ٨س + ١١ = ٢(س + أ)² + ب لكل س، فإن أ + ب يساوي:", "options": ["٧", "٣", "−١", "٥"], "answer": 3, "explain": "نفكّك: ٢(س+أ)² + ب = ٢س² + ٤أ س + ٢أ² + ب، فـ ٤أ = ٨ أي أ = ٢، و ٢(٤) + ب = ١١ أي ب = ٣، إذن أ + ب = ٥."}, {"exam": "الامتحان الشامل السادس", "q": 28, "stem": "متتابعة هندسية فيها أ₁ = ٣ و ر = −٢. أوجد أ₆.", "options": ["−٩٦", "−٤٨", "٩٦", "−١٩٢"], "answer": 0, "explain": "أ₆ = أ₁ × ر⁵ = ٣ × (−٢)⁵ = ٣ × (−٣٢) = −٩٦."}, {"exam": "الامتحان الشامل السادس", "q": 29, "stem": "المعادلة التي جذورها مقلوبات جذور س³ − ٢س² + ٣س − ٤ = ٠ هي:", "options": ["٤س³ − ٣س² + ٢س − ١ = ٠", "٤س³ − ٢س² + ٣س − ٤ = ٠", "س³ − ٢س² + ٣س − ٤ = ٠", "٤س³ + ٣س² + ٢س + ١ = ٠"], "answer": 0, "explain": "نضع س = ١/ص في المعادلة: ١ − ٢ص + ٣ص² − ٤ص³ = ٠، وبضربها في −١ وترتيبها: ٤ص³ − ٣ص² + ٢ص − ١ = ٠."}, {"exam": "الامتحان الشامل السادس", "q": 30, "stem": "الدائرة س² + ص² + ٨س − ١٠ص + ك = ٠ نصف قطرها ٥ وحدات. فإن ك يساوي:", "options": ["−١٦", "٢٥", "٤١", "١٦"], "answer": 3, "explain": "المركز (−٤ ، ٥) ونصف القطر تربيع = ١٦ + ٢٥ − ك = ٢٥، إذن ك = ١٦."}, {"exam": "الامتحان الشامل السابع", "q": 1, "stem": "ناتج (٣س/(س + ١)) ÷ (٦س²/(س² − ١)) بعد الاختصار يساوي:", "options": ["(س + ١)/(٢س)", "٢س/(س − ١)", "(س − ١)/(٢س)", "(س − ١)/٢"], "answer": 2, "explain": "نحوّل القسمة ضربًا في المقلوب: ٣س/(س+١) × (س−١)(س+١)/(٦س²) = (س−١)/(٢س)."}, {"exam": "الامتحان الشامل السابع", "q": 2, "stem": "العدد ٥^ن − ١ يقبل القسمة على ٤ لكل عدد طبيعي ن. قيمة ٥³ − ١ تساوي:", "options": ["١٢٦", "١٠٠", "١٢٠", "١٢٤"], "answer": 3, "explain": "٥³ = ١٢٥، إذن ١٢٥ − ١ = ١٢٤."}, {"exam": "الامتحان الشامل السابع", "q": 3, "stem": "حاصل √(−١٨) × √(−٢) يساوي:", "options": ["٦", "−٦ت", "٦ت", "−٦"], "answer": 3, "explain": "√(−١٨) = ت√١٨ و √(−٢) = ت√٢، وحاصل الضرب = ت²√٣٦ = −٦."}, {"exam": "الامتحان الشامل السابع", "q": 5, "stem": "إذا كانت أ/ب = جـ/د = هـ/د = ك فإن (أ² + جـ² + هـ²)/(ب² + د² + د²) يساوي:", "options": ["ك²", "ك", "٢ك", "٣ك"], "answer": 0, "explain": "من التناسب: أ = ك ب، جـ = ك د، هـ = ك د. وبالتعويض في البسط يصبح ك²(ب² + د² + د²)، فيُختصر المقام ويبقى ك²."}, {"exam": "الامتحان الشامل السابع", "q": 6, "stem": "متتابعة حدها العام أ<sub>ن</sub> =  Σ (ك=١ إلى ن) ٢^ك . إذا كان أ<sub>ن</sub> يساوي القيمة ١٤ فإن العبارة الصحيحة للحد العام هي:", "options": ["٢<sup>ن</sup> − ٢", "٢<sup>ن</sup> − ١", "٢<sup>ن+١</sup> − ١", "٢<sup>ن+١</sup> − ٢"], "answer": 3, "explain": "مجموع متتابعة هندسية أ₁ = ٢ و ر = ٢: المجموع = ٢(٢<sup>ن</sup> − ١) = ٢<sup>ن+١</sup> − ٢، وعند ن = ٣ نحصل على ١٤ ✓."}, {"exam": "الامتحان الشامل السابع", "q": 7, "stem": "قيمة المقدار ٤س³ − س + ٢ عندما س = ١/٢ تساوي:", "options": ["٢", "١/٢", "٣", "٠"], "answer": 0, "explain": "نعوّض س = ١/٢: ٤(١/٨) − ١/٢ + ٢ = ١/٢ − ١/٢ + ٢ = ٢."}, {"exam": "الامتحان الشامل السابع", "q": 8, "stem": "صورة النقطة (٢ ، ٧) بالانعكاس في المستقيم ص = ١ هي:", "options": ["(٢ ، −٧)", "(٢ ، −٥)", "(−٢ ، ٥)", "(٢ ، −٦)"], "answer": 1, "explain": "الانعكاس في مستقيم أفقي يبقي الإحداثي السيني ويغيّر الصادي: صَ = ٢×١ − ٧ = −٥، فالصورة (٢ ، −٥)."}, {"exam": "الامتحان الشامل السابع", "q": 9, "stem": "عدد القيم الصحيحة للثابت ك التي تجعل س² + ك س + ٩ > ٠ لكل س ∈ ح يساوي:", "options": ["١٢", "١٠", "١٣", "١١"], "answer": 3, "explain": "المقدار موجب دائمًا إذا كان المميز سالبًا: ك² − ٣٦ < ٠ أي −٦ < ك < ٦، والأعداد الصحيحة بينهما ١١ عددًا."}, {"exam": "الامتحان الشامل السابع", "q": 10, "stem": "متتابعة حسابية فيها أ₁ = ٤ و د = −٢. مجموع أول ١٢ حدًّا منها يساوي:", "options": ["−٨٤", "٨٤", "−٦٠", "−٤٨"], "answer": 0, "explain": "مجموع المتتابعة الحسابية = (ن/٢)(٢أ₁ + (ن−١)د) = ٦(٨ − ٢٢) = −٨٤."}, {"exam": "الامتحان الشامل السابع", "q": 11, "stem": "أي المعادلات التالية يكون مجموع جذريها ٥/٣ ؟", "options": ["٣س² + ٥س + ٧ = ٠", "٣س² − ٥س + ٧ = ٠", "٣س² − ٧س + ٥ = ٠", "س² − ٥س + ٧ = ٠"], "answer": 1, "explain": "مجموع الجذرين = −(معامل س)/(معامل س²). في ٣س² − ٥س + ٧ = ٠ يكون المجموع = ٥/٣."}, {"exam": "الامتحان الشامل السابع", "q": 12, "stem": "النقط A(١ ، ٢) و B(٣ ، ٤) و C(ك ، ٠) لا تكون رؤوس مثلث (تقع على استقامة واحدة). فإن ك يساوي:", "options": ["−١", "١", "٣", "−٣"], "answer": 0, "explain": "ميل AB = (٤−٢)/(٣−١) = ١، فمعادلة المستقيم ص = س + ١. وبوضع ص = ٠ نحصل على س = −١."}, {"exam": "الامتحان الشامل السابع", "q": 13, "stem": "إذا كان أ، ب، جـ > ٠ و أ + ب + جـ = ٣ فإن أكبر قيمة للمقدار أ ب جـ هي:", "options": ["٣", "١/٣", "٩", "١"], "answer": 3, "explain": "من متباينة الوسط الحسابي والهندسي: أ ب جـ ≤ ((أ+ب+جـ)/٣)³ = ١، والمساواة تتحقق عند أ = ب = جـ = ١."}, {"exam": "الامتحان الشامل السابع", "q": 15, "stem": "الجذور التخيلية البحتة للمعادلة س⁴ + ٣س² − ٤ = ٠ هي:", "options": ["±٢", "±٢ت", "±ت", "±٤ت"], "answer": 1, "explain": "نضع ص = س² فنحصل على ص² + ٣ص − ٤ = ٠ أي (ص+٤)(ص−١) = ٠، فس² = −٤ ومنها س = ±٢ت."}, {"exam": "الامتحان الشامل السابع", "q": 16, "stem": "أوجد قيمة ك السالبة التي تجعل المسافة بين النقطة (ك ، ٠) والمستقيم ٤س − ٣ص + ١٠ = ٠ تساوي ٢ وحدة.", "options": ["٠", "٥", "−٥", "−٢"], "answer": 2, "explain": "المسافة = |٤ك + ١٠|/٥ = ٢، إذن |٤ك + ١٠| = ١٠ فإما ك = ٠ أو ك = −٥، والقيمة السالبة هي −٥."}, {"exam": "الامتحان الشامل السابع", "q": 17, "stem": "ناتج المقدار (س² + ٥س + ٦)/(س² − ٩) ÷ (س + ٢)/(س − ٣) بعد الاختصار هو:", "options": ["(س + ٣)/(س − ٣)", "س + ٣", "(س − ٣)/(س + ٣)", "١"], "answer": 3, "explain": "نحلل: س²+٥س+٦ = (س+٢)(س+٣) و س²−٩ = (س−٣)(س+٣)، وبعد تحويل القسمة ضربًا في المقلوب يُختصر كل شيء ويبقى ١."}, {"exam": "الامتحان الشامل السابع", "q": 18, "stem": "احسب  Σ (ك=٣ إلى ٦) ك² ثم حدد القيمة الصحيحة:", "options": ["٩١", "٧٠", "٨٦", "٥٥"], "answer": 2, "explain": "المجموع = ٩ + ١٦ + ٢٥ + ٣٦ = ٨٦."}, {"exam": "الامتحان الشامل السابع", "q": 19, "stem": "باستخدام القسمة التركيبية على س − ٤ للمقدار س³ − ٥س² + ٦س + ٨ يكون الباقي:", "options": ["٢", "٨", "١٦", "−١٦"], "answer": 2, "explain": "الباقي = قيمة المقدار عند س = ٤: ٦٤ − ٨٠ + ٢٤ + ٨ = ١٦."}, {"exam": "الامتحان الشامل السابع", "q": 21, "stem": "أي المقادير الآتية يكافئ  ٢/س − ٣/س² ؟", "options": ["(٢س − ٣)/س", "(٢س − ٣)/س²", "−١/س", "(٢س + ٣)/س²"], "answer": 1, "explain": "نوحّد المقامات: ٢/س − ٣/س² = (٢س − ٣)/س²."}, {"exam": "الامتحان الشامل السابع", "q": 22, "stem": "متتابعة حدها العام أ<sub>ن</sub> =  Σ (ك=١ إلى ن) (٣ك − ١). قيمة أ₄ هي:", "options": ["٢٦", "١٥", "٣٠", "٤٠"], "answer": 0, "explain": "الحدود الأربعة الأولى: ٢ ، ٥ ، ٨ ، ١١ ومجموعها ٢٦."}, {"exam": "الامتحان الشامل السابع", "q": 23, "stem": "عدد الأعداد الصحيحة م التي تجعل جذري المعادلة س² − ٢م س + م² − ٤ = ٠ مختلفي الإشارة هو:", "options": ["٣", "٢", "٤", "٥"], "answer": 0, "explain": "اختلاف الإشارة يعني أن حاصل ضرب الجذرين سالب: م² − ٤ < ٠ أي −٢ < م < ٢، فالأعداد الصحيحة هي −١ و ٠ و ١ وعددها ٣."}];
+var LETTERS = ["أ","ب","جـ","د"];
+var answers = new Array(DATA.length).fill(null);
+var idx = 0, submitted = false;
+
+function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+var view=document.getElementById("view"), nav=document.getElementById("nav"),
+    bar=document.getElementById("bar"), cnt=document.getElementById("count"),
+    intro=document.getElementById("intro"), prevB=document.getElementById("prev"), nextB=document.getElementById("next");
+
+function renderQuestion(){
+  submitted=false; nav.style.display="flex"; intro.style.display="";
+  cnt.textContent = "سؤال " + ar(idx+1) + " من " + ar(DATA.length);
+  bar.style.width = ((idx+1)/DATA.length*100) + "%";
+  view.innerHTML="";
+  var q = DATA[idx];
+  var card = el("div","card");
+  var head = el("div","qhead");
+  head.appendChild(el("div","qnum","سؤال " + ar(idx+1)));
+  card.appendChild(head);
+  var sp=el("p","stem"); sp.innerHTML=q.stem; card.appendChild(sp);
+  var opts = el("div","opts");
+  q.options.forEach(function(txt,i){
+    var b = el("button","opt" + (answers[idx]===i?" sel":""));
+    b.type="button";
+    b.appendChild(el("span","lbl", LETTERS[i]));
+    var ts=el("span","txt"); ts.innerHTML=txt; b.appendChild(ts);
+    b.onclick = function(){ answers[idx]=i; renderQuestion(); };
+    opts.appendChild(b);
+  });
+  card.appendChild(opts);
+  view.appendChild(card);
+  prevB.disabled = idx===0;
+  nextB.textContent = idx===DATA.length-1 ? "تسليم الامتحان" : "التالي";
+  window.scrollTo(0,0);
+}
+
+function renderResult(){
+  submitted=true; nav.style.display="flex"; intro.style.display="none";
+  cnt.textContent = "النتيجة"; bar.style.width="100%";
+  var score=0;
+  DATA.forEach(function(q,i){ if(answers[i]===q.answer) score++; });
+  view.innerHTML="";
+  var s = el("div","score");
+  s.appendChild(el("div","big", ar(score) + " / " + ar(DATA.length)));
+  s.appendChild(el("div","sub", "أجبت صحيحًا عن " + ar(score) + " من " + ar(DATA.length) + " — النسبة " + ar(Math.round(score/DATA.length*100)) + "٪"));
+  view.appendChild(s);
+  DATA.forEach(function(q,i){
+    var ok = answers[i]===q.answer;
+    var card = el("div","rev");
+    var h = el("div","qhead");
+    h.appendChild(el("div","qnum","سؤال " + ar(i+1)));
+    var tag = el("span","tag " + (ok?"ok":"bad"), ok?"صحيحة":"خطأ");
+    h.appendChild(tag);
+    card.appendChild(h);
+    var sp=el("p","stem"); sp.innerHTML=q.stem; card.appendChild(sp);
+    var mine = answers[i]===null ? "لم تُجب" : (LETTERS[answers[i]] + ") " + q.options[answers[i]]);
+    var r1 = el("div","row " + (ok?"ok":"bad"));
+    r1.appendChild(el("div","k","إجابتك")); r1.appendChild(el("div","v",mine));
+    card.appendChild(r1);
+    var r2 = el("div","row ok");
+    r2.appendChild(el("div","k","الصحيحة")); r2.appendChild(el("div","v", LETTERS[q.answer] + ") " + q.options[q.answer]));
+    card.appendChild(r2);
+    var ex=el("div","exp"); ex.innerHTML=q.explain; card.appendChild(ex);
+    view.appendChild(card);
+  });
+  prevB.disabled=true; nextB.textContent="إعادة الامتحان";
+  window.scrollTo(0,0);
+}
+
+nextB.onclick = function(){
+  if(submitted){ answers=new Array(DATA.length).fill(null); idx=0; renderQuestion(); return; }
+  if(idx===DATA.length-1){ renderResult(); return; }
+  idx++; renderQuestion();
+};
+prevB.onclick = function(){ if(submitted) return; if(idx>0){ idx--; renderQuestion(); } };
+renderQuestion();
+</script>
+</body>
+</html>
