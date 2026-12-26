@@ -67,7 +67,7 @@ button:disabled{opacity:.45;cursor:default}
 .tag.bad{background:var(--bad-soft);color:var(--bad)}
 .intro{color:var(--muted);font-size:15px;margin:0 0 14px}
 /* كل مقطع رياضي معزول باتجاه LTR داخل النص العربي */
-.math{direction:ltr;unicode-bidi:isolate;display:inline-block;max-width:100%}
+.math{direction:ltr;unicode-bidi:bidi-override;display:inline-block;max-width:100%}
 </style>
 </head>
 <body>
@@ -124,7 +124,7 @@ function mathize(html){
     kinds[i] = (p>=0 && n<toks.length && kinds[p]==='math' && kinds[n]==='math') ? 'math' : 'text';
   }
   var out = [], run = [];
-  function flush(){ if(run.length){ out.push('<span class="math" dir="ltr">'+run.join('')+'</span>'); run=[]; } }
+  function flush(){ if(run.length){ out.push('<bdo class="math" dir="ltr">'+run.join('')+'</bdo>'); run=[]; } }
   for(var j=0;j<toks.length;j++){
     if(kinds[j]==='space'){ if(run.length) run.push(toks[j]); else out.push(toks[j]); continue; }
     if(kinds[j]==='math'){ run.push(toks[j]); } else { flush(); out.push(toks[j]); }
