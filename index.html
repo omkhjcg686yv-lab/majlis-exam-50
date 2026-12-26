@@ -66,6 +66,8 @@ button:disabled{opacity:.45;cursor:default}
 .tag.ok{background:var(--ok-soft);color:var(--ok)}
 .tag.bad{background:var(--bad-soft);color:var(--bad)}
 .intro{color:var(--muted);font-size:15px;margin:0 0 14px}
+/* كل مقطع رياضي معزول باتجاه LTR داخل النص العربي */
+.math{direction:ltr;unicode-bidi:isolate;display:inline-block;max-width:100%}
 </style>
 </head>
 <body>
@@ -91,6 +93,45 @@ var answers = new Array(DATA.length).fill(null);
 var idx = 0, submitted = false;
 
 function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+/* عزل الرياضيات: المقطع الرياضي يُلفّ في اتجاه LTR داخل النص العربي */
+var VAR = /^(?:س|ص|ع|ن|ك|م|أ|إ|ب|ج|د|هـ|ه|ر|ت|ح|α|β|θ)$/;
+var MATH_RE = /[0-9\u0660-\u0669\u06F0-\u06F9\u00b2\u00b3\u00b9\u2070-\u207f\u2080-\u209c+\u2212=\u00d7\u00f7\/\u221a\u2220\u00b0\u00b1\u2264\u2265\u2260^\u2208()\[\]]/;
+var CONNECTORS = {"\u060c":1, ",":1, "و":1, "أو":1};
+function isMathChunk(ch){
+  if(/<(sub|sup)>/i.test(ch)) return true;
+  var plain = ch.replace(/<[^>]*>/g,'').replace(/\u0640/g,'');
+  if(!plain) return false;
+  if(VAR.test(plain)) return true;
+  if(/^[A-Za-z]$/.test(plain)) return true;
+  return MATH_RE.test(plain);
+}
+function mathize(html){
+  if(html==null) return html;
+  var parts = String(html).split(/(\s+)/);
+  var toks = [], kinds = [];
+  parts.forEach(function(ch){
+    if(ch==='') return;
+    toks.push(ch);
+    if(/^\s+$/.test(ch)) kinds.push('space');
+    else if(CONNECTORS[ch]) kinds.push('conn');
+    else kinds.push(isMathChunk(ch) ? 'math' : 'text');
+  });
+  /* الواصل (و، ،) يصير رياضيًا فقط إن كان بين مقطعين رياضيَّين */
+  for(var i=0;i<toks.length;i++){
+    if(kinds[i]!=='conn') continue;
+    var p=i-1; while(p>=0 && kinds[p]==='space') p--;
+    var n=i+1; while(n<toks.length && kinds[n]==='space') n++;
+    kinds[i] = (p>=0 && n<toks.length && kinds[p]==='math' && kinds[n]==='math') ? 'math' : 'text';
+  }
+  var out = [], run = [];
+  function flush(){ if(run.length){ out.push('<span class="math" dir="ltr">'+run.join('')+'</span>'); run=[]; } }
+  for(var j=0;j<toks.length;j++){
+    if(kinds[j]==='space'){ if(run.length) run.push(toks[j]); else out.push(toks[j]); continue; }
+    if(kinds[j]==='math'){ run.push(toks[j]); } else { flush(); out.push(toks[j]); }
+  }
+  flush();
+  return out.join('');
+}
 function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
 var view=document.getElementById("view"), nav=document.getElementById("nav"),
     bar=document.getElementById("bar"), cnt=document.getElementById("count"),
@@ -106,13 +147,13 @@ function renderQuestion(){
   var head = el("div","qhead");
   head.appendChild(el("div","qnum","سؤال " + ar(idx+1)));
   card.appendChild(head);
-  var sp=el("p","stem"); sp.innerHTML=q.stem; card.appendChild(sp);
+  var sp=el("p","stem"); sp.innerHTML=mathize(q.stem); card.appendChild(sp);
   var opts = el("div","opts");
   q.options.forEach(function(txt,i){
     var b = el("button","opt" + (answers[idx]===i?" sel":""));
     b.type="button";
     b.appendChild(el("span","lbl", LETTERS[i]));
-    var ts=el("span","txt"); ts.innerHTML=txt; b.appendChild(ts);
+    var ts=el("span","txt"); ts.innerHTML=mathize(txt); b.appendChild(ts);
     b.onclick = function(){ answers[idx]=i; renderQuestion(); };
     opts.appendChild(b);
   });
@@ -141,15 +182,18 @@ function renderResult(){
     var tag = el("span","tag " + (ok?"ok":"bad"), ok?"صحيحة":"خطأ");
     h.appendChild(tag);
     card.appendChild(h);
-    var sp=el("p","stem"); sp.innerHTML=q.stem; card.appendChild(sp);
+    var sp=el("p","stem"); sp.innerHTML=mathize(q.stem); card.appendChild(sp);
     var mine = answers[i]===null ? "لم تُجب" : (LETTERS[answers[i]] + ") " + q.options[answers[i]]);
     var r1 = el("div","row " + (ok?"ok":"bad"));
-    r1.appendChild(el("div","k","إجابتك")); r1.appendChild(el("div","v",mine));
-    card.appendChild(r1);
+    r1.appendChild(el("div","k","إجابتك"));
+    var v1 = el("div","v");
+    v1.innerHTML = answers[i]===null ? "لم تُجب" : mathize(LETTERS[answers[i]] + ") " + q.options[answers[i]]);
+    r1.appendChild(v1); card.appendChild(r1);
     var r2 = el("div","row ok");
-    r2.appendChild(el("div","k","الصحيحة")); r2.appendChild(el("div","v", LETTERS[q.answer] + ") " + q.options[q.answer]));
-    card.appendChild(r2);
-    var ex=el("div","exp"); ex.innerHTML=q.explain; card.appendChild(ex);
+    r2.appendChild(el("div","k","الصحيحة"));
+    var v2 = el("div","v"); v2.innerHTML = mathize(LETTERS[q.answer] + ") " + q.options[q.answer]);
+    r2.appendChild(v2); card.appendChild(r2);
+    var ex=el("div","exp"); ex.innerHTML=mathize(q.explain); card.appendChild(ex);
     view.appendChild(card);
   });
   prevB.disabled=true; nextB.textContent="إعادة الامتحان";
