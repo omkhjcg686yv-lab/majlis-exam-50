@@ -95,7 +95,7 @@ var idx = 0, submitted = false;
 function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
 /* عزل الرياضيات: المقطع الرياضي يُلفّ في اتجاه LTR داخل النص العربي */
 var VAR = /^(?:س|ص|ع|ن|ك|م|أ|إ|ب|ج|د|هـ|ه|ر|ت|ح|α|β|θ)$/;
-var MATH_RE = /[0-9\u0660-\u0669\u06F0-\u06F9\u00b2\u00b3\u00b9\u2070-\u207f\u2080-\u209c+\u2212=\u00d7\u00f7\/\u221a\u2220\u00b0\u00b1\u2264\u2265\u2260^\u2208()\[\]]/;
+var MATH_RE = /[0-9\u0660-\u0669\u06F0-\u06F9\u00b2\u00b3\u00b9\u2070-\u207f\u2080-\u209c+\u2212=\u00d7\u00f7\/\u221a\u2220\u00b0\u00b1\u2264\u2265\u2260^\u2208]/;
 var CONNECTORS = {"\u060c":1, ",":1, "و":1, "أو":1};
 function isMathChunk(ch){
   if(/<(sub|sup)>/i.test(ch)) return true;
@@ -103,6 +103,9 @@ function isMathChunk(ch){
   if(!plain) return false;
   if(VAR.test(plain)) return true;
   if(/^[A-Za-z]$/.test(plain)) return true;
+  /* قوس حول متغير مثل (أ لا يجعل الكلمة العربية رياضيات */
+  var bare = plain.replace(/^[()\[\]]+|[()\[\]]+$/g, '');
+  if(bare && bare !== plain && VAR.test(bare)) return true;
   return MATH_RE.test(plain);
 }
 function mathize(html){
