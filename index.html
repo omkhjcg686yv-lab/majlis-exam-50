@@ -206,7 +206,7 @@ function renderResult(){
     r2.appendChild(el("div","k","الصحيحة"));
     var v2 = el("div","v"); v2.innerHTML = LETTERS[q.answer] + ") " + mathize(q.options[q.answer]);
     r2.appendChild(v2); card.appendChild(r2);
-    var ex=el("div","exp"); ex.innerHTML=mathize(q.explain, true); card.appendChild(ex);
+    var ex=el("div","exp"); ex.innerHTML=mathize(q.explain); card.appendChild(ex);
     view.appendChild(card);
   });
   prevB.disabled=true; nextB.textContent="إعادة الامتحان";
