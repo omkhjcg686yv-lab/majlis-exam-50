@@ -200,7 +200,9 @@ function isolateSigma(html){
       while(t2 < html.length && !/[\s\u060c.،؟!]/.test(html[t2])) t2++;
       term = t2;
     }
-    var slice = html.slice(i, Math.max(k, term)).replace(/\s+$/, '');
+    var slice = html.slice(i, Math.max(k, term)).replace(/\s+$/, '')
+      /* لا ينفصل رمز Σ عن قوسه في نهاية سطر */
+      .replace(/\u03a3\s*\(/, '\u03a3\u00a0(');
     store.push(wrapRun(slice));
     out += '@@S' + (store.length - 1) + '@@';
     i = i + slice.length;
