@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>امتحان المستوى المتقدم — ٥٠ سؤالًا</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1b2430; --muted:#6b7684;
+  --line:#e3e7ec; --brand:#0f766e; --brand-soft:#e6f4f1;
+  --ok:#1a7f4b; --ok-soft:#e8f6ee; --bad:#b4232c; --bad-soft:#fdeceb;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#12161c;--card:#1a2027;--ink:#e9edf2;--muted:#9aa5b1;--line:#2a323c;
+        --brand:#4fd1c5;--brand-soft:#12312f;--ok:#66d19e;--ok-soft:#122a1f;--bad:#ff8a8a;--bad-soft:#2e1618;}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+  font-size:17px; line-height:1.95;
+  padding:14px 14px calc(150px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:760px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
+.title{font-size:16px;font-weight:700;color:var(--muted)}
+.count{font-size:15px;font-weight:700;color:var(--brand);background:var(--brand-soft);
+  padding:4px 12px;border-radius:999px;white-space:nowrap}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .25s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 15px;
+  box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.qhead{display:flex;gap:8px;align-items:baseline;margin-bottom:8px}
+.qnum{color:var(--muted);font-size:14px;font-weight:700;white-space:nowrap}
+.stem{font-size:18px;font-weight:600;line-height:2;margin:0 0 14px;white-space:normal;word-break:break-word}
+.opts{display:grid;gap:9px}
+.opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:right;
+  background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;
+  font:inherit;font-size:17px;color:var(--ink);cursor:pointer;line-height:1.85}
+.opt .lbl{flex:0 0 26px;height:26px;border-radius:50%;background:var(--bg);border:1.5px solid var(--line);
+  display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--muted);margin-top:4px}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+.opt.sel .lbl{background:var(--brand);border-color:var(--brand);color:#fff}
+.opt .txt{flex:1}
+.nav{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:9}
+.nav .wrap{display:flex;gap:10px;width:100%}
+button.primary,button.ghost{font:inherit;font-weight:700;border-radius:12px;padding:12px 16px;cursor:pointer;border:1.5px solid transparent}
+button.primary{background:var(--brand);color:#fff;flex:1}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line);flex:0 0 auto}
+button:disabled{opacity:.45;cursor:default}
+.score{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;text-align:center;margin-bottom:14px}
+.score .big{font-size:64px;font-weight:900;color:var(--brand);line-height:1.15;letter-spacing:1px}
+.score .big .of{font-size:26px;font-weight:700;color:var(--muted);letter-spacing:0}
+.score .sub{color:var(--muted);font-size:15px}
+.send{font-size:15px;margin-top:10px;padding:8px 10px;border-radius:10px}
+.send.wait{color:var(--muted);background:var(--bg)}
+.send.ok{color:var(--ok);background:var(--ok-soft)}
+.send.bad{color:var(--bad);background:var(--bad-soft)}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.rev .stem{font-size:17px;margin-bottom:10px}
+.row{display:flex;gap:8px;font-size:16px;padding:7px 0;border-top:1px dashed var(--line);align-items:flex-start}
+.row:first-of-type{border-top:0}
+.row .k{flex:0 0 84px;color:var(--muted);font-size:14px;font-weight:700;padding-top:2px}
+.row.ok .v{color:var(--ok);font-weight:700}
+.row.bad .v{color:var(--bad);font-weight:700}
+.exp{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px;margin-top:10px;color:var(--ink)}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;margin-inline-start:6px}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.intro{color:var(--muted);font-size:15px;margin:0 0 14px}
+.reg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px}
+.reg h2{font-size:19px;margin:0 0 6px}
+.reg p.sub{color:var(--muted);font-size:15px;margin:0 0 18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:15px;font-weight:700;margin-bottom:6px}
+.field input{width:100%;font:inherit;font-size:17px;padding:12px 12px;border-radius:12px;
+  border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.field input:focus{outline:none;border-color:var(--brand);background:var(--card)}
+.field .err{color:var(--bad);font-size:14px;font-weight:700;margin-top:6px;display:none}
+.field.bad input{border-color:var(--bad)}
+.field.bad .err{display:block}
+.reg button.primary{width:100%;margin-top:6px;padding:14px}
+.who{font-size:14px;color:var(--muted);margin-bottom:10px}
+.pend{margin-top:14px}
+.pendbtn{width:100%;background:var(--bad);color:#fff;border:0;font-size:16px;padding:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">امتحان المستوى المتقدم — جبر وهندسة</div>
+    <div class="count" id="count"></div>
+  </header>
+  <div class="bar"><i id="bar"></i></div>
+  <p class="intro" id="intro"></p>
+  <div class="who" id="who" style="display:none"></div>
+  <div id="view"></div>
+</div>
+<div class="nav" id="nav" style="display:none">
+  <div class="wrap">
+    <button class="ghost" id="prev">السابق</button>
+    <button class="primary" id="next">التالي</button>
+  </div>
+</div>
+<script>
+/* ====== ١) عنوان الخادم: غيّر هذا السطر فقط ====== */
+var SCORE_ENDPOINT = "https://devel-after-factor-finances.trycloudflare.com/api/exam-result";
+var EXAM_LABEL = "امتحان_المستوى_الثاني";
+var RELAY_URL = "https://ntfy.sh/om-majlis-q-9x7v4b2n6k1d8s3f/json?poll=1&since=all";
+var resolvedEndpoint = null, resolvePromise = null;
+var PENDING_KEY = "instinct_exam_pending_v1";
+var BACKOFF = [1000, 3000, 6000];
+
+/* ====== ٢) بيانات الامتحان ====== */
+var DATA = [{"stem": "إذا كان  Σ (ك=١ إلى ١٠) أ_ك = ٥٠ و  Σ (ك=١ إلى ١٠) ب_ك = ٢٠ فإن  Σ (ك=١ إلى ١٠) (٢أ_ك − ٣ب_ك) يساوي:", "options": ["١٠٠", "٠", "١٦٠", "٤٠"], "answer": 3, "explain": "المجموع = ٢ × ٥٠ − ٣ × ٢٠ = ١٠٠ − ٦٠ = ٤٠."}, {"stem": "إذا كان α، β جذري المعادلة س² − ٣س + ١ = ٠ فإن α³ + β³ =", "options": ["٢٧", "١٨", "٩", "١٤"], "answer": 1, "explain": "α + β = ٣ و αβ = ١، ومن المتطابقة α³ + β³ = (α+β)³ − ٣αβ(α+β) = ٢٧ − ٩ = ١٨."}, {"stem": "النقطة م تقع على امتداد القطعة AB خارجها بحيث مB : مA = ١ : ٢، حيث A(١ ، ١) و B(٤ ، ٧). فإن إحداثيات م هي:", "options": ["(٣ ، ٥)", "(٤ ، ٥/٢)", "(٧ ، ١٣)", "(−٧ ، −١٣)"], "answer": 2, "explain": "القسمة خارجية بنسبة مA : مB = ٢ : ١، إذن م = ٢B − A = (٨ − ١ ، ١٤ − ١) = (٧ ، ١٣)."}, {"stem": "ناتج ضرب (س² − ٤)/(س² + ٢س) في (س + ٣)/(س − ٢) بعد الاختصار يساوي:", "options": ["(س − ٣)/س", "(س + ٣)/س", "س/(س + ٣)", "(س + ٢)/س"], "answer": 1, "explain": "نحلل: س² − ٤ = (س−٢)(س+٢) و س² + ٢س = س(س+٢)، فيصبح المقدار (س−٢)/س × (س+٣)/(س−٢) = (س+٣)/س."}, {"stem": "يُعطى  Σ (ك=١ إلى ن) ١/(√(ك+١) + √ك) = √(ن+١) − ١ . قيمة المجموع عندما ن = ٣ هي:", "options": ["٠", "١", "٢", "√٣ − ١"], "answer": 1, "explain": "نعوّض ن = ٣: √٤ − ١ = ٢ − ١ = ١."}, {"stem": "المقدار (س + ١)¹⁰ عند س = ١ يساوي:", "options": ["١٠٢٤", "٥١٢", "−١٠٢٤", "١"], "answer": 0, "explain": "نعوّض: (١ + ١)¹⁰ = ٢¹⁰ = ١٠٢٤."}, {"stem": "طول الوتر الناتج من تقاطع الدائرة (س − ٢)² + (ص + ١)² = ٢٥ مع المستقيم ٤س + ٣ص = ٠ يساوي:", "options": ["٤√٦", "٢√٢٦", "١٠", "٦"], "answer": 0, "explain": "بعد المركز (٢ ، −١) عن المستقيم = |٨ − ٣|/٥ = ١، فنصف الوتر = √(٢٥ − ١) = √٢٤ = ٢√٦، والوتر = ٤√٦."}, {"stem": "إذا كان ٢س² + ٨س + ١١ = ٢(س + أ)² + ب لكل س، فإن أ + ب يساوي:", "options": ["٧", "٣", "−١", "٥"], "answer": 3, "explain": "نفكّك: ٢(س+أ)² + ب = ٢س² + ٤أ س + ٢أ² + ب، فـ ٤أ = ٨ أي أ = ٢، و ٢(٤) + ب = ١١ أي ب = ٣، إذن أ + ب = ٥."}, {"stem": "متتابعة هندسية فيها أ₁ = ٣ و ر = −٢. أوجد أ₆.", "options": ["−٩٦", "−٤٨", "٩٦", "−١٩٢"], "answer": 0, "explain": "أ₆ = أ₁ × ر⁵ = ٣ × (−٢)⁵ = ٣ × (−٣٢) = −٩٦."}, {"stem": "المعادلة التي جذورها مقلوبات جذور س³ − ٢س² + ٣س − ٤ = ٠ هي:", "options": ["٤س³ − ٣س² + ٢س − ١ = ٠", "٤س³ − ٢س² + ٣س − ٤ = ٠", "س³ − ٢س² + ٣س − ٤ = ٠", "٤س³ + ٣س² + ٢س + ١ = ٠"], "answer": 0, "explain": "نضع س = ١/ص في المعادلة: ١ − ٢ص + ٣ص² − ٤ص³ = ٠، وبضربها في −١ وترتيبها: ٤ص³ − ٣ص² + ٢ص − ١ = ٠."}, {"stem": "الدائرة س² + ص² + ٨س − ١٠ص + ك = ٠ نصف قطرها ٥ وحدات. فإن ك يساوي:", "options": ["−١٦", "٢٥", "٤١", "١٦"], "answer": 3, "explain": "المركز (−٤ ، ٥) ونصف القطر تربيع = ١٦ + ٢٥ − ك = ٢٥، إذن ك = ١٦."}, {"stem": "أي المقادير الآتية يكافئ  ٢/س − ٣/س² ؟", "options": ["(٢س − ٣)/س", "(٢س − ٣)/س²", "−١/س", "(٢س + ٣)/س²"], "answer": 1, "explain": "نوحّد المقامات: ٢/س − ٣/س² = (٢س − ٣)/س²."}, {"stem": "متتابعة حدها العام أ<sub>ن</sub> =  Σ (ك=١ إلى ن) (٣ك − ١). قيمة أ₄ هي:", "options": ["٢٦", "١٥", "٣٠", "٤٠"], "answer": 0, "explain": "الحدود الأربعة الأولى: ٢ ، ٥ ، ٨ ، ١١ ومجموعها ٢٦."}, {"stem": "عدد الأعداد الصحيحة م التي تجعل جذري المعادلة س² − ٢م س + م² − ٤ = ٠ مختلفي الإشارة هو:", "options": ["٣", "٢", "٤", "٥"], "answer": 0, "explain": "اختلاف الإشارة يعني أن حاصل ضرب الجذرين سالب: م² − ٤ < ٠ أي −٢ < م < ٢، فالأعداد الصحيحة هي −١ و ٠ و ١ وعددها ٣."}, {"stem": "إذا كانت المتباينة س² − ٤س + ك > ٠ محققة لجميع قيم س ، فإن أصغر قيمة صحيحة للثابت ك هي:", "options": ["٤", "٣", "٦", "٥"], "answer": 3, "explain": "لكي يكون المقدار موجبًا دائمًا يجب أن يكون المميز سالبًا: ١٦ − ٤ك < ٠ أي ك > ٤، فأصغر عدد صحيح هو ٥."}, {"stem": "مجموع ن حدًّا من متتابعة هو م_ن = ن(ن+١)(ن+٢)/٦ . قيمة الحد الرابع أ₄ تساوي:", "options": ["١٥", "٦", "٢٠", "١٠"], "answer": 3, "explain": "الحد الرابع = م₄ − م₃ = (٤×٥×٦)/٦ − (٣×٤×٥)/٦ = ٢٠ − ١٠ = ١٠."}, {"stem": "حلا المعادلة س² + ٢س + ٥ = ٠ هما:", "options": ["١ ± ٢ت", "−٢ ± ت", "−١ ± √٢ ت", "−١ ± ٢ت"], "answer": 3, "explain": "بالقانون العام: س = (−٢ ± √(٤ − ٢٠))/٢ = (−٢ ± ٤ت)/٢ = −١ ± ٢ت."}, {"stem": "إذا كانت النقطتان A(١،٥) و B(−١،٧) متماثلتين بالنسبة للمستقيم L، فإن المقطع الصادي للمستقيم L يساوي:", "options": ["−٢", "٢", "٦", "٤"], "answer": 2, "explain": "المستقيم L هو العمودي المنصف لـ AB. منتصف AB = (٠،٦) وميل AB = −١، فيكون ميل L = ١، ومعادلته ص = س + ٦، أي أن المقطع الصادي ٦."}, {"stem": "إذا كانت أ/ب = جـ/د = ك فإن قيمة (أ² − جـ²)/(أب − جد) تساوي:", "options": ["ك", "ك²", "١/ك", "٠"], "answer": 0, "explain": "من التناسب أ = ك ب و جـ = ك د، فيصبح البسط ك²(ب² − د²) والمقام ك(ب² − د²)، وبالقسمة يبقى ك."}, {"stem": "إذا كان م_ن = ٣^ن − ١ مجموع ن حدًّا من متتابعة هندسية فإن أ₂ يساوي:", "options": ["٢٦", "٩", "٦", "١٨"], "answer": 2, "explain": "الحد الثاني = م₂ − م₁ = (٩ − ١) − (٣ − ١) = ٨ − ٢ = ٦."}, {"stem": "إذا كان باقي قسمة م(س) على (س + ٢)(س − ١) يساوي ر(س) وكان م(١) = ٣ و م(−٢) = ٠ فإن ر(س) =", "options": ["٢س + ١", "س − ٢", "س + ٢", "٣س"], "answer": 2, "explain": "الباقي على مقدار من الدرجة الثانية يكون من الدرجة الأولى: ر(س) = أس + ب. من ر(١) = ٣ و ر(−٢) = ٠ نحصل على أ = ١، ب = ٢، إذن ر(س) = س + ٢."}, {"stem": "النقطة الواقعة على المستقيم ص = س وتبعد بالتساوي عن النقطتين (٠،٢) و (٦،٠) هي:", "options": ["(٣،٣)", "(٢،٢)", "(٤،٤)", "(−٤،−٤)"], "answer": 2, "explain": "نفرض النقطة (أ،أ) ونساوي البعدين: أ² + (أ − ٢)² = (أ − ٦)² + أ²، فينتج أ − ٢ = ٦ − أ أي أ = ٤، فالنقطة (٤،٤)."}, {"stem": "معامل س² ص في مفكوك (س + ص + ١)³ يساوي:", "options": ["٣", "٦", "١", "٩"], "answer": 0, "explain": "معامل س² ص هو مضاعف التبديلات الممكنة لحدود س،س،ص وهو ٣! ÷ ٢! = ٣."}, {"stem": "إذا كانت س، ٦، ٢٤ حدودًا متتابعة في متتابعة هندسية موجبة الحدود فإن س يساوي:", "options": ["٣ على ٢", "٣", "٣٦", "١٢"], "answer": 0, "explain": "الأساس = ٢٤ ÷ ٦ = ٤، إذن س = ٦ ÷ ٤ = ٣ على ٢."}, {"stem": "عدد الجذور الحقيقية للمعادلة س³ − ٨ = ٠ هو:", "options": ["٢", "٣", "٠", "١"], "answer": 3, "explain": "س³ = ٨ لها جذر حقيقي واحد فقط هو س = ٢، والباقي جذران مركبان."}, {"stem": "النقطة م تقع على محور السينات وتبعد عن النقطة (٦،٨) مسافة ١٠ وحدات، وكان س أكبر إحداثي سيني ممكن للنقطة م. فإن س يساوي:", "options": ["١٦", "٦", "٠", "١٢"], "answer": 0, "explain": "م = (س،٠) والنقطة (٨،٦). من المسافة: (س − ٨)² + ٣٦ = ١٠٠، إذن (س − ٨)² = ٦٤، فـ س = ١٦ أو ٠، وأكبر قيمة ١٦."}, {"stem": "بسّط المقدار: ١ على (س − ٢) ناقص ٤ على (س² − ٤)", "options": ["−١ على (س + ٢)", "١ على (س + ٢)", "٣ على (س² − ٤)", "(س + ٦) على (س² − ٤)"], "answer": 1, "explain": "س² − ٤ = (س − ٢)(س + ٢). بتوحيد المقامات: [(س + ٢) − ٤] على (س² − ٤) = (س − ٢) على (س² − ٤) = ١ على (س + ٢)."}, {"stem": "متتابعة هندسية موجبة الحدود فيها أ₁ = ١ على ٨، و أ₄ = ٨. قيمة أ₂ تساوي:", "options": ["١", "١ على ٤", "١ على ٢", "٢"], "answer": 2, "explain": "أ₄ = أ₁ × ر³، إذن ٨ = (١ على ٨) × ر³ ومنها ر³ = ٦٤ و ر = ٤. إذن أ₂ = (١ على ٨) × ٤ = ١ على ٢."}, {"stem": "إذا كان ع = ب + ٣ت عددًا مركبًا حيث ب عدد حقيقي، وكان ع × ع̄ = ٢٥ فإن ب² =", "options": ["١٦", "٤", "٣٤", "٢٥"], "answer": 0, "explain": "ع × ع̄ = |ع|² = ب² + ٩ = ٢٥، إذن ب² = ١٦."}, {"stem": "مجموع الجذور المركبة غير الحقيقية للمعادلة س³ = −٨ يساوي:", "options": ["−٢", "٠", "٨", "٢"], "answer": 3, "explain": "الجذور: −٢، و ١ + √٣ ت، و ١ − √٣ ت. مجموع الجذرين المركبين = ٢."}, {"stem": "باستخدام نظرية ذات الحدين، قيمة (٩٩)³ تساوي:", "options": ["٩٧٠٠٠٠", "٩٧٠٢٩٩", "٩٩٩٩٩٧", "٩٧٠٣٠١"], "answer": 1, "explain": "(١٠٠ − ١)³ = ١٠٠٠٠٠٠ − ٣(١٠٠٠٠) + ٣(١٠٠) − ١ = ٩٧٠٢٩٩."}, {"stem": "في المتتابعة الحسابية أ_ن = ٤ن − ٧، الفرق المشترك د يساوي:", "options": ["−٧", "−٤", "٧", "٤"], "answer": 3, "explain": "د = أ₂ − أ₁ = ١ − (−٣) = ٤، وهو معامل ن في الحد العام."}, {"stem": "في متتابعة حسابية أ₄ + أ₁٠ = ٣٨. أوجد أ₇.", "options": ["٣٨", "١٧", "٢١", "١٩"], "answer": 3, "explain": "الحدان متباعدان بالتساوي عن أ₇، فيكون أ₄ + أ₁٠ = ٢أ₇ = ٣٨، إذن أ₇ = ١٩."}, {"stem": "حلول المعادلة (٢س − ١)² + ٤ = ٠ هي:", "options": ["−١ على ٢ ± ت", "١ على ٢ ± ٢ت", "١ على ٢ ± ت", "١ ± ت"], "answer": 2, "explain": "منها (٢س − ١)² = −٤، إذن ٢س − ١ = ±٢ت، ومنها س = ١ على ٢ ± ت."}, {"stem": "المعادلة س² + ص² + ٢س − ٤ص + ك = ٠ تمثل دائرة نصف قطرها لا يزيد على ٣ وحدات. فإن قيم ك هي:", "options": ["ك < ٥", "−٤ < ك < ٥", "ك ≥ −٤", "−٤ ≤ ك < ٥"], "answer": 3, "explain": "بإكمال المربع: (س + ١)² + (ص − ٢)² = ٥ − ك، إذن نق² = ٥ − ك. شرط الدائرة ك < ٥، وشرط نق ≤ ٣ أن ٥ − ك ≤ ٩ أي ك ≥ −٤."}, {"stem": "مجموع معاملات حدود مفكوك (٢س − ١)⁴ يساوي:", "options": ["١", "١٦", "٠", "−١"], "answer": 0, "explain": "مجموع المعاملات نضعه بالتعويض بـ س = ١، فيكون (٢ − ١)⁴ = ١."}, {"stem": "إذا كانت أ₁ = ١ و أ_ن = ٢أ_{ن−١} + ١ فإن أ₄ يساوي:", "options": ["١٥", "٣١", "١٤", "١٣"], "answer": 0, "explain": "أ₂ = ٢(١) + ١ = ٣، أ₃ = ٢(٣) + ١ = ٧، أ₄ = ٢(٧) + ١ = ١٥."}, {"stem": "معامل س في خارج القسمة التركيبية لـ س³ + ٣س² − ٣س − ٣ على س + ٣ يساوي:", "options": ["−١", "٠", "١", "٢"], "answer": 1, "explain": "بالقسمة التركيبية بالجذر −٣: ١ ثم ٠ ثم −٣، فيكون خارج القسمة س² − ٣، ومعامل س فيه صفر."}, {"stem": "النقطتان A(−٢،١) و B(−٤،٥). النقطة م تقع على امتداد AB خارج القطعة بحيث مB:مA = ٣:٢. فإن الإحداثي السيني للنقطة م يساوي:", "options": ["١٧", "١٣ على ٥", "٢", "−١٣"], "answer": 2, "explain": "القسمة من الخارج بنسبة مA:مB = ٢:٣: م = (٣A − ٢B) ÷ (٣ − ٢) = (٣×−٢ + ٨، ٣×١ − ١٠) = (٢، −٧)، فالإحداثي السيني ٢."}, {"stem": "معامل س²ص² في مفكوك (س + ص + ٢)⁴ يساوي:", "options": ["١٢", "٤", "٢٤", "٦"], "answer": 3, "explain": "معامل س²ص² هو ٤! ÷ (٢! × ٢!) = ٦، ولا يدخل فيه الحد الثابت ٢ لأنه مرفوع للأس صفر."}, {"stem": "في متتابعة حسابية أ₂ = ١١ و أ₇ = ٢٣. أوجد أ₁٢.", "options": ["٣٨", "٣٥", "٣٦", "٤١"], "answer": 1, "explain": "الفرق المشترك د = (٢٣ − ١١) ÷ ٥ = ١٢ على ٥، إذن أ₁٢ = أ₂ + ١٠د = ١١ + ٢٤ = ٣٥."}, {"stem": "أوجد باقي قسمة س³ − ٤س + ٧ على س + ٣", "options": ["٨", "−٤", "−٨", "١٦"], "answer": 2, "explain": "بنظرية الباقي نعوّض س = −٣: (−٢٧) + ١٢ + ٧ = −٨."}, {"stem": "الدائرتان C₁ مركزها (٠،٠) ونصف قطرها ٣، و C₂ مركزها (٦،٠) ونصف قطرها ٣. الوضع النسبي للدائرتين هو:", "options": ["متماستان من الداخل", "متقاطعتان في نقطتين", "متماستان من الخارج", "منفصلتان (لا تتقاطعان)"], "answer": 2, "explain": "المسافة بين المركزين ٦ = ٣ + ٣ = مجموع نصفَي القطرين، إذن الدائرتان متماستان من الخارج."}, {"stem": "أبسط صورة للمقدار: ١ على (س − ١) زائد ٢ على (س + ١)", "options": ["(٣س + ١) على (س² − ١)", "(٣س − ١) على (س² − ١)", "(٣س − ١) على (س² + ١)", "٣س على (س² − ١)"], "answer": 1, "explain": "بتوحيد المقام (س − ١)(س + ١): البسط = (س + ١) + ٢(س − ١) = ٣س − ١، فيكون الكسر (٣س − ١) على (س² − ١)."}, {"stem": "مجموع ١ على (١×٣) + ١ على (٣×٥) + ١ على (٥×٧) + … + ١ على ((٢ن − ١)(٢ن + ١)) يساوي ن على (٢ن + ١). قيمة المجموع عندما ن = ٤ هي:", "options": ["٣ على ٧", "٤ على ٩", "١ على ٣", "٥ على ٩"], "answer": 1, "explain": "نعوّض ن = ٤ في الصيغة: ٤ على (٨ + ١) = ٤ على ٩."}, {"stem": "إذا كان (س − ١) و (س + ٢) عاملين للمقدار س³ + أ س² + ب س + ٦ فإن أ + ب =", "options": ["٧", "−٣", "−٧", "٣"], "answer": 2, "explain": "بالتعويض بالجذرين: عند س = ١ نحصل على ١ + أ + ب + ٦ = ٠ أي أ + ب = −٧، وهي القيمة المطلوبة مباشرة."}, {"stem": "يقطع المستقيم ص = ٢س الدائرة (س − ١)² + ص² = ٤ في نقطتين، أحدهما إحداثيه السيني سالب. فإن هذا الإحداثي السيني يساوي:", "options": ["١", "−٣ على ٥", "٣ على ٥", "−٦ على ٥"], "answer": 1, "explain": "بالتعويض: (س − ١)² + ٤س² = ٤، فتنتج ٥س² − ٢س − ٣ = ٠ أي (٥س + ٣)(س − ١) = ٠، فالجذر السالب س = −٣ على ٥."}, {"stem": "مجموع أول ١٠ حدود من متتابعة حسابية حدها الأول −٤ وفرقها المشترك ٥ يساوي:", "options": ["١٩٥", "١٨٥", "٢٠٥", "١٧٥"], "answer": 1, "explain": "م₁₀ = (١٠ ÷ ٢)[٢(−٤) + ٩(٥)] = ٥[−٨ + ٤٥] = ٥ × ٣٧ = ١٨٥."}, {"stem": "قيمة ك × ق في تحليل ٦س² + ٧س − ٢٠ = (٢س + ك)(٣س + ق) تساوي:", "options": ["٢٠", "١", "−٢٠", "−١"], "answer": 2, "explain": "بفك القوسين: الحد الأخير ك × ق = −٢٠ (وبالفعل ك = ٥، ق = −٤ تحقق معامل س = ٧)."}, {"stem": "النقطة م(أ،ب) تقع في الربع الثاني، وتبعد عن محور السينات ٤ وحدات، وتبعد عن محور الصادات ٦ وحدات. فإن النقطة م هي:", "options": ["(٤،٦)", "(−٦،٤)", "(٤،−٦)", "(−٤،٦)"], "answer": 1, "explain": "في الربع الثاني الإحداثي السيني سالب والصادي موجب. البعد عن محور السينات ٤ يعني ب = ٤، والبعد عن محور الصادات ٦ يعني أ = −٦، إذن م = (−٦،٤)."}];
+var LETTERS = ["أ","ب","جـ","د"];
+var answers = new Array(DATA.length).fill(null);
+var idx = 0, submitted = false, student = {name:"", phone:""}, sendState = "idle";
+
+function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+var view=document.getElementById("view"), nav=document.getElementById("nav"),
+    bar=document.getElementById("bar"), cnt=document.getElementById("count"),
+    intro=document.getElementById("intro"), who=document.getElementById("who"),
+    prevB=document.getElementById("prev"), nextB=document.getElementById("next");
+
+/* ====== ٣) شاشة التسجيل ====== */
+function normPhone(v){
+  var s = String(v||"").replace(/[\s\-()]/g,"");
+  if(s.indexOf("+20")===0) s = "0" + s.slice(3);
+  else if(s.indexOf("0020")===0) s = "0" + s.slice(4);
+  else if(s.indexOf("20")===0 && s.length===12) s = "0" + s.slice(2);
+  return s;
+}
+function validPhone(v){
+  var s = normPhone(v);
+  return /^01[0125][0-9]{8}$/.test(s);
+}
+function renderReg(){
+  nav.style.display="none"; intro.style.display=""; who.style.display="none";
+  cnt.textContent=""; bar.style.width="0%";
+  intro.textContent="اكتب اسمك ورقم تليفونك الأول، وبعدها يبدأ الامتحان.";
+  view.innerHTML="";
+  var box = el("div","reg");
+  box.appendChild(el("h2",null,"بيانات الطالب"));
+  box.appendChild(el("p","sub","الاسم ورقم التليفون مطلوبين قبل بدء الامتحان."));
+  var f1 = el("div","field"); f1.id="f-name";
+  var l1 = el("label",null,"الاسم"); l1.setAttribute("for","in-name");
+  var i1 = document.createElement("input"); i1.id="in-name"; i1.type="text"; i1.autocomplete="name"; i1.placeholder="اكتب اسمك بالكامل";
+  var e1 = el("div","err","اكتب اسمك (٣ حروف على الأقل).");
+  f1.appendChild(l1); f1.appendChild(i1); f1.appendChild(e1);
+  var f2 = el("div","field"); f2.id="f-phone";
+  var l2 = el("label",null,"رقم التليفون"); l2.setAttribute("for","in-phone");
+  var i2 = document.createElement("input"); i2.id="in-phone"; i2.type="tel"; i2.inputMode="tel"; i2.autocomplete="tel"; i2.placeholder="مثال: 01012345678";
+  var e2 = el("div","err","رقم مصري غير صحيح. اكتب ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.");
+  f2.appendChild(l2); f2.appendChild(i2); f2.appendChild(e2);
+  var b = el("button","primary","ابدأ الامتحان"); b.type="button";
+  b.onclick = function(){
+    var nm = i1.value.trim().replace(/\s+/g," ");
+    var ph = normPhone(i2.value);
+    var okName = nm.length>=3, okPhone = validPhone(i2.value);
+    f1.className = "field" + (okName?"":" bad");
+    f2.className = "field" + (okPhone?"":" bad");
+    if(!okName){ i1.focus(); return; }
+    if(!okPhone){ i2.focus(); return; }
+    student.name = nm; student.phone = ph;
+    idx = 0; answers = new Array(DATA.length).fill(null); sendState="idle";
+    who.textContent = "الطالب: " + nm;
+    who.style.display="";
+    renderQuestion();
+  };
+  i2.addEventListener("keydown", function(ev){ if(ev.key==="Enter"){ b.click(); } });
+  box.appendChild(f1); box.appendChild(f2); box.appendChild(b);
+  var pend = el("div","pend"); pend.id="pendbox"; pend.style.display="none";
+  var pb = el("button","primary pendbtn","لم يتم إرسال درجتك للمدرس بعد، اضغط لإعادة المحاولة.");
+  pb.type="button"; pb.onclick = function(){ resendPending(); };
+  pend.appendChild(pb); box.appendChild(pend);
+  view.appendChild(box);
+  if(storeGet()){ pend.style.display=""; }
+  i1.focus();
+}
+
+/* ====== ٤) أسئلة الامتحان ====== */
+function renderQuestion(){
+  submitted=false; nav.style.display="flex"; intro.style.display="none";
+  cnt.textContent = "سؤال " + ar(idx+1) + " من " + ar(DATA.length);
+  bar.style.width = ((idx+1)/DATA.length*100) + "%";
+  view.innerHTML="";
+  var q = DATA[idx];
+  var card = el("div","card");
+  var head = el("div","qhead");
+  head.appendChild(el("div","qnum","سؤال " + ar(idx+1)));
+  card.appendChild(head);
+  var sp=el("p","stem"); sp.innerHTML=q.stem; card.appendChild(sp);
+  var opts = el("div","opts");
+  q.options.forEach(function(txt,i){
+    var b = el("button","opt" + (answers[idx]===i?" sel":""));
+    b.type="button";
+    b.appendChild(el("span","lbl", LETTERS[i]));
+    var ts=el("span","txt"); ts.innerHTML=txt; b.appendChild(ts);
+    b.onclick = function(){ answers[idx]=i; renderQuestion(); };
+    opts.appendChild(b);
+  });
+  card.appendChild(opts);
+  view.appendChild(card);
+  prevB.disabled = idx===0;
+  nextB.textContent = idx===DATA.length-1 ? "تسليم الامتحان" : "التالي";
+  window.scrollTo(0,0);
+}
+
+/* ====== ٥) إرسال النتيجة ====== */
+function fetchT(url, ms){
+  var ctrl = null, opts = {method:"GET", mode:"cors", credentials:"omit", cache:"no-store"};
+  try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
+  var timer = null;
+  var timeout = new Promise(function(_, rej){
+    timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} rej(new Error("timeout")); }, ms);
+  });
+  var req;
+  try{ req = fetch(url, opts); }catch(e){ req = Promise.reject(e); }
+  return Promise.race([req, timeout]).then(function(r){ clearTimeout(timer); return r; },
+                                           function(e){ clearTimeout(timer); throw e; });
+}
+function endpointFromBase(base){
+  var b = String(base || "").replace(/\/+$/, "");
+  if(/\/api\/exam-result$/.test(b)) return b;
+  return b + "/api/exam-result";
+}
+function healthFromBase(base){
+  var b = String(base || "").replace(/\/+$/, "").replace(/\/api\/exam-result$/, "");
+  return b + "/health";
+}
+function resolveEndpoint(force){
+  if(resolvedEndpoint && !force) return Promise.resolve(resolvedEndpoint);
+  if(resolvePromise && !force) return resolvePromise;
+  resolvePromise = fetchT(RELAY_URL, 4000).then(function(res){
+      if(!res || !res.ok) throw new Error("relay");
+      return res.text();
+    }).then(function(txt){
+      var lines = String(txt || "").split("\n"), found = null;
+      for(var i = lines.length - 1; i >= 0; i--){
+        var ln = lines[i].replace(/^\s+|\s+$/g, "");
+        if(!ln) continue;
+        try{
+          var o = JSON.parse(ln);
+          if(o && typeof o.message === "string"){
+            var m = JSON.parse(o.message);
+            if(m && typeof m.url === "string" && /^https:\/\/[a-z0-9]([a-z0-9.-]*[a-z0-9])?(\/|$)/i.test(m.url)){ found = m.url; break; }
+          }
+        }catch(e){}
+      }
+      if(!found) throw new Error("nourl");
+      return found;
+    }).then(function(base){
+      return fetchT(healthFromBase(base), 4000).then(function(res){
+        if(!res || !res.ok) throw new Error("health");
+        return res.json();
+      }).then(function(j){
+        if(!j || j.ok !== true) throw new Error("healthbad");
+        resolvedEndpoint = endpointFromBase(base);
+        return resolvedEndpoint;
+      });
+    }).catch(function(){ return null; });
+  return resolvePromise;
+}
+function currentEndpoint(){ return resolvedEndpoint || SCORE_ENDPOINT; }
+
+function storeGet(){ try{ return localStorage.getItem(PENDING_KEY); }catch(e){ return null; } }
+function storeSet(v){ try{ localStorage.setItem(PENDING_KEY, v); }catch(e){} }
+function storeDel(){ try{ localStorage.removeItem(PENDING_KEY); }catch(e){} }
+
+function setSend(state){
+  var box = document.getElementById("sendbox");
+  if(box){
+    box.className = "send " + (state==="ok"||state==="busy" ? "ok" : (state==="fail" ? "bad" : "wait"));
+    if(state==="ok"){ box.textContent = "تم إرسال درجتك للمدرس."; box.disabled = true; }
+    else if(state==="busy"){ box.textContent = "تم استلام درجتك."; box.disabled = true; }
+    else if(state==="fail"){ box.textContent = "لم يتم إرسال درجتك للمدرس بعد، اضغط لإعادة المحاولة."; box.disabled = false; }
+    else { box.textContent = "جارٍ إرسال درجتك…"; box.disabled = true; }
+  }
+  var pb = document.getElementById("pendbox");
+  if(pb && (state==="ok" || state==="busy")) pb.style.display = "none";
+  if(pb && state==="fail" && !document.getElementById("sendbox")) pb.style.display = "";
+}
+
+function postOnce(body){
+  return fetch(currentEndpoint(), {
+    method: "POST",
+    mode: "cors",
+    credentials: "omit",
+    cache: "no-store",
+    headers: { "Content-Type": "text/plain;charset=UTF-8" },
+    body: body
+  });
+}
+function attempt(body, done){
+  var p;
+  try{ p = postOnce(body); }catch(e){ done("fail"); return; }
+  if(!p || typeof p.then !== "function"){ done("fail"); return; }
+  p.then(function(res){
+    if(res && res.status === 429){ done("busy"); return; }
+    if(res && res.ok){
+      res.json().then(function(j){ done(j && j.ok === true ? "ok" : "fail"); })
+                .catch(function(){ done("fail"); });
+    } else { done("fail"); }
+  }).catch(function(){ done("fail"); });
+}
+function sendWithRetry(body, onState){
+  var tries = 0, resolutionRetried = false;
+  function go(){
+    tries++;
+    onState("sending");
+    attempt(body, function(res){
+      if(res === "ok" || res === "busy"){ storeDel(); onState(res); return; }
+      if(tries < 3){
+        if(!resolvedEndpoint && !resolutionRetried){
+          resolutionRetried = true;
+          resolveEndpoint(true).then(function(){ setTimeout(go, BACKOFF[tries-1]); });
+        } else {
+          setTimeout(go, BACKOFF[tries-1]);
+        }
+        return;
+      }
+      onState("fail");
+    });
+  }
+  go();
+}
+function buildBody(score){
+  return JSON.stringify({ name: student.name, phone: student.phone, score: score, total: DATA.length, exam: EXAM_LABEL });
+}
+function submitResult(score){
+  var body = buildBody(score);
+  storeSet(body);
+  setSend("wait");
+  sendWithRetry(body, function(st){
+    if(st === "ok") setSend("ok");
+    else if(st === "busy") setSend("busy");
+    else if(st === "fail") setSend("fail");
+    else setSend("wait");
+  });
+}
+function resendPending(){
+  var body = storeGet();
+  if(!body){ setSend("fail"); return; }
+  setSend("wait");
+  sendWithRetry(body, function(st){
+    if(st === "ok") setSend("ok");
+    else if(st === "busy") setSend("busy");
+    else if(st === "fail") setSend("fail");
+    else setSend("wait");
+  });
+}
+
+/* ====== ٦) النتيجة والمراجعة ====== */
+function renderResult(){
+  submitted=true; nav.style.display="none"; intro.style.display="none";
+  cnt.textContent = "النتيجة"; bar.style.width="100%";
+  var score=0;
+  DATA.forEach(function(q,i){ if(answers[i]===q.answer) score++; });
+  view.innerHTML="";
+  var s = el("div","score");
+  var bigBox = el("div","big");
+  bigBox.appendChild(el("span","got", ar(score)));
+  bigBox.appendChild(el("span","of", " من " + ar(DATA.length)));
+  s.appendChild(bigBox);
+  s.appendChild(el("div","sub", "أجبت صحيحًا عن " + ar(score) + " من " + ar(DATA.length) + " — النسبة " + ar(Math.round(score/DATA.length*100)) + "٪"));
+  var sb = el("button","send wait","جارٍ إرسال درجتك…"); sb.id="sendbox"; sb.type="button"; sb.disabled=true;
+  sb.onclick = function(){ if(sb.className.indexOf("bad")>=0) resendPending(); };
+  s.appendChild(sb);
+  view.appendChild(s);
+  DATA.forEach(function(q,i){
+    var ok = answers[i]===q.answer;
+    var card = el("div","rev");
+    var h = el("div","qhead");
+    h.appendChild(el("div","qnum","سؤال " + ar(i+1)));
+    var tag = el("span","tag " + (ok?"ok":"bad"), ok?"صحيحة":"خطأ");
+    h.appendChild(tag);
+    card.appendChild(h);
+    var sp=el("p","stem"); sp.innerHTML=q.stem; card.appendChild(sp);
+    var mine = answers[i]===null ? "لم تُجب" : (LETTERS[answers[i]] + ") " + q.options[answers[i]]);
+    var r1 = el("div","row " + (ok?"ok":"bad"));
+    r1.appendChild(el("div","k","إجابتك")); r1.appendChild(el("div","v",mine));
+    card.appendChild(r1);
+    var r2 = el("div","row ok");
+    r2.appendChild(el("div","k","الصحيحة")); r2.appendChild(el("div","v", LETTERS[q.answer] + ") " + q.options[q.answer]));
+    card.appendChild(r2);
+    var ex=el("div","exp"); ex.innerHTML=q.explain; card.appendChild(ex);
+    view.appendChild(card);
+  });
+  window.scrollTo(0,0);
+  submitResult(score);
+}
+
+nextB.onclick = function(){
+  if(submitted) return;
+  if(idx===DATA.length-1){ renderResult(); return; }
+  idx++; renderQuestion();
+};
+prevB.onclick = function(){ if(submitted) return; if(idx>0){ idx--; renderQuestion(); } };
+renderReg();
+/* البحث عن عنوان الخادم الحالي في الخلفية — لا يؤخر شيئًا */
+resolveEndpoint();
+/* إعادة إرسال أي نتيجة لم تُرسل في المرة السابقة، بهدوء */
+(function(){
+  var pend = storeGet();
+  if(!pend) return;
+  sendWithRetry(pend, function(st){
+    if(st === "ok" || st === "busy"){ var pb = document.getElementById("pendbox"); if(pb) pb.style.display="none"; }
+  });
+})();
+</script>
+</body>
+</html>
