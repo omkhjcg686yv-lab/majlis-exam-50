@@ -297,11 +297,10 @@ border-radius:99px;padding:3px 10px;white-space:nowrap}
         <label for="in-phone">رقم التليفون</label>
         <input id="in-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01012345678">
         <div class="err">رقم مصري غير صحيح. اكتب ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.</div>
-        <div class="err2" id="err-used">الرقم ده سلّم الامتحان قبل كده على الجهاز ده. مسموح بمحاولة واحدة لكل رقم.</div>
       </div>
       <button id="startB" class="primary" type="button">ابدأ الامتحان</button>
       <div id="pendbox" class="pend" style="display:none">
-        <button class="pendbtn" type="button">لم يتم إرسال درجتك للمدرس بعد، اضغط لإعادة المحاولة.</button>
+        <button class="pendbtn" type="button">لم يتم إرسال درجتك للمدرس بعد، اضغط للإرسال مرة أخرى.</button>
       </div>
     </div>
     <p class="foot">إجاباتك محفوظة على جهازك لحد ما تسلّم.</p>
@@ -416,7 +415,7 @@ function setSend(state){
     box.className = "send " + (state==="ok"||state==="busy" ? "ok" : (state==="fail" ? "bad" : "wait"));
     if(state==="ok"){ box.textContent = "تم إرسال درجتك للمدرس."; box.disabled = true; }
     else if(state==="busy"){ box.textContent = "تم استلام درجتك."; box.disabled = true; }
-    else if(state==="fail"){ box.textContent = "لم يتم إرسال درجتك للمدرس بعد، اضغط لإعادة المحاولة."; box.disabled = false; }
+    else if(state==="fail"){ box.textContent = "لم يتم إرسال درجتك للمدرس بعد، اضغط للإرسال مرة أخرى."; box.disabled = false; }
     else { box.textContent = "جارٍ إرسال درجتك…"; box.disabled = true; }
   }
   var pb = document.getElementById("pendbox");
@@ -500,7 +499,6 @@ var flags=new Array(DATA.length).fill(false);
 var idx=0,student={name:"",phone:""};
 var startedAt=0,timerId=null,warned=false,finished=false,lastScore=0,sentOK=false;
 var curScr="gate",exits=0,EXIT_LIMIT=3,awayCounted=false,autoReason="";
-var USED_KEY="instinct_exam_used_phones_v1";
 
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];});}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
@@ -580,14 +578,6 @@ function countExit(){
   if(exits>=EXIT_LIMIT){autoReason="exit";hideExitWarn();finishExam();return;}
   showExitWarn();
 }
-function usedList(){try{var r=localStorage.getItem(USED_KEY);var a=r?JSON.parse(r):[];return Array.isArray(a)?a:[];}catch(e){return [];}}
-function isUsed(p){return !!p&&usedList().indexOf(p)>=0;}
-function isExempt(p){
-  if(!p)return false;
-  if(p==="01203249360")return true;
-  return /^01000000[01]\d\d$/.test(p);
-}
-function markUsed(p){if(!p||isExempt(p))return;try{var a=usedList();if(a.indexOf(p)<0){a.push(p);localStorage.setItem(USED_KEY,JSON.stringify(a));}}catch(e){}}
 function renderQuestion(){
   var q=DATA[idx],host=$("qhost");host.innerHTML="";
   var prev=idx>0?DATA[idx-1]:null;
@@ -686,16 +676,14 @@ function renderResult(restore){
   var sb=el("button","send wait","جارٍ إرسال درجتك…");sb.id="sendbox";sb.type="button";sb.disabled=true;
   sb.onclick=function(){if(sb.className.indexOf("bad")>=0)resendPending();};
   card.appendChild(sb);host.appendChild(card);
-  if(isExempt(student.phone)){
-    var nb=el("button","ghost","محاولة جديدة (رقم تجريبي)");nb.type="button";
-    nb.onclick=function(){
-      try{localStorage.removeItem(STATE_KEY);localStorage.removeItem("instinct_exam_pending_v1");}catch(e){}
-      finished=false;startedAt=0;autoReason="";exits=0;awayCounted=false;sentOK=false;
-      answers=new Array(DATA.length).fill(null);flags=new Array(DATA.length).fill(false);idx=0;
-      $("in-name").value="";$("in-phone").value="";updateExits();show("reg");
-    };
-    host.appendChild(nb);
-  }
+  var nb=el("button","ghost","ابدأ الامتحان من الأول");nb.type="button";
+  nb.onclick=function(){
+    try{localStorage.removeItem(STATE_KEY);localStorage.removeItem("instinct_exam_pending_v1");}catch(e){}
+    finished=false;startedAt=0;lastScore=0;autoReason="";exits=0;awayCounted=false;sentOK=false;
+    answers=new Array(DATA.length).fill(null);flags=new Array(DATA.length).fill(false);idx=0;
+    $("in-name").value="";$("in-phone").value="";updateExits();show("reg");
+  };
+  host.appendChild(nb);
   var btn=el("button","ghost","مراجعة الإجابات");btn.type="button";
   host.appendChild(btn);
   var rev=el("div");host.appendChild(rev);
@@ -704,7 +692,7 @@ function renderResult(restore){
   if(restore){
     if(sentOK){sb.className="send ok";sb.textContent="تم إرسال درجتك للمدرس.";sb.disabled=true;}
     else if(storeGet()){resendPending();}
-    else{sb.className="send bad";sb.textContent="لم يتم إرسال درجتك للمدرس بعد، اضغط لإعادة المحاولة.";sb.disabled=false;}
+    else{sb.className="send bad";sb.textContent="لم يتم إرسال درجتك للمدرس بعد، اضغط للإرسال مرة أخرى.";sb.disabled=false;}
     return;
   }
   submitResult(score);
@@ -762,7 +750,6 @@ function bind(){
   $("warnOk").onclick=function(){$("warn").classList.remove("on");};
   $("gateGo").onclick=function(){show("reg");};
   $("exitOk").onclick=hideExitWarn;
-  $("in-phone").addEventListener("input",function(){$("err-used").style.display="none";});
   document.addEventListener("visibilitychange",function(){
     if(document.hidden){countExit();}
     else{awayCounted=false;if(!finished)tick();}
@@ -781,8 +768,6 @@ function bind(){
     if(!okName){i1.focus();return;}
     if(!okPhone){i2.focus();return;}
     var ph=normPhone(i2.value);
-    if(!isExempt(ph)&&isUsed(ph)){$("err-used").style.display="block";i2.focus();return;}
-    $("err-used").style.display="none";
     student.name=nm;student.phone=ph;
     exits=0;awayCounted=false;autoReason="";updateExits();
     idx=0;answers=new Array(DATA.length).fill(null);flags=new Array(DATA.length).fill(false);
@@ -805,7 +790,7 @@ function validPhone(v){return /^01[0125][0-9]{8}$/.test(normPhone(v));}
 var _setSend=setSend;
 setSend=function(state){
   _setSend(state);
-  if(state==="ok"||state==="busy"){sentOK=true;markUsed(student.phone);saveState();}
+  if(state==="ok"||state==="busy"){sentOK=true;saveState();}
 };
 bind();
 updateExits();
