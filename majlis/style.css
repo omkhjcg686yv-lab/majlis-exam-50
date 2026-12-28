@@ -317,3 +317,37 @@ main{padding:12px 12px 20px;max-width:720px;margin:0 auto}
 .book-main strong{display:block;font-size:1rem}
 .book-main small{color:var(--muted);font-size:.75rem}
 .book-go{color:var(--muted);font-size:1.4rem;line-height:1}
+
+/* ===== المكتبة والأدوات ===== */
+.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tool-card{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;
+  box-shadow:var(--shadow);cursor:pointer;text-align:right;
+}
+.tool-card:active{background:#faf6ec}
+.tool-ico{font-size:1.2rem;color:var(--green-2);line-height:1}
+.tool-card strong{font-size:.95rem}
+.tool-card small{color:var(--muted);font-size:.72rem}
+.tool-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow);text-align:center}
+.tool-out{margin:8px 0;font-size:.9rem;color:var(--ink);line-height:1.8}
+.sec-title{font-size:1rem;color:var(--green);margin:16px 2px 8px}
+.tasbih-count{font-size:3rem;font-weight:700;color:var(--green);line-height:1.1;font-variant-numeric:tabular-nums}
+.tasbih-btn{
+  width:150px;height:150px;border-radius:50%;border:0;margin:12px auto;display:block;
+  background:radial-gradient(circle at 30% 25%, #2a8a63, var(--green));color:#f6f1e6;
+  font-size:1.15rem;font-family:"Noto Naskh Arabic",serif;cursor:pointer;
+  box-shadow:0 8px 20px rgba(15,61,46,.25);
+}
+.tasbih-btn:active{transform:scale(.96)}
+.tool-panel .chips{justify-content:center}
+.tool-panel .btn{margin-top:8px}
+.qibla-arrow{font-size:2.6rem;color:var(--green-2);transition:transform .2s;margin:6px auto;display:inline-block}
+.hijri-row{display:flex;gap:8px;justify-content:center;margin:8px 0}
+.hijri-in{width:30%;padding:10px;border-radius:10px;border:1px solid var(--line);text-align:center;background:#fff}
+.tool-panel .field{border-bottom:0}
+.tool-panel input[type=date]{padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#fff}
+
+/* ===== تزامن الآيات ===== */
+.ayah.playing{background:#eef6f0;box-shadow:inset 0 -2px 0 var(--green-2);border-radius:8px}
+.ayah.playing .num{background:var(--green);color:#f3efe2}

@@ -1,6 +1,73 @@
 {
  "version": "2026-12-28.1",
  "updated": "2026-12-28T21:45:00+02:00",
- "note": "المكتبة والأدوات جاية في التحديث اللي بعده: ملفات بحث بالنقاط، أدعية، وأدوات للطلبة.",
- "items": []
+ "note": "روابط الكتب الخارجية بتفتح صفحة الكتاب على أرشيف الإنترنت (تحميل وقراءة مجانًا)، وكل رابط اتأكد إنه شغال.",
+ "inApp": [
+  {
+   "id": "quran",
+   "title": "القرآن الكريم",
+   "author": "المصحف الشريف",
+   "subtitle": "١١٤ سورة بالنص والتلاوات",
+   "route": "#/quran"
+  },
+  {
+   "id": "hadith",
+   "title": "كتب الحديث العشرة",
+   "author": "البخاري، مسلم، السنن، الموطأ",
+   "subtitle": "٣٦١٠٤ حديث بالنص ورقم الحديث",
+   "route": "#/hadith"
+  },
+  {
+   "id": "adhkar",
+   "title": "الأذكار والورد",
+   "author": "حصن المسلم",
+   "subtitle": "صباح ومساء وبعد الصلاة",
+   "route": "#/adhkar"
+  },
+  {
+   "id": "prayer",
+   "title": "مواقيت الصلاة",
+   "author": "حساب على الجهاز",
+   "subtitle": "٥٢ مدينة أو موقعك",
+   "route": "#/prayer"
+  }
+ ],
+ "downloads": [
+  {
+   "id": "riyad",
+   "title": "رياض الصالحين",
+   "author": "الإمام يحيى بن شرف النووي",
+   "url": "https://archive.org/details/rsnawwy"
+  },
+  {
+   "id": "adhkar-nawawi",
+   "title": "الأذكار للنووي",
+   "author": "الإمام يحيى بن شرف النووي",
+   "url": "https://archive.org/details/20231203_20231203_1741"
+  },
+  {
+   "id": "hisn",
+   "title": "حصن المسلم من أذكار الكتاب والسنة",
+   "author": "سعيد بن علي بن وهف القحطاني",
+   "url": "https://archive.org/details/4214Bok_201811"
+  },
+  {
+   "id": "raheeq",
+   "title": "الرحيق المختوم",
+   "author": "صفي الرحمن المباركفوري",
+   "url": "https://archive.org/details/sealed_nectar"
+  },
+  {
+   "id": "tafsir",
+   "title": "تفسير القرآن العظيم (ابن كثير)",
+   "author": "الحافظ ابن كثير",
+   "url": "https://archive.org/details/tafsir-ibn-kathir"
+  },
+  {
+   "id": "fath",
+   "title": "فتح الباري شرح صحيح البخاري",
+   "author": "الحافظ ابن حجر العسقلاني",
+   "url": "https://archive.org/details/Fath-ul-Bari_Darrussalam"
+  }
+ ]
 }
