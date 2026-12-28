@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f4f7">
+<title>امتحان اللغة العربية — تانية بكالوريا</title>
+<script>
+/* ====== الإعدادات ====== */
+var EXAM_MINUTES = 180;
+var PASS_MARK = 30;
+</script>
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--ink:#16202b;--muted:#5f6b7a;--line:#e2e6ec;
+--acc:#0f766e;--acc-soft:#e6f4f1;--acc-ink:#0b5d56;--flag:#b45309;--flag-soft:#fdf1dc;
+--ok:#15803d;--ok-soft:#eaf7ee;--bad:#b3261e;--bad-soft:#fdecea}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+font-family:"Noto Sans Arabic",-apple-system,"Segoe UI",system-ui,"Noto Naskh Arabic",sans-serif;
+font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%}
+#app{display:flex;flex-direction:column;min-height:100dvh}
+#main{flex:1;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scr{display:none;padding:14px 14px 24px}
+#scr-map.on{display:flex;flex-direction:column;height:100%;padding:12px 12px 10px;gap:8px;min-height:0}
+.scr.on{display:block}
+.hide{display:none!important}
+#hdr{position:sticky;top:0;z-index:20;display:block;padding:9px 14px 7px;
+background:rgba(242,244,247,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+#mapbtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;
+color:var(--acc-ink);font:inherit;font-size:13.5px;font-weight:800;padding:9px 12px;border-radius:12px;min-height:42px}
+#mapbtn .gi{font-size:15px;line-height:1}
+.ptext{font-size:14px;font-weight:800;color:var(--ink)}
+.track{height:6px;background:#e4e8ee;border-radius:99px;overflow:hidden;margin-top:8px}
+.track i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .25s}
+#ftr{position:sticky;bottom:0;z-index:20;display:flex;gap:9px;
+padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);
+border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+#ftr button{flex:1;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:#fff;
+font:inherit;font-size:15px;font-weight:800;color:var(--ink)}
+#ftr button:disabled{opacity:.38}
+#nextB{background:var(--acc);border-color:var(--acc);color:#fff;flex:1.15}
+#flagB.on{background:var(--flag-soft);border-color:#e7c98f;color:var(--flag)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.qmeta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.qnum{font-size:12.5px;font-weight:800;color:var(--acc-ink);background:var(--acc-soft);padding:4px 10px;border-radius:99px}
+.lvl{font-size:12px;color:var(--muted)}
+.stem img{display:block;max-width:100%;height:auto;margin:2px 0 6px}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.opt{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;text-align:right;background:#fff;
+border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;min-height:58px;font:inherit;color:inherit}
+.opt .badge{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#eef1f5;color:var(--muted);
+display:grid;place-items:center;font-size:14px;font-weight:800}
+.opt .otext{flex:0 1 auto;min-width:0}
+.opt .otext img{display:block;max-width:100%;height:auto}
+.opt.sel{border-color:var(--acc);background:var(--acc-soft);box-shadow:0 0 0 3px rgba(15,118,110,.08)}
+.opt.sel .badge{background:var(--acc);color:#fff}
+.hero{text-align:center;padding:20px 6px 18px}
+.kicker{font-size:13px;font-weight:800;color:var(--acc-ink)}
+.hero h1{margin:7px 0 7px;font-size:26px;line-height:1.3}
+.sub{margin:0;color:var(--muted);font-size:14.5px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.field input{width:100%;min-height:54px;border-radius:13px;border:1.5px solid var(--line);background:#fff;
+padding:12px 14px;font:inherit;font-size:17px;color:var(--ink)}
+.field input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+.field .err{display:none;color:var(--bad);font-size:13px;margin-top:6px}
+.field.bad input{border-color:var(--bad);background:#fffafa}
+.field.bad .err{display:block}
+.primary{width:100%;min-height:56px;border-radius:14px;border:0;background:var(--acc);color:#fff;
+font:inherit;font-size:17px;font-weight:800;margin-top:4px}
+.ghost{width:100%;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:#fff;
+font:inherit;font-size:16px;font-weight:800;color:var(--ink);margin-top:12px}
+.foot{text-align:center;color:var(--muted);font-size:12.5px;margin:16px 0 0}
+.pend{margin-top:14px}
+.pendbtn{width:100%;min-height:50px;border-radius:13px;border:1.5px solid #f0c4c0;background:var(--bad-soft);
+color:var(--bad);font:inherit;font-size:14px;font-weight:800;padding:8px 12px}
+.maphead h2{margin:0 0 6px;font-size:19px}
+.counts{display:flex;gap:7px;flex-wrap:wrap;margin:0}
+.pill{font-size:12.5px;font-weight:800;padding:6px 11px;border-radius:99px;background:#fff;border:1px solid var(--line)}
+.pill.a{background:var(--acc-soft);border-color:#bfe0da;color:var(--acc-ink)}
+.pill.r{color:var(--muted)}
+.grid{flex:1 1 auto;min-height:0;width:100%;max-width:354px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(0,1fr);gap:6px}
+.grid button{height:100%;min-height:0;max-height:70px;border-radius:12px;border:1.5px solid var(--line);background:#fff;
+font:inherit;font-size:16px;font-weight:800;color:var(--ink);position:relative}
+.grid button.ans{background:var(--acc-soft);border-color:#bfe0da;color:var(--acc-ink)}
+.grid button.flg::after{content:"";position:absolute;top:5px;left:5px;width:8px;height:8px;border-radius:50%;background:var(--flag)}
+.grid button.cur{outline:2.5px solid var(--ink);outline-offset:2px}
+.mapbtns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ghost2{min-height:46px;border-radius:13px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:14px;font-weight:800;color:var(--ink)}
+.legend{display:flex;gap:13px;flex-wrap:wrap;margin:0;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-left:5px;vertical-align:-1px;border:1px solid var(--line)}
+.legend i.a{background:var(--acc-soft);border-color:#bfe0da}
+.legend i.f{background:var(--flag);border-color:var(--flag);border-radius:50%;width:9px;height:9px}
+.scorecard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 16px 20px;text-align:center}
+.big{display:flex;align-items:baseline;justify-content:center;gap:9px;direction:rtl}
+.got{font-size:64px;font-weight:900;line-height:1.2;color:var(--acc-ink)}
+.of{font-size:26px;font-weight:700;color:var(--muted)}
+.subl{margin-top:12px;color:var(--muted);font-size:14.5px}
+.send{width:100%;min-height:52px;border-radius:13px;border:1.5px solid var(--line);background:#fff;
+font:inherit;font-size:14px;font-weight:800;margin-top:16px;padding:8px 12px}
+.send.wait{color:var(--muted);background:#f7f9fb}
+.send.ok{color:var(--ok);border-color:#bfe3c8;background:var(--ok-soft)}
+.send.bad{color:var(--bad);border-color:#f0c4c0;background:var(--bad-soft)}
+.rev{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:12px}
+.tag{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.row{display:flex;gap:9px;align-items:flex-start;margin-top:9px;padding:9px;border-radius:11px;background:#f7f9fb}
+.row .k{font-size:12.5px;font-weight:800;color:var(--muted);min-width:58px;padding-top:2px}
+.row .v{flex:1;min-width:0}
+.row img{display:block;max-width:100%;height:auto;margin-top:2px}
+.mini{font-size:12px;font-weight:800;color:var(--muted)}
+.hrow{display:flex;align-items:center;gap:10px}
+.hrow .ptext{flex:1;text-align:center;margin:0}
+.cnts{font-size:11.5px;color:var(--muted);margin-top:5px;font-weight:700;text-align:left}
+#timer{flex:0 0 auto;font-size:14px;font-weight:900;color:var(--acc-ink);background:#fff;
+border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-height:42px;display:flex;
+align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+#timer.low{color:#fff;background:var(--bad);border-color:var(--bad)}
+.verdict{display:inline-block;margin-top:14px;font-size:19px;font-weight:900;padding:9px 22px;border-radius:99px}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)}
+.verdict.bad{background:var(--bad-soft);color:var(--bad)}
+.pmark{font-size:12.5px;color:var(--muted);margin-top:8px}
+.chk{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.chk h2{margin:2px 0 8px;font-size:19px}
+.chk p{margin:0 0 12px;color:var(--muted);font-size:14.5px}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0 14px}
+.chips button{min-height:46px;border-radius:12px;border:1.5px solid #f0c4c0;background:var(--bad-soft);
+color:var(--bad);font:inherit;font-weight:800;font-size:15px}
+.warn{position:fixed;inset:0;z-index:60;background:rgba(12,18,26,.55);display:none;align-items:center;
+justify-content:center;padding:22px}
+.warn.on{display:flex}
+.warn .box{background:#fff;border-radius:20px;padding:22px 18px;max-width:340px;text-align:center}
+.warn .box h3{margin:0 0 8px;font-size:20px}
+.warn .box p{margin:0 0 16px;color:var(--muted);font-size:14.5px}
+.expimg{padding:6px 8px}.expimg img{display:block;max-width:100%;height:auto;margin:0 auto}
+.exp{margin-top:9px;font-size:14.5px;color:#2b3746;background:#f7f9fb;border-radius:11px;padding:10px 12px}
+
+.segs{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 7px}
+.segs img{display:block;margin:3px auto;max-width:100%;height:auto}
+.segs{position:relative}
+.stemwrap{position:relative;display:block;margin:0;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.stemwrap img{display:block;width:100%;height:auto;max-width:none;margin:0}
+.stemwrap:active{opacity:.94}
+.zoomchip{display:flex;align-items:center;gap:5px;justify-content:flex-start;margin-top:7px;
+width:max-content;font-size:11.5px;font-weight:700;color:#0f766e;background:rgba(15,118,110,.13);
+border:1px solid rgba(15,118,110,.24);border-radius:999px;padding:3px 10px;pointer-events:none;line-height:1.35}
+.zoomchip svg{display:block;width:13px;height:13px;flex:none}
+#zoomview{position:fixed;inset:0;z-index:9999;background:#0b1a1a;display:none}
+#zoomview.on{display:block}
+#zoombar{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;
+justify-content:space-between;padding:0 10px;background:#0b1a1a;
+border-bottom:1px solid rgba(255,255,255,.14);z-index:3}
+#zoomlabel{color:#e6f2f0;font-size:13px;font-weight:700}
+#zoomclose{color:#fff;background:rgba(255,255,255,.16);border:0;border-radius:999px;
+font-family:inherit;font-size:13px;font-weight:700;padding:8px 16px}
+#zoomclose:active{background:rgba(255,255,255,.28)}
+#zoompan{position:absolute;top:54px;left:0;right:0;bottom:0;overflow:auto;direction:ltr;
+-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;background:#0b1a1a;
+scrollbar-width:none;-ms-overflow-style:none}
+#zoompan::-webkit-scrollbar{display:none;width:0;height:0}
+#zoompan img{display:block;max-width:none;height:auto;background:#fff;margin:10px}
+.opts{display:grid;grid-template-columns:1fr;gap:9px;margin-top:11px}
+.opt{display:block;width:100%;padding:0;border:1.6px solid var(--line);border-radius:15px;
+background:#fff;overflow:hidden;line-height:0}
+.opt img{width:100%;height:auto;display:block}
+.opt.sel{border-color:var(--acc);box-shadow:0 0 0 3px rgba(15,118,110,.16)}
+.opt:active{transform:scale(.99)}
+.letterbox{display:inline-block;min-width:44px;text-align:center;font-size:22px;font-weight:800;
+color:var(--acc-ink);background:var(--acc-soft);border-radius:10px;padding:4px 10px}
+.letterbox.good{color:var(--ok);background:var(--ok-soft)}
+.letterbox.bad{color:var(--bad);background:var(--bad-soft)}
+/* ====== عرض النص العربي (بدل صور الأسئلة) ====== */
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:right;line-height:1.6;
+padding:11px 13px;border-radius:14px;overflow:visible;background:#fff}
+.opt .badge{flex:0 0 auto}
+.opt .otext{flex:1 1 auto;min-width:0;font-size:16.5px}
+.passage{background:#f7f9fb;border:1px solid var(--line);border-right:4px solid var(--acc);
+border-radius:12px;padding:12px 14px;margin:2px 0 12px;
+font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;
+font-size:17.5px;line-height:2.05;white-space:pre-wrap}
+.poem{font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;
+font-size:17.5px;line-height:2.15;text-align:center;white-space:pre-wrap;
+background:#fff;border:1px dashed #cfd8e3;border-radius:12px;padding:12px;margin:2px 0 12px}
+.stemtext{font-size:16.5px;line-height:1.8;margin:2px 0 0}
+.secbar{display:flex;justify-content:space-between;align-items:center;gap:8px;
+background:#16202b;color:#fff;border-radius:12px;padding:9px 13px;font-size:14px;
+font-weight:800;margin:0 0 10px}
+.secbar .m{font-size:12.5px;font-weight:700;opacity:.86;white-space:nowrap}
+.mks{font-size:12px;font-weight:800;color:var(--muted)}
+.essaybox{width:100%;min-height:170px;border-radius:13px;border:1.5px solid var(--line);
+background:#fff;padding:12px 14px;font:inherit;font-size:16px;line-height:1.8;
+color:var(--ink);resize:vertical;margin-top:4px}
+.essaybox:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+
+/* ====== صندوق النص القابل للفتح ====== */
+.pbox{margin:2px 0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.pbox>summary{cursor:pointer;list-style:none;padding:10px 14px;font-size:13.5px;font-weight:800;
+color:var(--acc-ink);background:var(--acc-soft)}
+.pbox>summary::-webkit-details-marker{display:none}
+.pbox>summary::before{content:"▾ "}
+.pbox[open]>summary::before{content:"▴ "}
+.pbox[open]>summary{border-bottom:1px solid var(--line)}
+.pbox .passage,.pbox .poem{border:0;border-radius:0;margin:0;background:#fff}
+.passage p{margin:0 0 9px}
+.passage p:last-child{margin-bottom:0}
+.bayt{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:3px 0}
+.bayt span{white-space:nowrap}
+</style>
+</head>
+<body>
+
+<div id="app">
+<header id="hdr" class="hide">
+  <div class="hrow">
+    <button id="mapbtn" type="button"><span class="gi">▦</span> الخريطة</button>
+    <div class="ptext" id="ptext">سؤال ١ من ٤٠</div>
+    <div id="timer">١٨٠:٠٠</div>
+  </div>
+  <div class="track"><i id="pfill"></i></div>
+  <div class="cnts" id="cnts">اتجاوب ٠ · الباقي ٤٠</div>
+</header>
+<main id="main">
+  <section id="scr-reg" class="scr on">
+    <div class="hero">
+      <h1>امتحان اللغة العربية — تانية بكالوريا</h1>
+      <p class="sub">الفصل الدراسي الأول · ٤٠ سؤالًا · ٦٠ درجة · ٣ ساعات</p>
+    </div>
+    <div class="card">
+      <div class="field" id="f-name">
+        <label for="in-name">الاسم</label>
+        <input id="in-name" type="text" autocomplete="name" placeholder="اكتب اسمك بالكامل">
+        <div class="err">اكتب اسمك (٣ حروف على الأقل).</div>
+      </div>
+      <div class="field" id="f-phone">
+        <label for="in-phone">رقم التليفون</label>
+        <input id="in-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01012345678">
+        <div class="err">رقم مصري غير صحيح. اكتب ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.</div>
+      </div>
+      <button id="startB" class="primary" type="button">ابدأ الامتحان</button>
+      <div id="pendbox" class="pend" style="display:none">
+        <button class="pendbtn" type="button">لم يتم إرسال درجتك للمدرس بعد، اضغط لإعادة المحاولة.</button>
+      </div>
+    </div>
+    <p class="foot">إجاباتك محفوظة على جهازك لحد ما تسلّم.</p>
+  </section>
+  <section id="scr-exam" class="scr"><div id="qhost"></div></section>
+  <section id="scr-map" class="scr">
+    <div class="maphead"><h2>خريطة الأسئلة</h2><div class="counts" id="counts"></div></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend">
+      <span><i class="a"></i> تمت الإجابة</span>
+      <span><i></i> بدون إجابة</span>
+      <span><i class="f"></i> معلَّم للمراجعة</span>
+    </div>
+    <div class="mapbtns">
+      <button id="firstUnB" class="ghost2" type="button">أول سؤال فاضي</button>
+      <button id="backToQ" class="ghost2" type="button">رجوع للسؤال</button>
+    </div>
+    <button id="submitB" class="primary" type="button">تسليم الامتحان</button>
+  </section>
+  <section id="scr-check" class="scr"><div class="chk" id="chkhost"></div></section>
+  <section id="scr-res" class="scr"><div id="reshost"></div></section>
+</main>
+<div class="warn" id="warn"><div class="box">
+  <h3>باقي ٥ دقائق</h3>
+  <p>الوقت هيخلص بعد ٥ دقائق، وبعدها بيتسلّم الامتحان لوحده بالإجابات اللي اخترتها.</p>
+  <button id="warnOk" class="primary" type="button">تمام</button>
+</div></div>
+<footer id="ftr" class="hide">
+  <button id="prevB" type="button">السابق</button>
+  <button id="flagB" type="button">علّم للمراجعة</button>
+  <button id="nextB" type="button">التالي</button>
+</footer>
+</div>
+<script>
+var DATA=[{"n": 1, "type": "mcq", "sec": "أولًا: القراءة — النص المعلوماتي", "marks": 1, "stem": "الغرض الأساس من النص السابق هو:", "opts": ["رصد ظاهرة انتشار الكلمة في العصر الرقمي وبيان أثرها", "سرد قصة كاتب تعرّض لكتابه للحجب", "وصف أنواع محرّكات البحث وطريقة عملها", "المقارنة بين الصحافة الورقية والصحافة الإلكترونية"], "a": 0, "passage": "<p>لم تكن الكلمة يومًا مجرّد صوتٍ يمرّ، لكنها في عصرنا هذا صارت تُقاس وتُوزَن وتُشترى. فما إن يكتب إنسانٌ رأيًا حتى تلتقطه محرّكات البحث والخوارزميات التي تُرتّب ما نراه، فتُقدّم لهذا القارئ ما يُشبه ما قرأه من قبل، وتُخفي عنه ما يخالفه. ونتيجة ذلك أن يجد المرء نفسه في دائرة مغلقة من الآراء تُشبه صدى صوته، فيحسبها إجماعَ الناس، وما هي إلا مرآةٌ تعكس ما ألفه.</p><p>وقد كشفت التجارب أن المحتوى الذي يثير الانفعال — الغضب أو الخوف أو الدهشة — ينتشر أسرع من المحتوى الهادئ المتوازن؛ لأن الناس يشاركون ما يحرّكهم قبل أن يتحقّقوا مما يقرؤون. فإذا انضمّ إلى ذلك سرعة النشر وسهولة إعادة التدوير، صارت الشائعة تسبق الحقيقة، وصار تصحيح الخطأ بعد انتشاره أشقَّ من مَنعه قبل وقوعه.</p><p>غير أن الأمر ليس قدَرًا لا مردَّ له؛ فالتعليم الذي يُنشئ عقلًا ناقدًا، والتحقّق من المصدر قبل النشر، والتمييز بين الرأي والخبر، كلها أدوات بيد القارئ نفسه. إن أخطر ما يصيب المجتمعات ليس كثرة الكلام، بل انعدام الثقة في كل كلام؛ ومن ثمّ فإنّ حفظ الكلمة مسؤولية جماعية لا فردية وحدها.</p>"}, {"n": 2, "type": "mcq", "sec": "أولًا: القراءة — النص المعلوماتي", "marks": 1, "stem": "المراد بـ«دائرة مغلقة من الآراء تُشبه صدى صوته»:", "opts": ["انقطاع الشبكة عن القارئ فجأة", "حجب الآراء المخالفة بقرار إداري", "أن يجد القارئ عند غيره ما يؤيّد رأيه فلا يرى إلا ما ألفه", "أن يكتب القارئ رأيه ثم يحذفه بعد قليل"], "a": 2, "passage": "<p>لم تكن الكلمة يومًا مجرّد صوتٍ يمرّ، لكنها في عصرنا هذا صارت تُقاس وتُوزَن وتُشترى. فما إن يكتب إنسانٌ رأيًا حتى تلتقطه محرّكات البحث والخوارزميات التي تُرتّب ما نراه، فتُقدّم لهذا القارئ ما يُشبه ما قرأه من قبل، وتُخفي عنه ما يخالفه. ونتيجة ذلك أن يجد المرء نفسه في دائرة مغلقة من الآراء تُشبه صدى صوته، فيحسبها إجماعَ الناس، وما هي إلا مرآةٌ تعكس ما ألفه.</p><p>وقد كشفت التجارب أن المحتوى الذي يثير الانفعال — الغضب أو الخوف أو الدهشة — ينتشر أسرع من المحتوى الهادئ المتوازن؛ لأن الناس يشاركون ما يحرّكهم قبل أن يتحقّقوا مما يقرؤون. فإذا انضمّ إلى ذلك سرعة النشر وسهولة إعادة التدوير، صارت الشائعة تسبق الحقيقة، وصار تصحيح الخطأ بعد انتشاره أشقَّ من مَنعه قبل وقوعه.</p><p>غير أن الأمر ليس قدَرًا لا مردَّ له؛ فالتعليم الذي يُنشئ عقلًا ناقدًا، والتحقّق من المصدر قبل النشر، والتمييز بين الرأي والخبر، كلها أدوات بيد القارئ نفسه. إن أخطر ما يصيب المجتمعات ليس كثرة الكلام، بل انعدام الثقة في كل كلام؛ ومن ثمّ فإنّ حفظ الكلمة مسؤولية جماعية لا فردية وحدها.</p>"}, {"n": 3, "type": "mcq", "sec": "أولًا: القراءة — النص المعلوماتي", "marks": 1, "stem": "علاقة قوله: «لأن الناس يشاركون ما يحرّكهم قبل أن يتحقّقوا» بما قبله:", "opts": ["تعليل", "استدراك", "مقارنة", "نتيجة"], "a": 0, "passage": "<p>لم تكن الكلمة يومًا مجرّد صوتٍ يمرّ، لكنها في عصرنا هذا صارت تُقاس وتُوزَن وتُشترى. فما إن يكتب إنسانٌ رأيًا حتى تلتقطه محرّكات البحث والخوارزميات التي تُرتّب ما نراه، فتُقدّم لهذا القارئ ما يُشبه ما قرأه من قبل، وتُخفي عنه ما يخالفه. ونتيجة ذلك أن يجد المرء نفسه في دائرة مغلقة من الآراء تُشبه صدى صوته، فيحسبها إجماعَ الناس، وما هي إلا مرآةٌ تعكس ما ألفه.</p><p>وقد كشفت التجارب أن المحتوى الذي يثير الانفعال — الغضب أو الخوف أو الدهشة — ينتشر أسرع من المحتوى الهادئ المتوازن؛ لأن الناس يشاركون ما يحرّكهم قبل أن يتحقّقوا مما يقرؤون. فإذا انضمّ إلى ذلك سرعة النشر وسهولة إعادة التدوير، صارت الشائعة تسبق الحقيقة، وصار تصحيح الخطأ بعد انتشاره أشقَّ من مَنعه قبل وقوعه.</p><p>غير أن الأمر ليس قدَرًا لا مردَّ له؛ فالتعليم الذي يُنشئ عقلًا ناقدًا، والتحقّق من المصدر قبل النشر، والتمييز بين الرأي والخبر، كلها أدوات بيد القارئ نفسه. إن أخطر ما يصيب المجتمعات ليس كثرة الكلام، بل انعدام الثقة في كل كلام؛ ومن ثمّ فإنّ حفظ الكلمة مسؤولية جماعية لا فردية وحدها.</p>"}, {"n": 4, "type": "mcq", "sec": "أولًا: القراءة — النص المعلوماتي", "marks": 1, "stem": "عبارة «ليس قدَرًا لا مردَّ له» تفيد:", "opts": ["تأكيد قوة الخوارزميات واستحالة مقاومتها", "نفي وجود الظاهرة من أصلها", "الحيرة في تفسير الظاهرة", "إمكان التصدّي للظاهرة وتغيير مسارها"], "a": 3, "passage": "<p>لم تكن الكلمة يومًا مجرّد صوتٍ يمرّ، لكنها في عصرنا هذا صارت تُقاس وتُوزَن وتُشترى. فما إن يكتب إنسانٌ رأيًا حتى تلتقطه محرّكات البحث والخوارزميات التي تُرتّب ما نراه، فتُقدّم لهذا القارئ ما يُشبه ما قرأه من قبل، وتُخفي عنه ما يخالفه. ونتيجة ذلك أن يجد المرء نفسه في دائرة مغلقة من الآراء تُشبه صدى صوته، فيحسبها إجماعَ الناس، وما هي إلا مرآةٌ تعكس ما ألفه.</p><p>وقد كشفت التجارب أن المحتوى الذي يثير الانفعال — الغضب أو الخوف أو الدهشة — ينتشر أسرع من المحتوى الهادئ المتوازن؛ لأن الناس يشاركون ما يحرّكهم قبل أن يتحقّقوا مما يقرؤون. فإذا انضمّ إلى ذلك سرعة النشر وسهولة إعادة التدوير، صارت الشائعة تسبق الحقيقة، وصار تصحيح الخطأ بعد انتشاره أشقَّ من مَنعه قبل وقوعه.</p><p>غير أن الأمر ليس قدَرًا لا مردَّ له؛ فالتعليم الذي يُنشئ عقلًا ناقدًا، والتحقّق من المصدر قبل النشر، والتمييز بين الرأي والخبر، كلها أدوات بيد القارئ نفسه. إن أخطر ما يصيب المجتمعات ليس كثرة الكلام، بل انعدام الثقة في كل كلام؛ ومن ثمّ فإنّ حفظ الكلمة مسؤولية جماعية لا فردية وحدها.</p>"}, {"n": 5, "type": "mcq", "sec": "أولًا: القراءة — النص المعلوماتي", "marks": 2, "stem": "أيُّ العبارات الآتية تُلخّص على وجه الدقة أثر الخوارزميات في تكوين رأي القارئ؟", "opts": ["تُرتّب ما يُعرض للقارئ، فتُقدّم له ما يُشبه ما قرأه وتُخفي ما يخالفه، فيحسب رأيه إجماعًا للناس.", "تمنع القارئ من الدخول إلى المواقع التي تخالف رأيه منعًا صريحًا.", "تنشر الآراء المخالفة على نطاق واسع حتى يوازن القارئ بينها.", "تقتصر على ترتيب الأخبار السياسية دون غيرها من الموضوعات."], "a": 0, "why": "النص يذكر الترتيب والإخفاء، وأثرهما أن يحسب القارئ رأيه إجماعًا.", "passage": "<p>لم تكن الكلمة يومًا مجرّد صوتٍ يمرّ، لكنها في عصرنا هذا صارت تُقاس وتُوزَن وتُشترى. فما إن يكتب إنسانٌ رأيًا حتى تلتقطه محرّكات البحث والخوارزميات التي تُرتّب ما نراه، فتُقدّم لهذا القارئ ما يُشبه ما قرأه من قبل، وتُخفي عنه ما يخالفه. ونتيجة ذلك أن يجد المرء نفسه في دائرة مغلقة من الآراء تُشبه صدى صوته، فيحسبها إجماعَ الناس، وما هي إلا مرآةٌ تعكس ما ألفه.</p><p>وقد كشفت التجارب أن المحتوى الذي يثير الانفعال — الغضب أو الخوف أو الدهشة — ينتشر أسرع من المحتوى الهادئ المتوازن؛ لأن الناس يشاركون ما يحرّكهم قبل أن يتحقّقوا مما يقرؤون. فإذا انضمّ إلى ذلك سرعة النشر وسهولة إعادة التدوير، صارت الشائعة تسبق الحقيقة، وصار تصحيح الخطأ بعد انتشاره أشقَّ من مَنعه قبل وقوعه.</p><p>غير أن الأمر ليس قدَرًا لا مردَّ له؛ فالتعليم الذي يُنشئ عقلًا ناقدًا، والتحقّق من المصدر قبل النشر، والتمييز بين الرأي والخبر، كلها أدوات بيد القارئ نفسه. إن أخطر ما يصيب المجتمعات ليس كثرة الكلام، بل انعدام الثقة في كل كلام؛ ومن ثمّ فإنّ حفظ الكلمة مسؤولية جماعية لا فردية وحدها.</p>"}, {"n": 6, "type": "mcq", "sec": "أولًا: القراءة — النص المعلوماتي", "marks": 2, "stem": "أيُّ العبارات الآتية تجمع سببًا لسرعة انتشار الشائعة ورد في النص، وحلًّا يتّفق مع ما دعا إليه؟", "opts": ["انتشار المحتوى المثير للانفعال قبل التحقّق — والعلاج: التحقّق من المصدر قبل النشر.", "قلّة عدد مستخدمي الشبكة — والعلاج: زيادة عدد المستخدمين.", "ضعف اللغة عند الكتّاب — والعلاج: تدريس النحو.", "حجب المواقع المخالفة — والعلاج: إغلاق التعليقات."], "a": 0, "why": "السبب في الفقرة الثانية (الانفعال وسرعة النشر)، والحل في الفقرة الثالثة (التحقّق من المصدر).", "passage": "<p>لم تكن الكلمة يومًا مجرّد صوتٍ يمرّ، لكنها في عصرنا هذا صارت تُقاس وتُوزَن وتُشترى. فما إن يكتب إنسانٌ رأيًا حتى تلتقطه محرّكات البحث والخوارزميات التي تُرتّب ما نراه، فتُقدّم لهذا القارئ ما يُشبه ما قرأه من قبل، وتُخفي عنه ما يخالفه. ونتيجة ذلك أن يجد المرء نفسه في دائرة مغلقة من الآراء تُشبه صدى صوته، فيحسبها إجماعَ الناس، وما هي إلا مرآةٌ تعكس ما ألفه.</p><p>وقد كشفت التجارب أن المحتوى الذي يثير الانفعال — الغضب أو الخوف أو الدهشة — ينتشر أسرع من المحتوى الهادئ المتوازن؛ لأن الناس يشاركون ما يحرّكهم قبل أن يتحقّقوا مما يقرؤون. فإذا انضمّ إلى ذلك سرعة النشر وسهولة إعادة التدوير، صارت الشائعة تسبق الحقيقة، وصار تصحيح الخطأ بعد انتشاره أشقَّ من مَنعه قبل وقوعه.</p><p>غير أن الأمر ليس قدَرًا لا مردَّ له؛ فالتعليم الذي يُنشئ عقلًا ناقدًا، والتحقّق من المصدر قبل النشر، والتمييز بين الرأي والخبر، كلها أدوات بيد القارئ نفسه. إن أخطر ما يصيب المجتمعات ليس كثرة الكلام، بل انعدام الثقة في كل كلام؛ ومن ثمّ فإنّ حفظ الكلمة مسؤولية جماعية لا فردية وحدها.</p>"}, {"n": 7, "type": "mcq", "sec": "ثانيًا: النص الأدبي", "marks": 1, "stem": "شخصية الباحث في النص تُوصف بأنه:", "opts": ["طموح إلى الشهرة ولو كان على حساب الحقيقة", "متردّد لا يستطيع اتخاذ قرار", "واسع المعرفة قليل الخبرة", "صادق مع نفسه يقدّم الحق على مصلحته"], "a": 3, "passage": "<p>كان الباحث الشاب يرى في بحثه ثمرة ثلاث سنين، حتى وقعت عينه على رقم لا يستقيم. أعاد الحساب مرّتين ثم ثلاثًا، فازداد يقينًا بأنّ خطأً صغيرًا في قياس واحد قد أفسد النتيجة كلها.</p><p>كانت المناقشة بعد أسبوع، وكانت المجلة العلمية قد وافقت على نشر البحث. وفي مقدوره أن يُسكت الشكّ بتعديل سطر لا يقرؤه أحد، وأن يمضي إلى درجته العلمية سالمًا. غير أنه تذكّر أستاذًا له كان يقول: «العلم ميزان، ومن غشّ في الميزان فقد خان من ائتمنه».</p><p>خرج من معمله ليلًا، وجلس على سلّم المبنى يقلّب الأمر، ثم عاد فكتب إلى المجلة رسالة قصيرة: «أرجو تأجيل النشر؛ فقد اكتشفت خطأً في القياس، وأنا أعيد التجربة». غضب المشرف أول الأمر، ثم قال له بعد حين: «هذا أصعب ما ستفعله في حياتك، وهو أبقى ما سيبقى لك». وبعد عام صدر البحث صحيحًا، وذكر الباحث في مقدمته أنه أُعيد بسبب خطأ اعترف به صاحبه؛ فصار الاعتراف أشهر من النتيجة.</p>"}, {"n": 8, "type": "mcq", "sec": "ثانيًا: النص الأدبي", "marks": 1, "stem": "قوله: «وفي مقدوره أن يُسكت الشكّ بتعديل سطر لا يقرؤه أحد» يدل على:", "opts": ["أن الخطأ كان هيّن الأثر في النتيجة", "أن المجلة لا تراجع الأبحاث قبل نشرها", "أن في مقدوره إخفاء الخطأ بسهولة لولا ضميره", "أن المشرف هو المسؤول عن الخطأ"], "a": 2, "passage": "<p>كان الباحث الشاب يرى في بحثه ثمرة ثلاث سنين، حتى وقعت عينه على رقم لا يستقيم. أعاد الحساب مرّتين ثم ثلاثًا، فازداد يقينًا بأنّ خطأً صغيرًا في قياس واحد قد أفسد النتيجة كلها.</p><p>كانت المناقشة بعد أسبوع، وكانت المجلة العلمية قد وافقت على نشر البحث. وفي مقدوره أن يُسكت الشكّ بتعديل سطر لا يقرؤه أحد، وأن يمضي إلى درجته العلمية سالمًا. غير أنه تذكّر أستاذًا له كان يقول: «العلم ميزان، ومن غشّ في الميزان فقد خان من ائتمنه».</p><p>خرج من معمله ليلًا، وجلس على سلّم المبنى يقلّب الأمر، ثم عاد فكتب إلى المجلة رسالة قصيرة: «أرجو تأجيل النشر؛ فقد اكتشفت خطأً في القياس، وأنا أعيد التجربة». غضب المشرف أول الأمر، ثم قال له بعد حين: «هذا أصعب ما ستفعله في حياتك، وهو أبقى ما سيبقى لك». وبعد عام صدر البحث صحيحًا، وذكر الباحث في مقدمته أنه أُعيد بسبب خطأ اعترف به صاحبه؛ فصار الاعتراف أشهر من النتيجة.</p>"}, {"n": 9, "type": "mcq", "sec": "ثانيًا: النص الأدبي", "marks": 1, "stem": "دلالة قول المشرف: «هو أبقى ما سيبقى لك»:", "opts": ["أن البحث سيبقى مرجعًا علميًّا يُستشهد به", "أن الأمانة العلمية أثرٌ أدومُ من النتيجة نفسها", "أن الباحث سيصير مشرفًا على غيره", "أن التجربة ستُكرَّر في كل عام"], "a": 2, "passage": "<p>كان الباحث الشاب يرى في بحثه ثمرة ثلاث سنين، حتى وقعت عينه على رقم لا يستقيم. أعاد الحساب مرّتين ثم ثلاثًا، فازداد يقينًا بأنّ خطأً صغيرًا في قياس واحد قد أفسد النتيجة كلها.</p><p>كانت المناقشة بعد أسبوع، وكانت المجلة العلمية قد وافقت على نشر البحث. وفي مقدوره أن يُسكت الشكّ بتعديل سطر لا يقرؤه أحد، وأن يمضي إلى درجته العلمية سالمًا. غير أنه تذكّر أستاذًا له كان يقول: «العلم ميزان، ومن غشّ في الميزان فقد خان من ائتمنه».</p><p>خرج من معمله ليلًا، وجلس على سلّم المبنى يقلّب الأمر، ثم عاد فكتب إلى المجلة رسالة قصيرة: «أرجو تأجيل النشر؛ فقد اكتشفت خطأً في القياس، وأنا أعيد التجربة». غضب المشرف أول الأمر، ثم قال له بعد حين: «هذا أصعب ما ستفعله في حياتك، وهو أبقى ما سيبقى لك». وبعد عام صدر البحث صحيحًا، وذكر الباحث في مقدمته أنه أُعيد بسبب خطأ اعترف به صاحبه؛ فصار الاعتراف أشهر من النتيجة.</p>"}, {"n": 10, "type": "mcq", "sec": "ثانيًا: النص الأدبي", "marks": 2, "stem": "ما القيمة التي أراد النص تأكيدها، وما وظيفة عنوان «الاعتراف» فيها؟", "opts": ["قيمة الشهرة؛ والعنوان يجعل الخطأ محورًا يستحقّ العقاب.", "قيمة الأمانة العلمية؛ والعنوان يجعل الاعتراف بطل القصة، فيحوّل ما يُعدّ عيبًا إلى فضيلة.", "قيمة الدقة في الحساب؛ والعنوان يدلّ على أن الخطأ كان في القياس وحده.", "قيمة الصبر على المشرف؛ والعنوان يشير إلى تأجيل النشر."], "a": 1, "why": "القصة تُقرّر تقديم الحق على المصلحة، وتنتهي بأن «صار الاعتراف أشهر من النتيجة».", "passage": "<p>كان الباحث الشاب يرى في بحثه ثمرة ثلاث سنين، حتى وقعت عينه على رقم لا يستقيم. أعاد الحساب مرّتين ثم ثلاثًا، فازداد يقينًا بأنّ خطأً صغيرًا في قياس واحد قد أفسد النتيجة كلها.</p><p>كانت المناقشة بعد أسبوع، وكانت المجلة العلمية قد وافقت على نشر البحث. وفي مقدوره أن يُسكت الشكّ بتعديل سطر لا يقرؤه أحد، وأن يمضي إلى درجته العلمية سالمًا. غير أنه تذكّر أستاذًا له كان يقول: «العلم ميزان، ومن غشّ في الميزان فقد خان من ائتمنه».</p><p>خرج من معمله ليلًا، وجلس على سلّم المبنى يقلّب الأمر، ثم عاد فكتب إلى المجلة رسالة قصيرة: «أرجو تأجيل النشر؛ فقد اكتشفت خطأً في القياس، وأنا أعيد التجربة». غضب المشرف أول الأمر، ثم قال له بعد حين: «هذا أصعب ما ستفعله في حياتك، وهو أبقى ما سيبقى لك». وبعد عام صدر البحث صحيحًا، وذكر الباحث في مقدمته أنه أُعيد بسبب خطأ اعترف به صاحبه؛ فصار الاعتراف أشهر من النتيجة.</p>"}, {"n": 11, "type": "mcq", "sec": "ثالثًا: قصة «وا إسلاماه»", "marks": 2, "stem": "كان للشيخ العز بن عبد السلام دور محوري قبل معركة عين جالوت. أيُّ العبارات الآتية تصف موقفه وأثره وصفًا صحيحًا؟", "opts": ["رأى أن أموال المسلمين يجب أن تُبذل في الدفاع عنهم، فأفتى بالجهاد وأزال الحرج عن الناس وأيّد قطز.", "رأى أن الحرب شأن السلطان وحده، فاعتزل الفتوى حتى انتهت المعركة.", "أمر بحبس أموال التجار حتى ينتهي القتال، فضعف الاقتصاد.", "دعا إلى الصلح مع التتار حقنًا للدماء، فخالف رأي قطز."], "a": 0, "why": "من أحداث القصة: فتواه بوجوب الجهاد ودفع المال، وتأييده قطز وتوحيد الصف قبل المعركة."}, {"n": 12, "type": "mcq", "sec": "رابعًا: النص الشعري", "marks": 1, "stem": "قول الشاعر: «كَفَى بِالعِلْمِ فِي الظُّلُماتِ نُورَا» أسلوب يفيد:", "opts": ["التوكيد والمبالغة في فضل العلم", "الشك في نفع العلم", "النهي عن طلب العلم", "المقارنة بين العلم والمال"], "a": 0, "poem": "<div class=\"bayt\"><span>كَفَى بِالعِلْمِ فِي الظُّلُماتِ نُورَا</span><span>يُبَيِّنُ فِي الحَياةِ لَنا الأُمُورَا</span></div><div class=\"bayt\"><span>فَكَمْ وَجَدَ الذَّلِيلُ بِهِ اعْتِزازًا</span><span>وَكَمْ لَبِسَ الحَزِينُ بِهِ سُرُورَا</span></div><div class=\"bayt\"><span>تَزِيدُ بِهِ العُقُولُ هُدًى وَرُشْدًا</span><span>وَتَسْتَعْلِي النُّفُوسُ بِهِ شُعُورَا</span></div><div class=\"bayt\"><span>إِذَا ارْتَوَتِ البِلادُ بِفَيْضِ عِلْمٍ</span><span>فَعاجِزُ أَهْلِها يُمْسِي قَدِيرَا</span></div><div class=\"bayt\"><span>وَيَقْوَى مَن يَكُونُ بِها ضَعِيفًا</span><span>وَيَغْنَى مَن يَعِيشُ بِها فَقِيرَا</span></div><div class=\"bayt\"><span>وَلَكِنْ لَيْسَ مُنْتَفِعًا بِعِلْمٍ</span><span>فَتًى لَمْ يُحْرِزِ الخُلُقَ النَّضِيرَا</span></div>"}, {"n": 13, "type": "mcq", "sec": "رابعًا: النص الشعري", "marks": 1, "stem": "مضاد «تَسْتَعْلِي» في البيت الثالث:", "opts": ["تَقْوَى", "تَنْحَطّ", "تَرْتَفِع", "تَكْبُر"], "a": 1, "poem": "<div class=\"bayt\"><span>كَفَى بِالعِلْمِ فِي الظُّلُماتِ نُورَا</span><span>يُبَيِّنُ فِي الحَياةِ لَنا الأُمُورَا</span></div><div class=\"bayt\"><span>فَكَمْ وَجَدَ الذَّلِيلُ بِهِ اعْتِزازًا</span><span>وَكَمْ لَبِسَ الحَزِينُ بِهِ سُرُورَا</span></div><div class=\"bayt\"><span>تَزِيدُ بِهِ العُقُولُ هُدًى وَرُشْدًا</span><span>وَتَسْتَعْلِي النُّفُوسُ بِهِ شُعُورَا</span></div><div class=\"bayt\"><span>إِذَا ارْتَوَتِ البِلادُ بِفَيْضِ عِلْمٍ</span><span>فَعاجِزُ أَهْلِها يُمْسِي قَدِيرَا</span></div><div class=\"bayt\"><span>وَيَقْوَى مَن يَكُونُ بِها ضَعِيفًا</span><span>وَيَغْنَى مَن يَعِيشُ بِها فَقِيرَا</span></div><div class=\"bayt\"><span>وَلَكِنْ لَيْسَ مُنْتَفِعًا بِعِلْمٍ</span><span>فَتًى لَمْ يُحْرِزِ الخُلُقَ النَّضِيرَا</span></div>"}, {"n": 14, "type": "mcq", "sec": "رابعًا: النص الشعري", "marks": 1, "stem": "المقصود بقوله: «فَعاجِزُ أَهْلِها يُمْسِي قَدِيرَا»:", "opts": ["أن العاجز يبقى عاجزًا مهما تعلّم", "أن العلم يزيد الفقر في البلاد", "أن العلم يحوّل العجز إلى قدرة", "أن البلاد تحتاج إلى المال أكثر من العلم"], "a": 2, "poem": "<div class=\"bayt\"><span>كَفَى بِالعِلْمِ فِي الظُّلُماتِ نُورَا</span><span>يُبَيِّنُ فِي الحَياةِ لَنا الأُمُورَا</span></div><div class=\"bayt\"><span>فَكَمْ وَجَدَ الذَّلِيلُ بِهِ اعْتِزازًا</span><span>وَكَمْ لَبِسَ الحَزِينُ بِهِ سُرُورَا</span></div><div class=\"bayt\"><span>تَزِيدُ بِهِ العُقُولُ هُدًى وَرُشْدًا</span><span>وَتَسْتَعْلِي النُّفُوسُ بِهِ شُعُورَا</span></div><div class=\"bayt\"><span>إِذَا ارْتَوَتِ البِلادُ بِفَيْضِ عِلْمٍ</span><span>فَعاجِزُ أَهْلِها يُمْسِي قَدِيرَا</span></div><div class=\"bayt\"><span>وَيَقْوَى مَن يَكُونُ بِها ضَعِيفًا</span><span>وَيَغْنَى مَن يَعِيشُ بِها فَقِيرَا</span></div><div class=\"bayt\"><span>وَلَكِنْ لَيْسَ مُنْتَفِعًا بِعِلْمٍ</span><span>فَتًى لَمْ يُحْرِزِ الخُلُقَ النَّضِيرَا</span></div>"}, {"n": 15, "type": "mcq", "sec": "رابعًا: النص الشعري", "marks": 1, "stem": "وظيفة «لَكِنْ» في البيت السادس:", "opts": ["الاستدراك وتقييد الانتفاع بالعلم بسلامة الخُلُق", "التوكيد ونفي الشك", "التعليل وبيان السبب", "الاستفهام والتعجّب"], "a": 0, "poem": "<div class=\"bayt\"><span>كَفَى بِالعِلْمِ فِي الظُّلُماتِ نُورَا</span><span>يُبَيِّنُ فِي الحَياةِ لَنا الأُمُورَا</span></div><div class=\"bayt\"><span>فَكَمْ وَجَدَ الذَّلِيلُ بِهِ اعْتِزازًا</span><span>وَكَمْ لَبِسَ الحَزِينُ بِهِ سُرُورَا</span></div><div class=\"bayt\"><span>تَزِيدُ بِهِ العُقُولُ هُدًى وَرُشْدًا</span><span>وَتَسْتَعْلِي النُّفُوسُ بِهِ شُعُورَا</span></div><div class=\"bayt\"><span>إِذَا ارْتَوَتِ البِلادُ بِفَيْضِ عِلْمٍ</span><span>فَعاجِزُ أَهْلِها يُمْسِي قَدِيرَا</span></div><div class=\"bayt\"><span>وَيَقْوَى مَن يَكُونُ بِها ضَعِيفًا</span><span>وَيَغْنَى مَن يَعِيشُ بِها فَقِيرَا</span></div><div class=\"bayt\"><span>وَلَكِنْ لَيْسَ مُنْتَفِعًا بِعِلْمٍ</span><span>فَتًى لَمْ يُحْرِزِ الخُلُقَ النَّضِيرَا</span></div>"}, {"n": 16, "type": "mcq", "sec": "رابعًا: النص الشعري", "marks": 1, "stem": "بين «أَغْزَرُنا عُلُومًا» و«أَسْلَمُنا ضَمِيرَا»:", "opts": ["ترادف بين المعنيين", "إبهام وغموض في الدلالة", "تكرار لا فائدة منه", "مقابلة توازن بين معيار كمّي ومعيار نوعي"], "a": 3, "poem": "<div class=\"bayt\"><span>كَفَى بِالعِلْمِ فِي الظُّلُماتِ نُورَا</span><span>يُبَيِّنُ فِي الحَياةِ لَنا الأُمُورَا</span></div><div class=\"bayt\"><span>فَكَمْ وَجَدَ الذَّلِيلُ بِهِ اعْتِزازًا</span><span>وَكَمْ لَبِسَ الحَزِينُ بِهِ سُرُورَا</span></div><div class=\"bayt\"><span>تَزِيدُ بِهِ العُقُولُ هُدًى وَرُشْدًا</span><span>وَتَسْتَعْلِي النُّفُوسُ بِهِ شُعُورَا</span></div><div class=\"bayt\"><span>إِذَا ارْتَوَتِ البِلادُ بِفَيْضِ عِلْمٍ</span><span>فَعاجِزُ أَهْلِها يُمْسِي قَدِيرَا</span></div><div class=\"bayt\"><span>وَيَقْوَى مَن يَكُونُ بِها ضَعِيفًا</span><span>وَيَغْنَى مَن يَعِيشُ بِها فَقِيرَا</span></div><div class=\"bayt\"><span>وَلَكِنْ لَيْسَ مُنْتَفِعًا بِعِلْمٍ</span><span>فَتًى لَمْ يُحْرِزِ الخُلُقَ النَّضِيرَا</span></div>"}, {"n": 17, "type": "mcq", "sec": "رابعًا: النص الشعري", "marks": 2, "stem": "أيُّ العبارات الآتية تجمع الفكرة الرئيسة للقصيدة والبيت الذي يبدأ فيه الحديث عن شرط الخُلُق؟", "opts": ["العلم نور يرفع الفرد وينهض بالمجتمع، ولا يُثمر إلا مع خُلُق كريم — البيت السادس.", "العلم وحده كافٍ لسعادة الإنسان — البيت الرابع.", "العلم لا قيمة له إذا لم يُثمر مالًا — البيت الخامس.", "العلم يخصّ الأغنياء دون الفقراء — البيت الثاني."], "a": 0, "why": "البيت السادس هو موضع الاستدراك بأداة «لكن»: «وَلَكِنْ لَيْسَ مُنْتَفِعًا بِعِلْمٍ / فَتًى لَمْ يُحْرِزِ الخُلُقَ النَّضِيرَا».", "poem": "<div class=\"bayt\"><span>كَفَى بِالعِلْمِ فِي الظُّلُماتِ نُورَا</span><span>يُبَيِّنُ فِي الحَياةِ لَنا الأُمُورَا</span></div><div class=\"bayt\"><span>فَكَمْ وَجَدَ الذَّلِيلُ بِهِ اعْتِزازًا</span><span>وَكَمْ لَبِسَ الحَزِينُ بِهِ سُرُورَا</span></div><div class=\"bayt\"><span>تَزِيدُ بِهِ العُقُولُ هُدًى وَرُشْدًا</span><span>وَتَسْتَعْلِي النُّفُوسُ بِهِ شُعُورَا</span></div><div class=\"bayt\"><span>إِذَا ارْتَوَتِ البِلادُ بِفَيْضِ عِلْمٍ</span><span>فَعاجِزُ أَهْلِها يُمْسِي قَدِيرَا</span></div><div class=\"bayt\"><span>وَيَقْوَى مَن يَكُونُ بِها ضَعِيفًا</span><span>وَيَغْنَى مَن يَعِيشُ بِها فَقِيرَا</span></div><div class=\"bayt\"><span>وَلَكِنْ لَيْسَ مُنْتَفِعًا بِعِلْمٍ</span><span>فَتًى لَمْ يُحْرِزِ الخُلُقَ النَّضِيرَا</span></div>"}, {"n": 18, "type": "mcq", "sec": "خامسًا: النص النثري", "marks": 1, "stem": "الحرية الفكرية في النص تعني:", "opts": ["إطلاق القول بلا قيد ولا مسؤولية", "رفع الشعارات في المناسبات العامة", "قدرة العقل على السؤال والمخالفة مع تحمّل النتائج", "رفض كل رأي قال به السابقون"], "a": 2, "passage": "<p>ليست الحرية الفكرية ضجيجًا في الأسواق، ولا شعارًا يُرفع في المناسبات؛ إنها قبل ذلك قدرة العقل على أن يسأل ثم ينتظر الجواب، وأن يخالف ثم يحتمل ثمن المخالفة. ومن ظنّ أن الحرية انفلات من كل قيد فقد أخطأ الطريق؛ فالفكر بلا منهج كسفينة بلا شراع، تتحرك ولا تصل.</p><p>وقديمًا قال حكيم: «إذا أغلقتَ باب السؤال، فتحتَ باب الخطأ». فالمجتمع الذي يهاب السؤال يورّث أبناءه يقينًا هشًّا لا يصمد أمام أول شبهة، أما المجتمع الذي يعلّم أبناءه كيف يسألون فإنه يمنحهم مناعة لا تُشترى.</p><p>غير أن الحرية مسؤولية قبل أن تكون حقًّا؛ فمن حقّك أن تقول، وعليك أن تتحقّق، وأن تعرف أن كلمتك قد تُبنى عليها قرارات الناس، وأن تتحمّل نتائج ما قلت. ومن هنا كان أدب الخلاف أعلى من الحرية نفسها؛ لأن الحرية بلا أدب فوضى، والأدب بلا حرية تزييف.</p>"}, {"n": 19, "type": "mcq", "sec": "خامسًا: النص النثري", "marks": 1, "stem": "قوله: «فالفكر بلا منهج كسفينة بلا شراع» يدل على:", "opts": ["أن السفن القديمة كانت أسرع", "أن المنهج يعوق التفكير الحر", "أن الحرية الفكرية مستحيلة", "أن الفكر يحتاج إلى منهج يوجّهه ويثبّت مساره"], "a": 3, "passage": "<p>ليست الحرية الفكرية ضجيجًا في الأسواق، ولا شعارًا يُرفع في المناسبات؛ إنها قبل ذلك قدرة العقل على أن يسأل ثم ينتظر الجواب، وأن يخالف ثم يحتمل ثمن المخالفة. ومن ظنّ أن الحرية انفلات من كل قيد فقد أخطأ الطريق؛ فالفكر بلا منهج كسفينة بلا شراع، تتحرك ولا تصل.</p><p>وقديمًا قال حكيم: «إذا أغلقتَ باب السؤال، فتحتَ باب الخطأ». فالمجتمع الذي يهاب السؤال يورّث أبناءه يقينًا هشًّا لا يصمد أمام أول شبهة، أما المجتمع الذي يعلّم أبناءه كيف يسألون فإنه يمنحهم مناعة لا تُشترى.</p><p>غير أن الحرية مسؤولية قبل أن تكون حقًّا؛ فمن حقّك أن تقول، وعليك أن تتحقّق، وأن تعرف أن كلمتك قد تُبنى عليها قرارات الناس، وأن تتحمّل نتائج ما قلت. ومن هنا كان أدب الخلاف أعلى من الحرية نفسها؛ لأن الحرية بلا أدب فوضى، والأدب بلا حرية تزييف.</p>"}, {"n": 20, "type": "mcq", "sec": "خامسًا: النص النثري", "marks": 1, "stem": "معنى «يورّث أبناءه يقينًا هشًّا»:", "opts": ["يمنحهم أموالًا يحفظونها", "يعلّمهم الصناعة والتجارة", "يمنعهم من القراءة والكتابة", "يمنحهم يقينًا لا يصمد أمام أول شبهة"], "a": 3, "passage": "<p>ليست الحرية الفكرية ضجيجًا في الأسواق، ولا شعارًا يُرفع في المناسبات؛ إنها قبل ذلك قدرة العقل على أن يسأل ثم ينتظر الجواب، وأن يخالف ثم يحتمل ثمن المخالفة. ومن ظنّ أن الحرية انفلات من كل قيد فقد أخطأ الطريق؛ فالفكر بلا منهج كسفينة بلا شراع، تتحرك ولا تصل.</p><p>وقديمًا قال حكيم: «إذا أغلقتَ باب السؤال، فتحتَ باب الخطأ». فالمجتمع الذي يهاب السؤال يورّث أبناءه يقينًا هشًّا لا يصمد أمام أول شبهة، أما المجتمع الذي يعلّم أبناءه كيف يسألون فإنه يمنحهم مناعة لا تُشترى.</p><p>غير أن الحرية مسؤولية قبل أن تكون حقًّا؛ فمن حقّك أن تقول، وعليك أن تتحقّق، وأن تعرف أن كلمتك قد تُبنى عليها قرارات الناس، وأن تتحمّل نتائج ما قلت. ومن هنا كان أدب الخلاف أعلى من الحرية نفسها؛ لأن الحرية بلا أدب فوضى، والأدب بلا حرية تزييف.</p>"}, {"n": 21, "type": "mcq", "sec": "خامسًا: النص النثري", "marks": 1, "stem": "علّة تقديم الكاتب «أدب الخلاف» على «الحرية نفسها»:", "opts": ["لأن الأدب أيسر تحصيلًا من الحرية", "لأن الحرية غير ضرورية للمجتمع", "لأن الحرية بلا أدب تصير فوضى", "لأن الأدب مطلب ديني فقط"], "a": 2, "passage": "<p>ليست الحرية الفكرية ضجيجًا في الأسواق، ولا شعارًا يُرفع في المناسبات؛ إنها قبل ذلك قدرة العقل على أن يسأل ثم ينتظر الجواب، وأن يخالف ثم يحتمل ثمن المخالفة. ومن ظنّ أن الحرية انفلات من كل قيد فقد أخطأ الطريق؛ فالفكر بلا منهج كسفينة بلا شراع، تتحرك ولا تصل.</p><p>وقديمًا قال حكيم: «إذا أغلقتَ باب السؤال، فتحتَ باب الخطأ». فالمجتمع الذي يهاب السؤال يورّث أبناءه يقينًا هشًّا لا يصمد أمام أول شبهة، أما المجتمع الذي يعلّم أبناءه كيف يسألون فإنه يمنحهم مناعة لا تُشترى.</p><p>غير أن الحرية مسؤولية قبل أن تكون حقًّا؛ فمن حقّك أن تقول، وعليك أن تتحقّق، وأن تعرف أن كلمتك قد تُبنى عليها قرارات الناس، وأن تتحمّل نتائج ما قلت. ومن هنا كان أدب الخلاف أعلى من الحرية نفسها؛ لأن الحرية بلا أدب فوضى، والأدب بلا حرية تزييف.</p>"}, {"n": 22, "type": "mcq", "sec": "خامسًا: النص النثري", "marks": 1, "stem": "العلاقة بين الفقرة الأولى والفقرة الثانية:", "opts": ["تعارض بينهما في الرأي", "الأولى تحدّد المفهوم، والثانية تبيّن أثر السؤال في المجتمع", "الأولى نتيجة والثانية سبب", "تكرار للمعنى نفسه بأسلوب آخر"], "a": 1, "passage": "<p>ليست الحرية الفكرية ضجيجًا في الأسواق، ولا شعارًا يُرفع في المناسبات؛ إنها قبل ذلك قدرة العقل على أن يسأل ثم ينتظر الجواب، وأن يخالف ثم يحتمل ثمن المخالفة. ومن ظنّ أن الحرية انفلات من كل قيد فقد أخطأ الطريق؛ فالفكر بلا منهج كسفينة بلا شراع، تتحرك ولا تصل.</p><p>وقديمًا قال حكيم: «إذا أغلقتَ باب السؤال، فتحتَ باب الخطأ». فالمجتمع الذي يهاب السؤال يورّث أبناءه يقينًا هشًّا لا يصمد أمام أول شبهة، أما المجتمع الذي يعلّم أبناءه كيف يسألون فإنه يمنحهم مناعة لا تُشترى.</p><p>غير أن الحرية مسؤولية قبل أن تكون حقًّا؛ فمن حقّك أن تقول، وعليك أن تتحقّق، وأن تعرف أن كلمتك قد تُبنى عليها قرارات الناس، وأن تتحمّل نتائج ما قلت. ومن هنا كان أدب الخلاف أعلى من الحرية نفسها؛ لأن الحرية بلا أدب فوضى، والأدب بلا حرية تزييف.</p>"}, {"n": 23, "type": "mcq", "sec": "خامسًا: النص النثري", "marks": 1, "stem": "يُستفاد من النص أن المناعة الحقيقية للمجتمع ضد الشائعات:", "opts": ["منع السؤال وإغلاق باب الحوار", "الاعتماد على السلطة في كل خبر", "الاكتفاء بما ينشره المشهورون", "تعليم أبنائه كيف يسألون وينتقدون"], "a": 3, "passage": "<p>ليست الحرية الفكرية ضجيجًا في الأسواق، ولا شعارًا يُرفع في المناسبات؛ إنها قبل ذلك قدرة العقل على أن يسأل ثم ينتظر الجواب، وأن يخالف ثم يحتمل ثمن المخالفة. ومن ظنّ أن الحرية انفلات من كل قيد فقد أخطأ الطريق؛ فالفكر بلا منهج كسفينة بلا شراع، تتحرك ولا تصل.</p><p>وقديمًا قال حكيم: «إذا أغلقتَ باب السؤال، فتحتَ باب الخطأ». فالمجتمع الذي يهاب السؤال يورّث أبناءه يقينًا هشًّا لا يصمد أمام أول شبهة، أما المجتمع الذي يعلّم أبناءه كيف يسألون فإنه يمنحهم مناعة لا تُشترى.</p><p>غير أن الحرية مسؤولية قبل أن تكون حقًّا؛ فمن حقّك أن تقول، وعليك أن تتحقّق، وأن تعرف أن كلمتك قد تُبنى عليها قرارات الناس، وأن تتحمّل نتائج ما قلت. ومن هنا كان أدب الخلاف أعلى من الحرية نفسها؛ لأن الحرية بلا أدب فوضى، والأدب بلا حرية تزييف.</p>"}, {"n": 24, "type": "mcq", "sec": "خامسًا: النص النثري", "marks": 2, "stem": "لماذا كانت الحرية — كما يقرّر النص — مسؤولية قبل أن تكون حقًّا؟", "opts": ["لأن القول يترتّب عليه أثر في الناس؛ فمن حقّك أن تقول، وعليك أن تتحقّق وأن تتحمّل نتائج ما قلت.", "لأن الحرية مكسب شخصي لا يتّصل بالآخرين.", "لأن الحرية لا تُمنح إلا لمن بلغ سنًّا معيّنة.", "لأن الكلام في الأسواق ضجيج لا نتيجة له."], "a": 0, "why": "الفقرة الثالثة تربط الحقّ بالتحقّق وبتحمّل النتائج، وتقرّر أن «الحرية بلا أدب فوضى».", "passage": "<p>ليست الحرية الفكرية ضجيجًا في الأسواق، ولا شعارًا يُرفع في المناسبات؛ إنها قبل ذلك قدرة العقل على أن يسأل ثم ينتظر الجواب، وأن يخالف ثم يحتمل ثمن المخالفة. ومن ظنّ أن الحرية انفلات من كل قيد فقد أخطأ الطريق؛ فالفكر بلا منهج كسفينة بلا شراع، تتحرك ولا تصل.</p><p>وقديمًا قال حكيم: «إذا أغلقتَ باب السؤال، فتحتَ باب الخطأ». فالمجتمع الذي يهاب السؤال يورّث أبناءه يقينًا هشًّا لا يصمد أمام أول شبهة، أما المجتمع الذي يعلّم أبناءه كيف يسألون فإنه يمنحهم مناعة لا تُشترى.</p><p>غير أن الحرية مسؤولية قبل أن تكون حقًّا؛ فمن حقّك أن تقول، وعليك أن تتحقّق، وأن تعرف أن كلمتك قد تُبنى عليها قرارات الناس، وأن تتحمّل نتائج ما قلت. ومن هنا كان أدب الخلاف أعلى من الحرية نفسها؛ لأن الحرية بلا أدب فوضى، والأدب بلا حرية تزييف.</p>"}, {"n": 25, "type": "mcq", "sec": "سادسًا: الأدب", "marks": 1, "stem": "ينتمي الشاعر إيليا أبو ماضي، صاحب نص «يا أخي الإنسان»، إلى:", "opts": ["شعراء العصر العباسي", "مدرسة الديوان", "شعراء المهجر والرابطة القلمية", "مدرسة الإحياء والبعث"], "a": 2}, {"n": 26, "type": "mcq", "sec": "سادسًا: الأدب", "marks": 2, "stem": "أيُّ العبارات الآتية يصف قصة «وا إسلاماه» وصفًا صحيحًا؟", "opts": ["مسرحية شعرية لأحمد شوقي تدور حول صلاح الدين الأيوبي", "رواية تاريخية لعلي أحمد باكثير تتتبّع حياة قطز من الأسر إلى قيادة المسلمين في عين جالوت", "مجموعة قصص قصيرة لتوفيق الحكيم عن الحياة الريفية", "سيرة ذاتية كتبها نجيب محفوظ عن طفولته"], "a": 1}, {"n": 27, "type": "mcq", "sec": "سابعًا: البلاغة", "marks": 2, "stem": "في البيت الثالث مقابلةٌ بين طرفين. أيُّ البدائل الآتية يحدّد الطرفين وأثر المقابلة؟", "opts": ["«البُرْدَةِ المُوَشَّاةِ» و«كِسَائِي الرَّدِيمِ» — وتُبرز تساوي الناس في الطبيعة الإنسانية رغم اختلاف المظهر.", "«الحرير» و«اللؤلؤ» — وتُبرز تفاضل الأغنياء على الفقراء.", "«تَشْقَى» و«تَسْعَدْ» — وتُبرز تقلّب الدهر بين الناس.", "«أنا» و«أنت» — وتُبرز اختلاف اللغة بين المتخاطبين."], "a": 0, "why": "المقابلة بين البردة الموشّاة والكساء الرديم، وأثرها تقرير المساواة. أما «تشقى/تسعد» فطباق لا مقابلة.", "poem": "<div class=\"bayt\"><span>يَا أَخِي لَا تَمِلْ بِوَجْهِكَ عَنِّي</span><span>مَا أَنَا فَحْمَةٌ وَلَا أَنْتَ فَرْقَدْ</span></div><div class=\"bayt\"><span>أَنْتَ لَمْ تَصْنَعِ الحَرِيرَ الَّذِي تَلْبَسُ</span><span>وَاللُّؤْلُؤَ الَّذِي تَتَقَلَّدْ</span></div><div class=\"bayt\"><span>أَنْتَ فِي البُرْدَةِ المُوَشَّاةِ مِثْلِي</span><span>فِي كِسَائِي الرَّدِيمِ تَشْقَى وَتَسْعَدْ</span></div>"}, {"n": 28, "type": "mcq", "sec": "سابعًا: البلاغة", "marks": 1, "stem": "«الحرير» و«اللؤلؤ» في البيت الثاني:", "opts": ["استعارة عن العلم ونوره", "تشبيه للسلاح والقوة", "كناية عن الفقر والحاجة", "كناية عن الترف والغنى"], "a": 3, "poem": "<div class=\"bayt\"><span>يَا أَخِي لَا تَمِلْ بِوَجْهِكَ عَنِّي</span><span>مَا أَنَا فَحْمَةٌ وَلَا أَنْتَ فَرْقَدْ</span></div><div class=\"bayt\"><span>أَنْتَ لَمْ تَصْنَعِ الحَرِيرَ الَّذِي تَلْبَسُ</span><span>وَاللُّؤْلُؤَ الَّذِي تَتَقَلَّدْ</span></div><div class=\"bayt\"><span>أَنْتَ فِي البُرْدَةِ المُوَشَّاةِ مِثْلِي</span><span>فِي كِسَائِي الرَّدِيمِ تَشْقَى وَتَسْعَدْ</span></div>"}, {"n": 29, "type": "mcq", "sec": "سابعًا: البلاغة", "marks": 1, "stem": "«يَا أَخِي لَا تَمِلْ بِوَجْهِكَ عَنِّي» أسلوب:", "opts": ["إنشائي طلبي (نهي)", "خبري يُحتمل الصدق والكذب", "إنشائي غير طلبي (تمنٍّ)", "أسلوب قسم"], "a": 0, "poem": "<div class=\"bayt\"><span>يَا أَخِي لَا تَمِلْ بِوَجْهِكَ عَنِّي</span><span>مَا أَنَا فَحْمَةٌ وَلَا أَنْتَ فَرْقَدْ</span></div><div class=\"bayt\"><span>أَنْتَ لَمْ تَصْنَعِ الحَرِيرَ الَّذِي تَلْبَسُ</span><span>وَاللُّؤْلُؤَ الَّذِي تَتَقَلَّدْ</span></div><div class=\"bayt\"><span>أَنْتَ فِي البُرْدَةِ المُوَشَّاةِ مِثْلِي</span><span>فِي كِسَائِي الرَّدِيمِ تَشْقَى وَتَسْعَدْ</span></div>"}, {"n": 30, "type": "mcq", "sec": "ثامنًا: النحو", "marks": 3, "stem": "في القطعة السابقة، أيُّ البدائل الآتية يعطي على الترتيب: اسمًا من الأسماء الخمسة، ثم اسمًا ممنوعًا من الصرف، ثم نعتًا؟", "opts": ["«أباكم» — «عثمانَ» — «المخلصُ»", "«أبنائي» — «مساجدَ» — «عظيمةٍ»", "«أخاك» — «كتابٌ» — «نفيسٌ»", "«لسانَه» — «إبراهيمَ» — «جليلةٍ»"], "a": 0, "why": "«أباكم» من الأسماء الخمسة (منصوب بالألف)، و«عثمانَ» ممنوع من الصرف للعلمية وزيادة الألف والنون، و«المخلصُ» نعت للمعلم مرفوع.", "passage": "<p>وقف الأستاذُ أحمدُ أمام تلاميذه، وفي يده كتابٌ نفيسٌ، فقال: يا أبنائي، إنّ أباكم وأخاكم في هذه المدرسةِ رجلٌ واحدٌ، هو المعلمُ المخلصُ.</p><p>وقد رأيتُ عثمانَ وإبراهيمَ يقرآن في كتبٍ جليلةٍ، ويتحدثان عن مساجدَ عظيمةٍ. أعجبني عثمانُ أدبُه، وإبراهيمُ صِدقُه.</p><p>فمن كان ذا خلقٍ نال الثقةَ، ومن حَفِظَ لسانَه سَلِمَ. وإنّ أخاك الصادقَ هو الذي ينصحك، لا الذي يمدحك.</p>"}, {"n": 31, "type": "mcq", "sec": "ثامنًا: النحو", "marks": 1, "stem": "«إنّ أباكم وأخاكم في هذه المدرسة رجلٌ واحدٌ» — إعراب «أباكم»:", "opts": ["خبر «إنّ» مرفوع بالواو", "فاعل مرفوع بالألف", "اسم «إنّ» منصوب وعلامة نصبه الألف لأنه من الأسماء الخمسة", "مفعول به منصوب بالفتحة"], "a": 2, "passage": "<p>وقف الأستاذُ أحمدُ أمام تلاميذه، وفي يده كتابٌ نفيسٌ، فقال: يا أبنائي، إنّ أباكم وأخاكم في هذه المدرسةِ رجلٌ واحدٌ، هو المعلمُ المخلصُ.</p><p>وقد رأيتُ عثمانَ وإبراهيمَ يقرآن في كتبٍ جليلةٍ، ويتحدثان عن مساجدَ عظيمةٍ. أعجبني عثمانُ أدبُه، وإبراهيمُ صِدقُه.</p><p>فمن كان ذا خلقٍ نال الثقةَ، ومن حَفِظَ لسانَه سَلِمَ. وإنّ أخاك الصادقَ هو الذي ينصحك، لا الذي يمدحك.</p>"}, {"n": 32, "type": "mcq", "sec": "ثامنًا: النحو", "marks": 1, "stem": "سبب منع «عثمانَ» من الصرف:", "opts": ["العلمية وزيادة الألف والنون", "الوصفية ووزن الفعل", "العلمية والتأنيث", "صيغة منتهى الجموع"], "a": 0, "passage": "<p>وقف الأستاذُ أحمدُ أمام تلاميذه، وفي يده كتابٌ نفيسٌ، فقال: يا أبنائي، إنّ أباكم وأخاكم في هذه المدرسةِ رجلٌ واحدٌ، هو المعلمُ المخلصُ.</p><p>وقد رأيتُ عثمانَ وإبراهيمَ يقرآن في كتبٍ جليلةٍ، ويتحدثان عن مساجدَ عظيمةٍ. أعجبني عثمانُ أدبُه، وإبراهيمُ صِدقُه.</p><p>فمن كان ذا خلقٍ نال الثقةَ، ومن حَفِظَ لسانَه سَلِمَ. وإنّ أخاك الصادقَ هو الذي ينصحك، لا الذي يمدحك.</p>"}, {"n": 33, "type": "mcq", "sec": "ثامنًا: النحو", "marks": 1, "stem": "«يتحدثان عن مساجدَ عظيمةٍ» — إعراب «مساجدَ»:", "opts": ["مفعول به منصوب بالفتحة", "اسم مجرور بالكسرة", "خبر مرفوع بالضمة", "اسم مجرور وعلامة جرّه الفتحة نيابة عن الكسرة لأنه ممنوع من الصرف"], "a": 3, "passage": "<p>وقف الأستاذُ أحمدُ أمام تلاميذه، وفي يده كتابٌ نفيسٌ، فقال: يا أبنائي، إنّ أباكم وأخاكم في هذه المدرسةِ رجلٌ واحدٌ، هو المعلمُ المخلصُ.</p><p>وقد رأيتُ عثمانَ وإبراهيمَ يقرآن في كتبٍ جليلةٍ، ويتحدثان عن مساجدَ عظيمةٍ. أعجبني عثمانُ أدبُه، وإبراهيمُ صِدقُه.</p><p>فمن كان ذا خلقٍ نال الثقةَ، ومن حَفِظَ لسانَه سَلِمَ. وإنّ أخاك الصادقَ هو الذي ينصحك، لا الذي يمدحك.</p>"}, {"n": 34, "type": "mcq", "sec": "ثامنًا: النحو", "marks": 1, "stem": "«أعجبني عثمانُ أدبُه» — إعراب «أدبُه»:", "opts": ["نعت مرفوع", "فاعل مرفوع", "بدل اشتمال مرفوع", "مبتدأ مؤخر"], "a": 2, "passage": "<p>وقف الأستاذُ أحمدُ أمام تلاميذه، وفي يده كتابٌ نفيسٌ، فقال: يا أبنائي، إنّ أباكم وأخاكم في هذه المدرسةِ رجلٌ واحدٌ، هو المعلمُ المخلصُ.</p><p>وقد رأيتُ عثمانَ وإبراهيمَ يقرآن في كتبٍ جليلةٍ، ويتحدثان عن مساجدَ عظيمةٍ. أعجبني عثمانُ أدبُه، وإبراهيمُ صِدقُه.</p><p>فمن كان ذا خلقٍ نال الثقةَ، ومن حَفِظَ لسانَه سَلِمَ. وإنّ أخاك الصادقَ هو الذي ينصحك، لا الذي يمدحك.</p>"}, {"n": 35, "type": "mcq", "sec": "ثامنًا: النحو", "marks": 1, "stem": "«فمن كان ذا خلقٍ نال الثقةَ» — إعراب «ذا»:", "opts": ["اسم «كان» مرفوع بالواو", "خبر «كان» منصوب بالألف لأنه من الأسماء الخمسة", "مفعول به منصوب بالفتحة", "نعت مجرور بالكسرة"], "a": 1, "passage": "<p>وقف الأستاذُ أحمدُ أمام تلاميذه، وفي يده كتابٌ نفيسٌ، فقال: يا أبنائي، إنّ أباكم وأخاكم في هذه المدرسةِ رجلٌ واحدٌ، هو المعلمُ المخلصُ.</p><p>وقد رأيتُ عثمانَ وإبراهيمَ يقرآن في كتبٍ جليلةٍ، ويتحدثان عن مساجدَ عظيمةٍ. أعجبني عثمانُ أدبُه، وإبراهيمُ صِدقُه.</p><p>فمن كان ذا خلقٍ نال الثقةَ، ومن حَفِظَ لسانَه سَلِمَ. وإنّ أخاك الصادقَ هو الذي ينصحك، لا الذي يمدحك.</p>"}, {"n": 36, "type": "mcq", "sec": "ثامنًا: النحو", "marks": 1, "stem": "«يقرآن في كتبٍ جليلةٍ» — إعراب «جليلةٍ»:", "opts": ["بدل مجرور", "خبر مرفوع", "مضاف إليه مجرور", "نعت مجرور بالكسرة"], "a": 3, "passage": "<p>وقف الأستاذُ أحمدُ أمام تلاميذه، وفي يده كتابٌ نفيسٌ، فقال: يا أبنائي، إنّ أباكم وأخاكم في هذه المدرسةِ رجلٌ واحدٌ، هو المعلمُ المخلصُ.</p><p>وقد رأيتُ عثمانَ وإبراهيمَ يقرآن في كتبٍ جليلةٍ، ويتحدثان عن مساجدَ عظيمةٍ. أعجبني عثمانُ أدبُه، وإبراهيمُ صِدقُه.</p><p>فمن كان ذا خلقٍ نال الثقةَ، ومن حَفِظَ لسانَه سَلِمَ. وإنّ أخاك الصادقَ هو الذي ينصحك، لا الذي يمدحك.</p>"}, {"n": 37, "type": "mcq", "sec": "ثامنًا: النحو", "marks": 1, "stem": "«وازنوا بين القولِ والعملِ» — إعراب «العملِ»:", "opts": ["نعت مجرور", "مفعول به منصوب", "بدل مرفوع", "معطوف على «القول» مجرور بالكسرة"], "a": 3, "passage": "<p>وقف الأستاذُ أحمدُ أمام تلاميذه، وفي يده كتابٌ نفيسٌ، فقال: يا أبنائي، إنّ أباكم وأخاكم في هذه المدرسةِ رجلٌ واحدٌ، هو المعلمُ المخلصُ.</p><p>وقد رأيتُ عثمانَ وإبراهيمَ يقرآن في كتبٍ جليلةٍ، ويتحدثان عن مساجدَ عظيمةٍ. أعجبني عثمانُ أدبُه، وإبراهيمُ صِدقُه.</p><p>فمن كان ذا خلقٍ نال الثقةَ، ومن حَفِظَ لسانَه سَلِمَ. وإنّ أخاك الصادقَ هو الذي ينصحك، لا الذي يمدحك.</p>"}, {"n": 38, "type": "mcq", "sec": "تاسعًا: التعبير الوظيفي", "marks": 3, "stem": "المطلوب إعلان في حدود ثلاثة أسطر ينظّمه اتحاد الطلاب عن ندوة بعنوان «الكلمة أمانة». أيُّ البدائل الآتية يستوفي عناصر الإعلان في أسلوب موجز جذّاب؟", "opts": ["«اتحاد الطلاب يدعوكم إلى ندوة «الكلمة أمانة» — الثلاثاء ١٢ يناير، قاعة المدرسة الكبرى، الساعة العاشرة. الحضور مسؤولية، والكلمة أمانة.»", "«الكلمة أمانة كلمة جميلة، وقد قال الشعراء فيها كثيرًا، وندوتنا ستكون رائعة إن شاء الله، ونرجو الحضور.»", "«بناءً على تعليمات السيد المدير، ووفق اللوائح المنظّمة للأنشطة المدرسية، تقرّر تشكيل لجنة للإشراف على الندوات.»", "«ندوة «الكلمة أمانة» مفيدة جدًّا لكل من يحضرها، فاحرص على حضورها لأنها ستغيّر حياتك.»"], "a": 0, "why": "الإعلان يحتاج الجهة والموضوع والزمان والمكان في إيجاز؛ والخيارات الأخرى تُسقط بعض العناصر أو تستبدلها بإنشاء إداري أو دعاية عامة."}, {"n": 39, "type": "mcq", "sec": "تاسعًا: التعبير الوظيفي", "marks": 3, "stem": "المطلوب تعليق في حدود ثلاثة أسطر على صفحة المدرسة يدعو الزملاء إلى التحقّق من الأخبار. أيُّ البدائل الآتية أرجح مضمونًا وأسلوبًا؟", "opts": ["«قبل أن تنشر: اسأل عن المصدر، وامهل نفسك دقيقة. خبرٌ واحد تحقّقت منه خيرٌ من عشرة تندم عليها.»", "«كل من ينشر خبرًا لم يتحقّق منه شخص لا يستحقّ أن يُسمّى طالبًا.»", "«الأخبار الكاذبة موجودة في كل مكان، وليس في أيدينا شيء، والأفضل ألّا نقرأ شيئًا أصلًا.»", "«أفضل تطبيق للأخبار هو الذي يعطيك الخبر في ثانية واحدة، نزّله الآن.»"], "a": 0, "why": "التعليق المطلوب دعوة مباشرة موجزة بمضمون صحيح وأسلوب مؤثّر؛ والخيارات الأخرى تجرح الزملاء أو تدعو إلى الاستسلام أو تخرج عن الغرض."}, {"n": 40, "type": "mcq", "sec": "عاشرًا: التعبير الإبداعي", "marks": 7, "stem": "المطلوب مقالة في حدود عشرة أسطر في موضوع «العلمُ بلا ضميرٍ سلاحٌ خطير». أيُّ الخطط الآتية أفضل لبناء المقالة؟", "opts": ["مقدمة تمهّد للفكرة، ثم عرضٌ بحجّة ومثال يبيّن خطر العلم بلا ضمير، ثم خاتمة تُقرّر أن العلم يحتاج ضميرًا يوجّهه.", "سردٌ لسيرة عالم مشهور من مولده إلى وفاته دون مناقشة الفكرة.", "جمع أكبر عدد من أقوال العلماء عن العلم دون ترتيب ولا ربط بينها.", "مقدمة طويلة عن تاريخ الحضارات، ثم خاتمة عن أهمية النظافة."], "a": 0, "why": "المقالة تحتاج مقدمة وعرضًا مترابطًا (حجّة ومثال) وخاتمة تُغلق الفكرة، وهو ما لا يتحقّق في البدائل الأخرى."}];
+</script>
+<script>
+var SCORE_ENDPOINT = "https://devel-after-factor-finances.trycloudflare.com/api/exam-result";
+var EXAM_LABEL = "امتحان_اللغة_العربية_تانية_بكالوريا";
+var RELAY_URL = "https://ntfy.sh/om-majlis-q-9x7v4b2n6k1d8s3f/json?poll=1&since=all";
+var resolvedEndpoint = null, resolvePromise = null;
+var PENDING_KEY = "instinct_exam_pending_v1";
+var BACKOFF = [1000, 3000, 6000];
+function fetchT(url, ms){
+  var ctrl = null, opts = {method:"GET", mode:"cors", credentials:"omit", cache:"no-store"};
+  try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
+  var timer = null;
+  var timeout = new Promise(function(_, rej){
+    timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} rej(new Error("timeout")); }, ms);
+  });
+  var req;
+  try{ req = fetch(url, opts); }catch(e){ req = Promise.reject(e); }
+  return Promise.race([req, timeout]).then(function(r){ clearTimeout(timer); return r; },
+                                           function(e){ clearTimeout(timer); throw e; });
+}
+function endpointFromBase(base){
+  var b = String(base || "").replace(/\/+$/, "");
+  if(/\/api\/exam-result$/.test(b)) return b;
+  return b + "/api/exam-result";
+}
+function healthFromBase(base){
+  var b = String(base || "").replace(/\/+$/, "").replace(/\/api\/exam-result$/, "");
+  return b + "/health";
+}
+function resolveEndpoint(force){
+  if(resolvedEndpoint && !force) return Promise.resolve(resolvedEndpoint);
+  if(resolvePromise && !force) return resolvePromise;
+  resolvePromise = fetchT(RELAY_URL, 4000).then(function(res){
+      if(!res || !res.ok) throw new Error("relay");
+      return res.text();
+    }).then(function(txt){
+      var lines = String(txt || "").split("\n"), found = null;
+      for(var i = lines.length - 1; i >= 0; i--){
+        var ln = lines[i].replace(/^\s+|\s+$/g, "");
+        if(!ln) continue;
+        try{
+          var o = JSON.parse(ln);
+          if(o && typeof o.message === "string"){
+            var m = JSON.parse(o.message);
+            if(m && typeof m.url === "string" && /^https:\/\/[a-z0-9]([a-z0-9.-]*[a-z0-9])?(\/|$)/i.test(m.url)){ found = m.url; break; }
+          }
+        }catch(e){}
+      }
+      if(!found) throw new Error("nourl");
+      return found;
+    }).then(function(base){
+      return fetchT(healthFromBase(base), 4000).then(function(res){
+        if(!res || !res.ok) throw new Error("health");
+        return res.json();
+      }).then(function(j){
+        if(!j || j.ok !== true) throw new Error("healthbad");
+        resolvedEndpoint = endpointFromBase(base);
+        return resolvedEndpoint;
+      });
+    }).catch(function(){ return null; });
+  return resolvePromise;
+}
+function currentEndpoint(){ return resolvedEndpoint || SCORE_ENDPOINT; }
+
+function storeGet(){ try{ return localStorage.getItem(PENDING_KEY); }catch(e){ return null; } }
+function storeSet(v){ try{ localStorage.setItem(PENDING_KEY, v); }catch(e){} }
+function storeDel(){ try{ localStorage.removeItem(PENDING_KEY); }catch(e){} }
+
+function setSend(state){
+  var box = document.getElementById("sendbox");
+  if(box){
+    box.className = "send " + (state==="ok"||state==="busy" ? "ok" : (state==="fail" ? "bad" : "wait"));
+    if(state==="ok"){ box.textContent = "تم إرسال درجتك للمدرس."; box.disabled = true; }
+    else if(state==="busy"){ box.textContent = "تم استلام درجتك."; box.disabled = true; }
+    else if(state==="fail"){ box.textContent = "لم يتم إرسال درجتك للمدرس بعد، اضغط لإعادة المحاولة."; box.disabled = false; }
+    else { box.textContent = "جارٍ إرسال درجتك…"; box.disabled = true; }
+  }
+  var pb = document.getElementById("pendbox");
+  if(pb && (state==="ok" || state==="busy")) pb.style.display = "none";
+  if(pb && state==="fail" && !document.getElementById("sendbox")) pb.style.display = "";
+}
+
+function postOnce(body){
+  return fetch(currentEndpoint(), {
+    method: "POST",
+    mode: "cors",
+    credentials: "omit",
+    cache: "no-store",
+    headers: { "Content-Type": "text/plain;charset=UTF-8" },
+    body: body
+  });
+}
+function attempt(body, done){
+  var p;
+  try{ p = postOnce(body); }catch(e){ done("fail"); return; }
+  if(!p || typeof p.then !== "function"){ done("fail"); return; }
+  p.then(function(res){
+    if(res && res.status === 429){ done("busy"); return; }
+    if(res && res.ok){
+      res.json().then(function(j){ done(j && j.ok === true ? "ok" : "fail"); })
+                .catch(function(){ done("fail"); });
+    } else { done("fail"); }
+  }).catch(function(){ done("fail"); });
+}
+function sendWithRetry(body, onState){
+  var tries = 0, resolutionRetried = false;
+  function go(){
+    tries++;
+    onState("sending");
+    attempt(body, function(res){
+      if(res === "ok" || res === "busy"){ storeDel(); onState(res); return; }
+      if(tries < 3){
+        if(!resolvedEndpoint && !resolutionRetried){
+          resolutionRetried = true;
+          resolveEndpoint(true).then(function(){ setTimeout(go, BACKOFF[tries-1]); });
+        } else {
+          setTimeout(go, BACKOFF[tries-1]);
+        }
+        return;
+      }
+      onState("fail");
+    });
+  }
+  go();
+}
+function buildBody(score){
+  return JSON.stringify({ name: student.name, phone: student.phone, score: score, total: scoredTotal(), exam: EXAM_LABEL });
+}
+function submitResult(score){
+  var body = buildBody(score);
+  storeSet(body);
+  setSend("wait");
+  sendWithRetry(body, function(st){
+    if(st === "ok") setSend("ok");
+    else if(st === "busy") setSend("busy");
+    else if(st === "fail") setSend("fail");
+    else setSend("wait");
+  });
+}
+function resendPending(){
+  var body = storeGet();
+  if(!body){ setSend("fail"); return; }
+  setSend("wait");
+  sendWithRetry(body, function(st){
+    if(st === "ok") setSend("ok");
+    else if(st === "busy") setSend("busy");
+    else if(st === "fail") setSend("fail");
+    else setSend("wait");
+  });
+}
+
+var LETTERS=["أ","ب","جـ","د"];
+var STATE_KEY="instinct_exam_state_v1";
+var answers=new Array(DATA.length).fill(null);
+var flags=new Array(DATA.length).fill(false);
+var idx=0,student={name:"",phone:""};
+var startedAt=0,timerId=null,warned=false,finished=false,lastScore=0,sentOK=false;
+
+function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];});}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function $(id){return document.getElementById(id);}
+function isEssay(q){return q.type==="essay";}
+function scoredTotal(){var t=0;DATA.forEach(function(q){if(!isEssay(q))t+=(q.marks||1);});return t;}
+function essayTotal(){var t=0;DATA.forEach(function(q){if(isEssay(q))t+=(q.marks||0);});return t;}
+function calcScore(){var s=0;DATA.forEach(function(q,i){if(!isEssay(q)&&answers[i]===q.a)s+=(q.marks||1);});return s;}
+function marksTxt(m){m=m||1;if(m===1)return "درجة";if(m===2)return "درجتان";return ar(m)+" درجات";}
+function saveState(){
+  try{localStorage.setItem(STATE_KEY,JSON.stringify({n:student.name,p:student.phone,i:idx,
+    a:answers,f:flags,s:startedAt,fin:finished,sc:lastScore,sent:sentOK}));}catch(e){}
+}
+function loadState(){try{var r=localStorage.getItem(STATE_KEY);return r?JSON.parse(r):null;}catch(e){return null;}}
+function show(name){
+  ["reg","exam","map","check","res"].forEach(function(s){$("scr-"+s).classList.toggle("on",s===name);});
+  var on=(name==="exam"||name==="map"||name==="check");
+  $("hdr").classList.toggle("hide",!on);$("ftr").classList.toggle("hide",name!=="exam");
+  $("main").scrollTop=0;
+}
+function answeredCount(){var c=0;answers.forEach(function(a){if(a!==null)c++;});return c;}
+function updateChrome(){
+  var a=answeredCount();
+  $("ptext").textContent="سؤال "+ar(idx+1)+" من "+ar(DATA.length);
+  $("pfill").style.width=(a/DATA.length*100)+"%";
+  $("cnts").textContent="اتجاوب "+ar(a)+" · الباقي "+ar(DATA.length-a);
+  $("prevB").disabled=(idx===0);
+  $("nextB").textContent=(idx===DATA.length-1)?"تسليم الامتحان":"التالي";
+  var f=$("flagB");f.classList.toggle("on",!!flags[idx]);
+  f.textContent=flags[idx]?"معلَّم للمراجعة":"علّم للمراجعة";
+}
+function fmt(ms){
+  var s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=s%60;
+  function p2(v){return ("0"+v).slice(-2);}
+  return (h>0)?(ar(h)+":"+ar(p2(m))+":"+ar(p2(ss))):(ar(p2(m))+":"+ar(p2(ss)));
+}
+function tick(){
+  if(finished)return;
+  var r=startedAt+EXAM_MINUTES*60000-Date.now(),t=$("timer");
+  t.textContent=fmt(r);
+  t.classList.toggle("low",r<=300000);
+  if(r<=0){autoSubmit();return;}
+  if(r<=300000&&!warned){warned=true;$("warn").classList.add("on");}
+}
+function startTimer(){if(timerId)clearInterval(timerId);tick();timerId=setInterval(tick,1000);}
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+function autoSubmit(){if(finished)return;$("warn").classList.remove("on");finishExam();}
+function finishExam(){
+  if(finished)return;
+  finished=true;stopTimer();$("warn").classList.remove("on");
+  renderResult(false);show("res");saveState();
+}
+function stemHtml(q,open){
+  var o=open?" open":"";
+  var h="";
+  if(q.passage)h+='<details class="pbox"'+o+'><summary>النص</summary><div class="passage">'+q.passage+'</div></details>';
+  if(q.poem)h+='<details class="pbox"'+o+'><summary>الأبيات</summary><div class="poem">'+q.poem+'</div></details>';
+  if(q.stem)h+='<div class="stemtext">'+q.stem+'</div>';
+  return h;
+}
+function renderQuestion(){
+  var q=DATA[idx],host=$("qhost");host.innerHTML="";
+  var prev=idx>0?DATA[idx-1]:null;
+  if(q.sec&&(!prev||prev.sec!==q.sec)){
+    var sb=el("div","secbar");
+    sb.appendChild(el("span",null,q.sec));
+    var sm=0;DATA.forEach(function(x){if(x.sec===q.sec)sm+=(x.marks||1);});
+    sb.appendChild(el("span","m",marksTxt(sm)));
+    host.appendChild(sb);
+  }
+  var card=el("div","card qcard");
+  var meta=el("div","qmeta");
+  meta.appendChild(el("span","qnum","سؤال "+ar(idx+1)));
+  meta.appendChild(el("span","mks",marksTxt(q.marks)+(q.l?" · "+q.l:"")));
+  card.appendChild(meta);
+  var stem=el("div","stem");
+  stem.innerHTML=stemHtml(q,(idx===0)||!prev||prev.sec!==q.sec);
+  card.appendChild(stem);
+  if(isEssay(q)){
+    var box=el("textarea","essaybox");
+    box.setAttribute("placeholder","اكتب إجابتك هنا…");
+    box.setAttribute("aria-label","إجابة السؤال "+ar(idx+1));
+    box.value=answers[idx]||"";
+    box.oninput=function(){var v=box.value;answers[idx]=(v.replace(/\s/g,"")==="")?null:v;updateChrome();saveState();};
+    card.appendChild(box);
+    card.appendChild(el("div","mini","سؤال مقالي — يُصحَّح يدويًّا ولا يدخل في الدرجة الآلية."));
+  }else{
+    var opts=el("div","opts");
+    [0,1,2,3].forEach(function(i){
+      if(q.opts[i]==null)return;
+      var b=el("button","opt"+(answers[idx]===i?" sel":""));
+      b.type="button";
+      b.setAttribute("aria-pressed",answers[idx]===i?"true":"false");
+      b.setAttribute("aria-label","اختيار "+LETTERS[i]);
+      b.appendChild(el("span","badge",LETTERS[i]));
+      b.appendChild(el("span","otext",q.opts[i]));
+      b.onclick=function(){answers[idx]=i;renderQuestion();saveState();};
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+  }
+  host.appendChild(card);updateChrome();
+}
+function renderMap(){
+  var g=$("grid");g.innerHTML="";
+  DATA.forEach(function(q,i){
+    var b=el("button",null,ar(i+1));b.type="button";
+    if(answers[i]!==null)b.classList.add("ans");
+    if(flags[i])b.classList.add("flg");
+    if(i===idx)b.classList.add("cur");
+    b.setAttribute("aria-label","سؤال "+ar(i+1)+(answers[i]!==null?" تمت الإجابة":" بدون إجابة")+(flags[i]?" معلَّم":""));
+    b.onclick=function(){idx=i;renderQuestion();saveState();show("exam");};
+    g.appendChild(b);
+  });
+  var a=answeredCount(),c=$("counts");c.innerHTML="";
+  c.appendChild(el("span","pill a","تمت الإجابة: "+ar(a)));
+  c.appendChild(el("span","pill r","الباقي: "+ar(DATA.length-a)));
+  var fl=flags.filter(Boolean).length;
+  if(fl)c.appendChild(el("span","pill r","معلَّم: "+ar(fl)));
+}
+function renderCheck(){
+  var h=$("chkhost");h.innerHTML="";
+  var un=[];answers.forEach(function(a,i){if(a===null)un.push(i);});
+  h.appendChild(el("h2",null,"قبل التسليم"));
+  if(!un.length){
+    h.appendChild(el("p",null,"كل الأسئلة اتجاوبت. تقدر تسلّم الامتحان."));
+  }else{
+    h.appendChild(el("p",null,"فيه "+ar(un.length)+" سؤال لسه من غير إجابة. دوس على الرقم يوديك للسؤال:"));
+    var g=el("div","chips");
+    un.forEach(function(i){
+      var b=el("button",null,ar(i+1));b.type="button";
+      b.onclick=function(){idx=i;renderQuestion();saveState();show("exam");};
+      g.appendChild(b);
+    });
+    h.appendChild(g);
+  }
+  var b1=el("button","primary","تسليم الامتحان على أي حال");b1.type="button";b1.onclick=finishExam;h.appendChild(b1);
+  var b2=el("button","ghost","رجوع للأسئلة");b2.type="button";b2.onclick=function(){show("exam");};h.appendChild(b2);
+}
+function renderResult(restore){
+  var score=calcScore(),tot=scoredTotal();
+  lastScore=score;
+  var host=$("reshost");host.innerHTML="";
+  var card=el("div","scorecard");
+  var big=el("div","big");
+  big.appendChild(el("span","got",ar(score)));
+  big.appendChild(el("span","of","من "+ar(tot)));
+  card.appendChild(big);
+  var passed=score>=PASS_MARK;
+  card.appendChild(el("div","verdict "+(passed?"ok":"bad"),passed?"ناجح":"لم ينجح"));
+  card.appendChild(el("div","subl","النسبة "+ar(Math.round(score/Math.max(1,tot)*100))+"٪ — حصلت على "+ar(score)+" من "+ar(tot)));
+  card.appendChild(el("div","pmark","درجة النجاح "+ar(PASS_MARK)+" من "+ar(tot)));
+  var et=essayTotal();
+  if(et>0)card.appendChild(el("div","pmark","الأسئلة المقالية ("+ar(et)+" درجة) تُصحَّح يدويًّا عند المدرس ولا تدخل في الدرجة المعروضة."));
+  var sb=el("button","send wait","جارٍ إرسال درجتك…");sb.id="sendbox";sb.type="button";sb.disabled=true;
+  sb.onclick=function(){if(sb.className.indexOf("bad")>=0)resendPending();};
+  card.appendChild(sb);host.appendChild(card);
+  var btn=el("button","ghost","مراجعة الإجابات");btn.type="button";
+  host.appendChild(btn);
+  var rev=el("div");host.appendChild(rev);
+  btn.onclick=function(){btn.disabled=true;btn.textContent="جارٍ تجهيز المراجعة…";
+    setTimeout(function(){buildReview(rev);btn.textContent="المراجعة تحت";},30);};
+  if(restore){
+    if(sentOK){sb.className="send ok";sb.textContent="تم إرسال درجتك للمدرس.";sb.disabled=true;}
+    else if(storeGet()){resendPending();}
+    else{sb.className="send bad";sb.textContent="لم يتم إرسال درجتك للمدرس بعد، اضغط لإعادة المحاولة.";sb.disabled=false;}
+    return;
+  }
+  submitResult(score);
+}
+function buildReview(host){
+  DATA.forEach(function(q,i){
+    var ok=!isEssay(q)&&answers[i]===q.a;
+    var card=el("div","rev");
+    var h=el("div","qmeta");
+    h.appendChild(el("span","qnum","سؤال "+ar(i+1)));
+    var tag;
+    if(isEssay(q))tag=el("span","tag ok","مقالي");
+    else tag=el("span","tag "+(ok?"ok":"bad"),answers[i]===null?"لم تُجب":(ok?"صحيحة":"خطأ"));
+    h.appendChild(tag);
+    card.appendChild(h);
+    var stem=el("div","stem");stem.innerHTML=stemHtml(q);card.appendChild(stem);
+    var r1=el("div","row");
+    r1.appendChild(el("div","k","إجابتك"));
+    var v1=el("div","v");
+    if(answers[i]===null){v1.textContent="لم تُجب";}
+    else if(isEssay(q)){v1.textContent=answers[i];}
+    else{v1.textContent=LETTERS[answers[i]]+" — "+q.opts[answers[i]];}
+    r1.appendChild(v1);card.appendChild(r1);
+    if(!isEssay(q)){
+      var r2=el("div","row");
+      r2.appendChild(el("div","k","الصحيحة"));
+      var v2=el("div","v");v2.textContent=LETTERS[q.a]+" — "+q.opts[q.a];
+      r2.appendChild(v2);card.appendChild(r2);
+      if(q.why){
+        var r3=el("div","row");
+        r3.appendChild(el("div","k","التوضيح"));
+        var v3=el("div","v");v3.textContent=q.why;
+        r3.appendChild(v3);card.appendChild(r3);
+      }
+    }else if(q.answer){
+      var r4=el("div","row");
+      r4.appendChild(el("div","k","الإجابة"));
+      var v4=el("div","v");v4.textContent=q.answer;
+      r4.appendChild(v4);card.appendChild(r4);
+    }
+    host.appendChild(card);
+  });
+}
+function bind(){
+  $("mapbtn").onclick=function(){renderMap();show("map");};
+  $("backToQ").onclick=function(){show("exam");};
+  $("firstUnB").onclick=function(){var i=answers.indexOf(null);if(i<0)i=0;idx=i;renderQuestion();saveState();show("exam");};
+  $("submitB").onclick=function(){renderCheck();show("check");};
+  $("prevB").onclick=function(){if(idx>0){idx--;renderQuestion();saveState();}};
+  $("nextB").onclick=function(){
+    if(idx===DATA.length-1){renderCheck();show("check");return;}
+    idx++;renderQuestion();saveState();
+  };
+  $("flagB").onclick=function(){flags[idx]=!flags[idx];updateChrome();saveState();};
+  $("warnOk").onclick=function(){$("warn").classList.remove("on");};
+  $("startB").onclick=function(){
+    var i1=$("in-name"),i2=$("in-phone");
+    var nm=i1.value.trim().replace(/\s+/g," ");
+    var okName=nm.length>=3,okPhone=validPhone(i2.value);
+    $("f-name").classList.toggle("bad",!okName);
+    $("f-phone").classList.toggle("bad",!okPhone);
+    if(!okName){i1.focus();return;}
+    if(!okPhone){i2.focus();return;}
+    student.name=nm;student.phone=normPhone(i2.value);
+    idx=0;answers=new Array(DATA.length).fill(null);flags=new Array(DATA.length).fill(false);
+    startedAt=Date.now();finished=false;sentOK=false;warned=false;
+    renderQuestion();show("exam");startTimer();saveState();
+  };
+  $("in-phone").addEventListener("keydown",function(e){if(e.key==="Enter")$("startB").click();});
+  var pb=$("pendbox");
+  if(storeGet())pb.style.display="";
+  pb.querySelector("button").onclick=function(){resendPending();};
+}
+function normPhone(v){
+  var s=String(v||"").replace(/[\s\-()]/g,"");
+  if(s.indexOf("+20")===0)s="0"+s.slice(3);
+  else if(s.indexOf("0020")===0)s="0"+s.slice(4);
+  else if(s.indexOf("20")===0&&s.length===12)s="0"+s.slice(2);
+  return s;
+}
+function validPhone(v){return /^01[0125][0-9]{8}$/.test(normPhone(v));}
+var _setSend=setSend;
+setSend=function(state){
+  _setSend(state);
+  if(state==="ok"||state==="busy"){sentOK=true;saveState();}
+};
+bind();
+var _st=loadState();
+if(_st&&_st.a&&_st.a.length===DATA.length){
+  student.name=_st.n||"";student.phone=_st.p||"";
+  answers=_st.a;flags=_st.f||flags;startedAt=_st.s||0;finished=!!_st.fin;
+  lastScore=_st.sc||0;sentOK=!!_st.sent;
+  if(finished){renderResult(true);show("res");}
+  else{
+    idx=Math.min(_st.i||0,DATA.length-1);
+    if(!startedAt)startedAt=Date.now();
+    renderQuestion();show("exam");startTimer();
+  }
+}else{
+  show("reg");
+}
+resolveEndpoint();
+window.addEventListener("online",function(){if(storeGet())resendPending();});
+(function(){
+  var p=storeGet();
+  if(!p)return;
+  sendWithRetry(p,function(st){if(st==="ok"||st==="busy"){var pb=$("pendbox");if(pb)pb.style.display="none";}});
+})();
+
+</script>
+</body>
+</html>
