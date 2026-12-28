@@ -415,8 +415,41 @@
   // القارئ الحالي: الاختيار المحفوظ، وإلا القارئ الافتراضي الصغير اللي في المانيفست
   function currentReciter() {
     var saved = store.get('reciterSel', null);
-    if (saved && saved.server) return saved;
+    if (saved && saved.server) {
+      // كائن محفوظ من نسخة قديمة من غير حقول المزامنة: نكمّله من قائمة القراء لو محمّلة
+      if ((saved.ayah === undefined || saved.timingsId === undefined) && state.reciters && state.reciters.length) {
+        var full = state.reciters.filter(function (x) { return x.id === saved.id; })[0];
+        if (full) {
+          saved.ayah = full.ayah || null;
+          saved.timingsId = full.timingsId || null;
+          if (!saved.surahs && full.surahs) saved.surahs = full.surahs;
+          store.set('reciterSel', saved);
+        }
+      }
+      return saved;
+    }
     return (state.manifest && state.manifest.quran && state.manifest.quran.defaultReciter) || null;
+  }
+
+  // ترقية اختيار قارئ قديم محفوظ من غير ayah/timingsId (بنجيب الحقول من content/reciters.json بالـid)
+  function migrateReciterSel() {
+    var saved = store.get('reciterSel', null);
+    if (!saved || !saved.server) return Promise.resolve(false);
+    if (saved.ayah !== undefined && saved.timingsId !== undefined) return Promise.resolve(false);
+    return loadReciters().then(function (list) {
+      var full = (list || []).filter(function (x) { return x.id === saved.id; })[0] || null;
+      var merged = {
+        id: saved.id,
+        name: saved.name || (full && full.name) || '',
+        server: saved.server || (full && full.server) || '',
+        total: (full && full.total) || saved.total || 114,
+        surahs: (full && full.surahs) || saved.surahs || null,
+        ayah: (full && full.ayah) || null,
+        timingsId: (full && full.timingsId) || null
+      };
+      store.set('reciterSel', merged);
+      return true;
+    }).catch(function () { return false; });
   }
 
   // قائمة الـ281 قارئ بتتحمّل أول مرة يفتح فيها المستخدم قائمة القراء بس
@@ -688,7 +721,8 @@
       li.appendChild(el('span', 'pi-name', r.name));
       li.appendChild(el('span', 'pi-meta', r.total >= 114 ? '١١٤ سورة' : AR(r.total) + ' سورة'));
       li.onclick = function () {
-        store.set('reciterSel', { id: r.id, name: r.name, server: r.server, total: r.total, surahs: r.surahs || null });
+        store.set('reciterSel', { id: r.id, name: r.name, server: r.server, total: r.total, surahs: r.surahs || null,
+          ayah: r.ayah || null, timingsId: r.timingsId || null });
         closePicker();
         if (state.currentSurah) setAudio(state.currentSurah);
         toast('القارئ: ' + r.name);
@@ -1719,6 +1753,10 @@
     };
 
     wirePicker();
+
+    migrateReciterSel().then(function (changed) {
+      if (changed && state.currentSurah) setAudio(state.currentSurah);
+    });
 
     var boot0 = readBootstrap();
     if (boot0) {
