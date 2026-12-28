@@ -284,3 +284,15 @@ main{padding:12px 12px 20px;max-width:720px;margin:0 auto}
 .picker-item.active{background:var(--green-soft)}
 .picker-item .pi-name{font-size:.95rem}
 .picker-item .pi-meta{color:var(--muted);font-size:.72rem;white-space:nowrap}
+
+/* ===== شريط الخطأ + إعادة المحاولة ===== */
+.errbar{
+  display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;
+  margin:10px 12px 0;padding:10px 12px;border-radius:12px;
+  background:#fdecea;border:1px solid #f3c7c2;color:var(--danger);font-size:.85rem;line-height:1.5;
+}
+.errbar span{flex:1;min-width:180px}
+.errbar .btn{background:var(--danger);border-color:var(--danger);color:#fff;flex:0 0 auto}
+.quran-text.is-error{text-align:center;padding:26px 18px;font-family:inherit;font-size:.95rem;line-height:1.9}
+.quran-text.is-error .empty{padding:0 0 14px}
+.quran-text.is-error .btn{margin:0 auto}

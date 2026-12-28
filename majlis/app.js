@@ -310,6 +310,7 @@
 
     getSurahText(n).then(function (ayahs) {
       box.innerHTML = '';
+      box.classList.remove('is-error');
       var showBismillah = (n !== 1 && n !== 9);
       $('#bismillah').hidden = !showBismillah;
 
@@ -353,7 +354,12 @@
       $('#nextSurah').disabled = n >= 114;
     }).catch(function () {
       box.innerHTML = '';
-      box.appendChild(el('p', 'empty', 'مش قادر أجيب نص السورة دلوقتي. اتأكد من النت وجرّب تاني.'));
+      box.appendChild(el('p', 'empty', 'مش قادر أجيب نص السورة. لو الصفحة فاتحة جوه تطبيق (تليجرام أو فيسبوك)، افتحها في كروم أو سفاري.'));
+      box.classList.add('is-error');
+      var retry = el('button', 'btn small', 'إعادة المحاولة');
+      retry.type = 'button';
+      retry.onclick = function () { openSurah(n); };
+      box.appendChild(retry);
       $('#bismillah').hidden = true;
     });
 
@@ -426,14 +432,20 @@
 
     var wasPlaying = !audio.paused && !audio.ended;
     audio.src = r.server + PAD3(n) + '.mp3';
-    hint.textContent = 'التلاوة مش راضية تفتح دلوقتي — جرّب قارئ تاني أو شوف النت.';
+    hint.textContent = 'التلاوة مش راضية تفتح دلوقتي.';
     hint.hidden = true;
+    $('#audioRetry').hidden = true;
     if (wasPlaying) audio.play().catch(function () {});
-    audio.onerror = function () { hint.hidden = false; };
+    audio.onerror = function () {
+      hint.textContent = 'الصوت مش راضي يشتغل. لو الصفحة فاتحة جوه تطبيق، افتحها في كروم أو سفاري.';
+      hint.hidden = false;
+      $('#audioRetry').hidden = false;
+    };
   }
 
   function setupAudio(n) {
     $('#reciterBtn').onclick = openPicker;
+    $('#audioRetry').onclick = function () { setAudio(state.currentSurah); };
     setAudio(n);
   }
 
@@ -458,7 +470,17 @@
     $('#reciterList').innerHTML = '<li class="picker-item"><span class="pi-name">بجيب قائمة القراء…</span></li>';
     loadReciters().then(function () { renderReciterList(''); })
       .catch(function () {
-        $('#reciterList').innerHTML = '<li class="picker-item"><span class="pi-name">مش قادر أجيب قائمة القراء — اتأكد من النت وجرّب تاني.</span></li>';
+        var ul = $('#reciterList');
+        ul.innerHTML = '';
+        var li = el('li', 'picker-item');
+        li.appendChild(el('span', 'pi-name', 'مش قادر أجيب قائمة القراء (content/reciters.json). لو الصفحة فاتحة جوه تطبيق، افتحها في كروم أو سفاري.'));
+        ul.appendChild(li);
+        var li2 = el('li', 'picker-item');
+        var btn = el('button', 'btn small', 'إعادة المحاولة');
+        btn.type = 'button';
+        btn.onclick = function () { li.remove(); li2.remove(); openPicker(); };
+        li2.appendChild(btn);
+        ul.appendChild(li2);
       });
   }
 
@@ -515,7 +537,11 @@
         renderAdhkar(setId);
       }).catch(function () {
         body.innerHTML = '';
-        body.appendChild(el('p', 'empty', 'مش قادر أجيب الأذكار دلوقتي. جرّب لما النت يرجع.'));
+        body.appendChild(el('p', 'empty', 'مش قادر أجيب الأذكار (content/adhkar.json). لو الصفحة فاتحة جوه تطبيق، افتحها في كروم أو سفاري.'));
+        var r2 = el('button', 'btn small', 'إعادة المحاولة');
+        r2.type = 'button';
+        r2.onclick = function () { renderAdhkar(setId); };
+        body.appendChild(r2);
       });
       return;
     }
@@ -810,6 +836,63 @@
   }
 
   /* ============ تشغيل ============ */
+  /* ============ رسائل الأخطاء ============ */
+  function showError(msg, retry) {
+    $('#errText').textContent = msg;
+    $('#errbar').hidden = false;
+    $('#errRetry').onclick = retry || function () { location.reload(); };
+  }
+
+  function hideError() { $('#errbar').hidden = true; }
+
+  /* ============ بيانات مدمجة في الصفحة ============ */
+  function readBootstrap() {
+    var node = document.getElementById('bootstrap');
+    if (!node) return null;
+    try { return JSON.parse(node.textContent); } catch (e) { return null; }
+  }
+
+  function applySite(m) {
+    if (m.site && m.site.name) {
+      $('#siteName').textContent = m.site.name;
+      document.title = m.site.name + ' — القرآن والأذكار ومواقيت الصلاة';
+    }
+    if (m.site && m.site.tagline) $('#siteTag').textContent = m.site.tagline;
+  }
+
+  function bindListControls() {
+    $('#search').oninput = function (e) { state.query = e.target.value; renderList(); };
+    $$('#quranChips .chip').forEach(function (c) {
+      c.onclick = function () {
+        state.filter = c.dataset.filter;
+        $$('#quranChips .chip').forEach(function (x) { x.classList.toggle('active', x === c); });
+        renderList();
+      };
+    });
+  }
+
+  // بيعرض الشاشة الأولى من البيانات المدمجة، من غير أي طلب شبكة
+  function applyBootstrap(b) {
+    state.manifest = {
+      site: b.site || {},
+      sections: b.sections || [],
+      quran: {
+        surahs: b.surahs || [],
+        defaultReciter: b.reciter || null,
+        edition: b.edition || 'quran-uthmani',
+        api: b.api || 'https://api.alquran.cloud/v1/surah/{surah}/{edition}',
+        recitersFile: b.recitersFile || 'content/reciters.json'
+      },
+      prayer: { cities: b.cities || [], methods: b.methods || [] }
+    };
+    applySite(state.manifest);
+    renderTabs();
+    bindListControls();
+    renderList();
+    updateReciterButton();
+    try { performance.mark('mq-boot-list'); } catch (e) {}
+  }
+
   function boot() {
     // حجم الخط
     var sizes = ['1.2rem', '1.35rem', '1.6rem'];
@@ -822,39 +905,42 @@
       toast(fi === 0 ? 'خط صغير' : fi === 1 ? 'خط وسط' : 'خط كبير');
     };
 
+    wirePicker();
+
+    var boot0 = readBootstrap();
+    if (boot0) {
+      applyBootstrap(boot0);
+      route();
+      window.addEventListener('hashchange', route);
+    }
+
+    // مسار التحديث: بيجيب المانيفست من الشبكة، ولو فشل بيسيب اللي مدمج/محفوظ
     loadContent('manifest', 'content/manifest.json').then(function (m) {
       state.manifest = m;
-      if (m.site && m.site.name) {
-        $('#siteName').textContent = m.site.name;
-        document.title = m.site.name + ' — القرآن والأذكار ومواقيت الصلاة';
-      }
-      if (m.site && m.site.tagline) $('#siteTag').textContent = m.site.tagline;
-
+      applySite(m);
       renderTabs();
-
-      $('#search').oninput = function (e) { state.query = e.target.value; renderList(); };
-      $$('#quranChips .chip').forEach(function (c) {
-        c.onclick = function () {
-          state.filter = c.dataset.filter;
-          $$('#quranChips .chip').forEach(function (x) { x.classList.toggle('active', x === c); });
-          renderList();
-        };
-      });
-
+      bindListControls();
       renderList();
-      try { performance.mark('mq-list'); } catch (e) {}
-      wirePicker();
       updateReciterButton();
-
+      try { performance.mark('mq-list'); } catch (e) {}
+      hideError();
       loadContent('announcements', 'content/announcements.json')
         .then(function (a) { renderAnnouncements((a && a.items) || []); })
         .catch(function () {});
-
-      route();
-      window.addEventListener('hashchange', route);
+      if (!boot0) {
+        route();
+        window.addEventListener('hashchange', route);
+      }
       netbar();
     }).catch(function () {
-      $('#fatal').hidden = false;
+      if (!state.manifest) {
+        $('#fatal').hidden = false;
+        showError('مش قادر أحمّل محتوى المنصة. لو الصفحة فاتحة جوه تطبيق زي تليجرام أو فيسبوك، افتحها في كروم أو سفاري.', function () { location.reload(); });
+      } else {
+        state.offline = true;
+        netbar();
+        showError('مش قادر أجيب آخر تحديث من الشبكة، واللي قدامك نسخة محفوظة على جهازك. لو الصفحة جوه تطبيق، افتحها في كروم أو سفاري.', function () { location.reload(); });
+      }
     });
   }
 
