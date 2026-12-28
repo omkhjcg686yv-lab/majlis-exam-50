@@ -69,10 +69,11 @@
     <article class="quran-text" id="quranText" aria-live="polite"></article>
 
     <div class="reader-actions" id="readerActions">
-      <div class="reciter-row">
-        <label for="reciter">القارئ</label>
-        <select id="reciter"></select>
-      </div>
+      <button class="reciter-btn" id="reciterBtn" type="button" aria-haspopup="dialog">
+        <span class="rb-label">القارئ</span>
+        <span class="rb-name" id="reciterName">—</span>
+        <span class="rb-caret" aria-hidden="true">▾</span>
+      </button>
       <audio id="audio" controls preload="none" playsinline></audio>
       <p class="hint" id="audioHint" hidden>التلاوة مش راضية تفتح دلوقتي — جرّب قارئ تاني أو شوف النت.</p>
     </div>
@@ -143,9 +144,19 @@
 
 <nav class="tabbar" id="tabbar" aria-label="الأقسام"></nav>
 
+<div class="picker" id="picker" hidden>
+  <div class="picker-panel" role="dialog" aria-label="اختيار القارئ">
+    <div class="picker-head">
+      <input id="reciterSearch" type="search" inputmode="search" placeholder="دوّر على قارئ بالاسم" autocomplete="off">
+      <button class="icon-btn" id="pickerClose" type="button" aria-label="إغلاق">✕</button>
+    </div>
+    <p class="picker-count" id="pickerCount"></p>
+    <ul class="picker-list" id="reciterList"></ul>
+  </div>
+</div>
+
 <div class="toast" id="toast" hidden></div>
 
-<script src="adhan.umd.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

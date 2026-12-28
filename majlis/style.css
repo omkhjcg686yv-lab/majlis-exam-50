@@ -258,3 +258,29 @@ main{padding:12px 12px 20px;max-width:720px;margin:0 auto}
   .tabbar{position:sticky;max-width:720px;margin:0 auto;border-radius:16px 16px 0 0}
   body{padding-bottom:16px}
 }
+
+/* ===== اختيار القارئ ===== */
+.reciter-btn{
+  width:100%;display:flex;align-items:center;gap:8px;
+  background:#fff;border:1px solid var(--line);border-radius:12px;
+  padding:10px 12px;cursor:pointer;text-align:right;margin-bottom:10px;
+}
+.reciter-btn .rb-label{color:var(--muted);font-size:.78rem;white-space:nowrap}
+.reciter-btn .rb-name{flex:1;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reciter-btn .rb-caret{color:var(--muted);font-size:.8rem}
+.picker{position:fixed;inset:0;z-index:60;background:rgba(16,32,26,.45);display:flex;align-items:flex-end;justify-content:center}
+.picker-panel{
+  width:100%;max-width:720px;max-height:86vh;background:var(--card);
+  border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 -8px 30px rgba(0,0,0,.25);
+}
+.picker-head{display:flex;gap:8px;align-items:center;padding:12px;background:var(--green)}
+.picker-head input{flex:1 1 auto;min-width:0;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;outline:none}
+.picker-head input:focus{border-color:var(--green-2);box-shadow:0 0 0 2px rgba(28,107,75,.16)}
+.picker-head .icon-btn{flex:0 0 auto;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.2);color:#f3efe2}
+.picker-count{margin:8px 14px 4px;color:var(--muted);font-size:.75rem}
+.picker-list{list-style:none;margin:0;padding:0 0 calc(12px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+.picker-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid #f0ead9;cursor:pointer}
+.picker-item.active{background:var(--green-soft)}
+.picker-item .pi-name{font-size:.95rem}
+.picker-item .pi-meta{color:var(--muted);font-size:.72rem;white-space:nowrap}
