@@ -206,6 +206,29 @@ color:var(--acc-ink);background:var(--acc-soft)}
 .passage p:last-child{margin-bottom:0}
 .bayt{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:3px 0}
 .bayt span{white-space:nowrap}
+
+/* ====== شاشة البوت ====== */
+.gate{padding:6px 2px 0;text-align:center}
+.gkicker{margin:10px 0 14px;font-size:13px;font-weight:800;color:var(--acc-ink);letter-spacing:.2px}
+.ghandle{display:block;text-decoration:none;color:inherit;margin:0 auto 16px;max-width:420px;
+background:#fff;border:1.5px solid #bfe0da;border-radius:20px;padding:18px 16px 16px;
+animation:gpulse 2.6s ease-in-out infinite;will-change:transform}
+.ghandle-t{display:block;font-size:clamp(23px,7.4vw,34px);font-weight:900;color:var(--acc-ink);
+direction:ltr;letter-spacing:.4px;line-height:1.25}
+.ghandle-s{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--muted)}
+@keyframes gpulse{
+  0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(15,118,110,.22)}
+  50%{transform:scale(1.035);box-shadow:0 0 0 14px rgba(15,118,110,0)}
+}
+@media (prefers-reduced-motion:reduce){.ghandle{animation:none}}
+.glead{margin:0 0 8px;font-size:14.5px;font-weight:800;color:var(--ink);text-align:right}
+.glist{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:1fr;gap:7px;text-align:right}
+.glist li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;
+font-size:14.5px;font-weight:700;color:#243040;display:flex;gap:9px;align-items:center}
+.glist li::before{content:"";flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.gnote{background:var(--acc-soft);border:1px solid #bfe0da;border-radius:14px;padding:12px 14px;
+font-size:14.5px;line-height:1.75;color:var(--acc-ink);font-weight:700;margin:0 0 16px;text-align:right}
+.gbtn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 </style>
 </head>
 <body>
@@ -221,7 +244,31 @@ color:var(--acc-ink);background:var(--acc-soft)}
   <div class="cnts" id="cnts">اتجاوب ٠ · الباقي ٤٠</div>
 </header>
 <main id="main">
-  <section id="scr-reg" class="scr on">
+  <section id="scr-gate" class="scr on">
+    <div class="gate">
+      <p class="gkicker">قبل ما تبدأ</p>
+      <a class="ghandle" href="https://t.me/MajlsAlQurraBot" target="_blank" rel="noopener"
+         aria-label="افتح بوت مجلس القراء على تليجرام">
+        <span class="ghandle-t">@MajlsAlQurraBot</span>
+        <span class="ghandle-s">مجلس القراء · بوت تليجرام</span>
+      </a>
+      <p class="glead">ده بوت المدرس على تليجرام، وفيه:</p>
+      <ul class="glist">
+        <li>تلاوات ومصحف</li>
+        <li>محافل القراء</li>
+        <li>الحديث الشريف</li>
+        <li>الأذكار والورد</li>
+        <li>مواقيت الصلاة والحرم</li>
+        <li>المكتبة والأدوات</li>
+        <li>ملفات بحث جاهزة لتانية بكالوريا بالنقاط</li>
+      </ul>
+      <div class="gnote">ملفات البحث لتانية بكالوريا بتتفتح بالنقاط جوه البوت، ونقاطك بتزيد لما تدعي صاحبك.</div>
+      <a class="primary gbtn" href="https://t.me/MajlsAlQurraBot" target="_blank" rel="noopener">افتح البوت على تليجرام</a>
+      <button id="gateGo" class="ghost" type="button">دخلت البوت — كمّل الامتحان</button>
+      <p class="foot">لو البوت مش بيفتح عندك، اضغط «كمّل الامتحان» وعادي — إجاباتك بتتحفظ على جهازك.</p>
+    </div>
+  </section>
+  <section id="scr-reg" class="scr">
     <div class="hero">
       <h1>امتحان اللغة العربية — تانية بكالوريا</h1>
       <p class="sub">الفصل الدراسي الأول · ٤٠ سؤالًا · ٦٠ درجة · ٣ ساعات</p>
@@ -447,7 +494,7 @@ function saveState(){
 }
 function loadState(){try{var r=localStorage.getItem(STATE_KEY);return r?JSON.parse(r):null;}catch(e){return null;}}
 function show(name){
-  ["reg","exam","map","check","res"].forEach(function(s){$("scr-"+s).classList.toggle("on",s===name);});
+  ["gate","reg","exam","map","check","res"].forEach(function(s){$("scr-"+s).classList.toggle("on",s===name);});
   var on=(name==="exam"||name==="map"||name==="check");
   $("hdr").classList.toggle("hide",!on);$("ftr").classList.toggle("hide",name!=="exam");
   $("main").scrollTop=0;
@@ -653,6 +700,7 @@ function bind(){
   };
   $("flagB").onclick=function(){flags[idx]=!flags[idx];updateChrome();saveState();};
   $("warnOk").onclick=function(){$("warn").classList.remove("on");};
+  $("gateGo").onclick=function(){show("reg");};
   $("startB").onclick=function(){
     var i1=$("in-name"),i2=$("in-phone");
     var nm=i1.value.trim().replace(/\s+/g," ");
@@ -697,7 +745,7 @@ if(_st&&_st.a&&_st.a.length===DATA.length){
     renderQuestion();show("exam");startTimer();
   }
 }else{
-  show("reg");
+  show("gate");
 }
 resolveEndpoint();
 window.addEventListener("online",function(){if(storeGet())resendPending();});
