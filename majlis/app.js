@@ -377,6 +377,7 @@
         store.set('last', { surah: n, ayah: 1, t: Date.now() });
       }
 
+      if (state.tafsirOn) renderTafsir(n);
       $('#prevSurah').disabled = n <= 1;
       $('#nextSurah').disabled = n >= 114;
     }).catch(function () {
@@ -595,9 +596,42 @@
     }
   }
 
+  function loadTafsir(n) {
+    var key = 'tafsir:' + n;
+    var cached = store.get(key, null);
+    return fetchJSON('https://api.alquran.cloud/v1/surah/' + n + '/ar.muyassar')
+      .then(function (d) {
+        var arr = (d.data.ayahs || []).map(function (a) { return a.text; });
+        store.set(key, { t: Date.now(), data: arr });
+        return arr;
+      })
+      .catch(function () { return cached && cached.data ? cached.data : null; });
+  }
+
+  function renderTafsir(n) {
+    var box = $('#quranText');
+    $$('.tafsir', box).forEach(function (x) { x.remove(); });
+    if (!state.tafsirOn) return;
+    loadTafsir(n).then(function (arr) {
+      if (!arr || !state.tafsirOn || state.currentSurah !== n) return;
+      arr.forEach(function (text, i) {
+        var ayah = box.querySelector('.ayah[data-n="' + (i + 1) + '"]');
+        if (!ayah) return;
+        var div = el('div', 'tafsir', text);
+        ayah.insertAdjacentElement('afterend', div);
+      });
+    }).catch(function () {});
+  }
+
   function setupAudio(n) {
     $('#reciterBtn').onclick = openPicker;
     $('#audioRetry').onclick = function () { setAudio(state.currentSurah); };
+    $('#tafsirBtn').onclick = function () {
+      state.tafsirOn = !state.tafsirOn;
+      $('#tafsirBtn').textContent = state.tafsirOn ? 'إخفاء التفسير' : 'تفسير السورة';
+      $('#tafsirBtn').classList.toggle('gold', state.tafsirOn);
+      if (state.currentSurah) renderTafsir(state.currentSurah);
+    };
     setAudio(n);
   }
 
@@ -1369,6 +1403,7 @@
     else if (id === 'qibla') toolQibla(panel);
     else if (id === 'date') toolDate(panel);
     else if (id === 'marks') toolMarks(panel);
+    else if (id === 'favs') toolFavs(panel);
     try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
   }
 
@@ -1538,6 +1573,52 @@
     panel.appendChild(hOut);
     fromGreg();
     fromHijri();
+  }
+
+  var BOOK_NAMES = { bukhari: 'صحيح البخاري', muslim: 'صحيح مسلم', abudawud: 'سنن أبي داود', tirmidhi: 'جامع الترمذي', nasai: 'سنن النسائي', ibnmajah: 'سنن ابن ماجه', malik: 'موطأ مالك', nawawi: 'الأربعون النووية', qudsi: 'الأحاديث القدسية', dehlawi: 'أربعون الدهلوي' };
+
+  function toolFavs(panel) {
+    var favs = store.get('favs', []);
+    var hfavs = store.get('hadithFavs', []);
+    if (!favs.length && !hfavs.length) {
+      panel.appendChild(el('p', 'tool-out', 'مفيش مفضلة لسه. دوس ☆ جنب أي سورة أو أي حديث.'));
+      return;
+    }
+    if (favs.length) {
+      panel.appendChild(el('p', 'hint', 'سور'));
+      favs.forEach(function (n) {
+        var meta = (state.manifest.quran.surahs || []).filter(function (x) { return x.n === n; })[0];
+        var card = el('div', 'book-card');
+        var main = el('div', 'book-main');
+        main.appendChild(el('strong', '', 'سورة ' + (meta ? meta.name : n)));
+        main.appendChild(el('small', '', meta ? meta.type + ' • ' + AR(meta.ayahs) + ' آية' : ''));
+        card.appendChild(main);
+        card.appendChild(el('span', 'book-go', '›'));
+        card.onclick = function () { location.hash = '#/quran/' + n; };
+        panel.appendChild(card);
+      });
+    }
+    if (hfavs.length) {
+      panel.appendChild(el('p', 'hint', 'أحاديث'));
+      hfavs.forEach(function (key) {
+        var parts = key.split(':');
+        var book = (state.hadithIndex && state.hadithIndex.books || []).filter(function (b) { return b.id === parts[0]; })[0];
+        var card = el('div', 'book-card');
+        var main = el('div', 'book-main');
+        main.appendChild(el('strong', '', (book ? book.name : (BOOK_NAMES[parts[0]] || parts[0])) + ' — حديث ' + AR(parts[1])));
+        main.appendChild(el('small', '', 'افتح الكتاب عشان تقرا الحديث'));
+        card.appendChild(main);
+        card.appendChild(el('span', 'book-go', '›'));
+        card.onclick = function () {
+          location.hash = '#/hadith';
+          setTimeout(function () {
+            if (!state.hadithIndex) { loadHadith(); return; }
+            openHadithBook(parts[0]);
+          }, 400);
+        };
+        panel.appendChild(card);
+      });
+    }
   }
 
   function toolMarks(panel) {
