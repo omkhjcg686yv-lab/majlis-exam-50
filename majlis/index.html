@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d2e">
+<title>مجلس القراء — القرآن والأذكار ومواقيت الصلاة</title>
+<meta name="description" content="منصة مجلس القراء: المصحف كامل مع التلاوات، أذكار الصباح والمساء، ومواقيت الصلاة. تعمل من أي موبايل بدون تحميل وبدون تسجيل.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3d2e'/%3E%3Cpath d='M32 12l4.6 12.4L49 29l-12.4 4.6L32 46l-4.6-12.4L15 29l12.4-4.6z' fill='%23e8d9a8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">﷽</span>
+    <span class="brand-text">
+      <strong id="siteName">مجلس القراء</strong>
+      <small id="siteTag">رفيقك في القرآن والذكر والعلم</small>
+    </span>
+  </div>
+  <button class="icon-btn" id="fontBtn" type="button" title="حجم الخط" aria-label="تغيير حجم الخط">أ+</button>
+</header>
+
+<div id="banner" class="banner" hidden>
+  <div class="banner-text" id="bannerText"></div>
+  <button class="banner-close" id="bannerClose" type="button" aria-label="إغلاق">✕</button>
+</div>
+
+<div id="netbar" class="netbar" hidden>مفيش نت دلوقتي — بتشوف آخر نسخة محفوظة على جهازك.</div>
+
+<main id="app">
+
+  <!-- القرآن -->
+  <section class="view" id="view-quran">
+    <div class="resume" id="resumeCard" hidden>
+      <div class="resume-text">
+        <small>كمّل من حيث وقفت</small>
+        <strong id="resumeLabel">—</strong>
+      </div>
+      <button class="btn small" id="resumeBtn" type="button">افتح</button>
+    </div>
+
+    <div class="search-wrap">
+      <input id="search" type="search" inputmode="search" placeholder="دوّر على سورة بالاسم أو الرقم" autocomplete="off">
+      <div class="chips" id="quranChips">
+        <button class="chip active" data-filter="all" type="button">كل السور</button>
+        <button class="chip" data-filter="fav" type="button">المفضلة</button>
+      </div>
+    </div>
+
+    <ul class="surah-list" id="surahList" aria-label="قائمة السور"></ul>
+    <p class="empty" id="quranEmpty" hidden>مفيش نت ومفيش نسخة محفوظة من القائمة. جرّب تاني لما النت يرجع.</p>
+  </section>
+
+  <!-- القارئ -->
+  <section class="view" id="view-reader" hidden>
+    <div class="reader-head">
+      <button class="icon-btn back" id="readerBack" type="button" aria-label="رجوع">→</button>
+      <div class="reader-title">
+        <strong id="readerName">—</strong>
+        <small id="readerMeta">—</small>
+      </div>
+      <button class="icon-btn" id="favBtn" type="button" aria-label="أضف للمفضلة">☆</button>
+    </div>
+
+    <div class="bismillah" id="bismillah" hidden>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+
+    <article class="quran-text" id="quranText" aria-live="polite"></article>
+
+    <div class="reader-actions" id="readerActions">
+      <div class="reciter-row">
+        <label for="reciter">القارئ</label>
+        <select id="reciter"></select>
+      </div>
+      <audio id="audio" controls preload="none" playsinline></audio>
+      <p class="hint" id="audioHint" hidden>التلاوة مش راضية تفتح دلوقتي — جرّب قارئ تاني أو شوف النت.</p>
+    </div>
+
+    <div class="reader-nav">
+      <button class="btn ghost" id="prevSurah" type="button">السورة السابقة</button>
+      <button class="btn ghost" id="nextSurah" type="button">السورة التالية</button>
+    </div>
+  </section>
+
+  <!-- الأذكار -->
+  <section class="view" id="view-adhkar" hidden>
+    <div class="chips wrap" id="adhkarSets"></div>
+    <div id="adhkarBody"></div>
+  </section>
+
+  <!-- الصلاة -->
+  <section class="view" id="view-prayer" hidden>
+    <div class="card prayer-card">
+      <div class="prayer-head">
+        <div>
+          <small id="prayerPlace">—</small>
+          <strong id="prayerDate">—</strong>
+        </div>
+        <button class="btn small" id="geoBtn" type="button">موقعي</button>
+      </div>
+
+      <ul class="prayer-list" id="prayerList"></ul>
+
+      <div class="next-prayer" id="nextPrayer">
+        <small>الوقت الجاي</small>
+        <strong id="nextName">—</strong>
+        <span id="nextCountdown">—</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="field">
+        <span>المدينة</span>
+        <select id="citySelect"></select>
+      </label>
+      <label class="field">
+        <span>طريقة الحساب</span>
+        <select id="methodSelect"></select>
+      </label>
+      <p class="hint">المواقيت بتتحسب على جهازك، فمحتاجة نت أول مرة بس عشان تحمّل الصفحة.</p>
+    </div>
+  </section>
+
+  <!-- الحديث -->
+  <section class="view" id="view-hadith" hidden>
+    <div class="card soon">
+      <h2>الحديث الشريف</h2>
+      <p id="hadithNote">كتب الحديث التسعة جاية في التحديث اللي بعده.</p>
+    </div>
+  </section>
+
+  <!-- المكتبة -->
+  <section class="view" id="view-library" hidden>
+    <div class="card soon">
+      <h2>المكتبة والأدوات</h2>
+      <p id="libraryNote">المكتبة والأدوات جاية في التحديث اللي بعده.</p>
+    </div>
+  </section>
+
+  <p class="fatal" id="fatal" hidden>مش قادر أحمّل محتوى المنصة. اتأكد من النت وجرّب تحديث الصفحة.</p>
+</main>
+
+<nav class="tabbar" id="tabbar" aria-label="الأقسام"></nav>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="adhan.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,735 @@
+/* مجلس القراء — منطق المنصة (بدون أي مكتبات غير adhan للمواقيت)
+   المحتوى كله بيتحمّل من ملفات JSON في content/ وقت فتح الصفحة،
+   ولو النت قطع بيشتغل من آخر نسخة محفوظة في localStorage. */
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var PREFIX = 'majlis:';
+  var AR = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
+  var PAD3 = function (n) { return String(n).padStart(3, '0'); };
+
+  var PRAYER_KEYS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  var PRAYER_NAMES = {
+    fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر',
+    asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء'
+  };
+  var METHODS = [
+    ['Egyptian', 'الهيئة المصرية العامة للمساحة'],
+    ['UmmAlQura', 'أم القرى (مكة)'],
+    ['MuslimWorldLeague', 'رابطة العالم الإسلامي'],
+    ['Karachi', 'جامعة العلوم الإسلامية (كراتشي)'],
+    ['Dubai', 'دبي'],
+    ['Kuwait', 'الكويت'],
+    ['Qatar', 'قطر'],
+    ['Singapore', 'سنغافورة'],
+    ['Turkey', 'تركيا'],
+    ['NorthAmerica', 'أمريكا الشمالية (ISNA)'],
+    ['Tehran', 'طهران'],
+    ['MoonsightingCommittee', 'لجنة رؤية الهلال']
+  ];
+
+  var state = {
+    manifest: null,
+    adhkar: null,
+    offline: false,
+    filter: 'all',
+    query: '',
+    currentSurah: null,
+    adhkarSet: null,
+    place: null,
+    method: 'Egyptian',
+    timer: null
+  };
+
+  /* ============ تخزين ============ */
+  var store = {
+    get: function (k, def) {
+      try {
+        var v = localStorage.getItem(PREFIX + k);
+        return v === null ? def : JSON.parse(v);
+      } catch (e) { return def; }
+    },
+    set: function (k, v) {
+      try {
+        localStorage.setItem(PREFIX + k, JSON.stringify(v));
+        return true;
+      } catch (e) {
+        pruneTextCache();
+        try { localStorage.setItem(PREFIX + k, JSON.stringify(v)); return true; } catch (e2) { return false; }
+      }
+    }
+  };
+
+  function pruneTextCache() {
+    var keys = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PREFIX + 'text:') === 0) keys.push(k);
+      }
+    } catch (e) { return; }
+    keys.slice(0, Math.ceil(keys.length / 3)).forEach(function (k) {
+      try { localStorage.removeItem(k); } catch (e) {}
+    });
+  }
+
+  /* ============ تحميل المحتوى ============ */
+  function bust(url) {
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + 'v=' + Date.now();
+  }
+
+  function fetchJSON(url) {
+    return fetch(bust(url), { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  // يجيب الملف من الشبكة، ويحفظه، ولو فشل يرجع آخر نسخة محفوظة
+  function loadContent(name, url) {
+    return fetchJSON(url).then(function (data) {
+      store.set('content:' + name, { t: Date.now(), data: data });
+      return data;
+    }).catch(function (err) {
+      var cached = store.get('content:' + name, null);
+      if (cached && cached.data) {
+        state.offline = true;
+        return cached.data;
+      }
+      throw err;
+    });
+  }
+
+  /* ============ أدوات واجهة ============ */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.hidden = true; }, 2600);
+  }
+
+  function netbar() {
+    if (state.offline) $('#netbar').hidden = false;
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+
+  /* ============ التنبيهات ============ */
+  function renderAnnouncements(list) {
+    var dismissed = store.get('dismissed', []);
+    var item = (list || []).filter(function (a) { return dismissed.indexOf(a.id) === -1; })[0];
+    if (!item) { $('#banner').hidden = true; return; }
+    $('#bannerText').textContent = item.text;
+    $('#banner').hidden = false;
+    $('#bannerClose').onclick = function () {
+      dismissed.push(item.id);
+      store.set('dismissed', dismissed);
+      $('#banner').hidden = true;
+    };
+  }
+
+  /* ============ التبويبات ============ */
+  var ICONS = {
+    quran: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v14.5H6.5A2.5 2.5 0 0 0 4 20V5.5z"/><path d="M4 20a2 2 0 0 1 2-2h13v3H6a2 2 0 0 1-2-1z"/>',
+    adhkar: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/>',
+    prayer: '<path d="M12 3l1.6 2A3.9 3.9 0 0 1 15 8H9a3.9 3.9 0 0 1 1.4-3L12 3z"/><path d="M6 21v-7a6 6 0 0 1 12 0v7"/><path d="M4 21h16"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/>',
+    hadith: '<path d="M6 3h12v18l-6-3-6 3V3z"/>',
+    library: '<path d="M4 5a2 2 0 0 1 2-2h3v16H6a2 2 0 0 1-2-2V5z"/><path d="M11 3h3v16h-3z"/><path d="M16.6 4.5l2.9.8-3.2 14.4-2.9-.8z"/>'
+  };
+  function icon(id) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[id] || '') + '</svg>';
+  }
+
+  function renderTabs() {
+    var bar = $('#tabbar');
+    bar.innerHTML = '';
+    (state.manifest.sections || []).forEach(function (s) {
+      if (s.hidden) return;
+      var b = el('button', 'tab');
+      b.type = 'button';
+      b.dataset.tab = s.id;
+      b.innerHTML = '<span class="ico">' + icon(s.id) + '</span><span>' + s.title + '</span>';
+      b.onclick = function () { location.hash = '#/' + s.id; };
+      bar.appendChild(b);
+    });
+  }
+
+  function setActiveTab(id) {
+    $$('.tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === id); });
+    ['quran', 'adhkar', 'prayer', 'hadith', 'library'].forEach(function (v) {
+      var node = $('#view-' + v);
+      if (node) node.hidden = (v !== id);
+    });
+    if (id !== 'quran') { $('#view-reader').hidden = true; $('#view-quran').hidden = true; }
+    if (id !== 'prayer') stopTimer();
+  }
+
+  /* ============ الراوتر ============ */
+  function route() {
+    var h = (location.hash || '#/quran').replace(/^#\/?/, '');
+    var parts = h.split('/');
+    var tab = parts[0] || 'quran';
+    var sub = parts[1] || '';
+
+    setActiveTab(tab);
+
+    if (tab === 'quran') {
+      if (sub) {
+        $('#view-quran').hidden = true;
+        $('#view-reader').hidden = false;
+        openSurah(parseInt(sub, 10));
+      } else {
+        $('#view-reader').hidden = true;
+        $('#view-quran').hidden = false;
+        $('#audio').pause();
+      }
+    } else if (tab === 'adhkar') {
+      renderAdhkar(sub || state.adhkarSet || 'morning');
+    } else if (tab === 'prayer') {
+      renderPrayer();
+    } else if (tab === 'hadith' || tab === 'library') {
+      loadSecondary(tab);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  /* ============ القرآن: القائمة ============ */
+  function renderList() {
+    var ul = $('#surahList');
+    var favs = store.get('favs', []);
+    var q = state.query.trim();
+    var surahs = state.manifest.quran.surahs.filter(function (s) {
+      if (state.filter === 'fav' && favs.indexOf(s.n) === -1) return false;
+      if (!q) return true;
+      return s.name.indexOf(q) !== -1 || String(s.n) === q || AR(s.n) === q;
+    });
+
+    ul.innerHTML = '';
+    surahs.forEach(function (s) {
+      var li = el('li', 'surah-item');
+      li.dataset.n = s.n;
+
+      var num = el('div', 'surah-num');
+      num.appendChild(el('span', '', AR(s.n)));
+
+      var main = el('div', 'surah-main');
+      main.appendChild(el('strong', '', s.name));
+      main.appendChild(el('small', '', s.type + ' • ' + AR(s.ayahs) + ' آية'));
+
+      var star = el('button', 'surah-star');
+      star.type = 'button';
+      star.setAttribute('aria-label', 'مفضلة');
+      star.textContent = favs.indexOf(s.n) !== -1 ? '★' : '☆';
+      star.onclick = function (ev) {
+        ev.stopPropagation();
+        toggleFav(s.n);
+        renderList();
+      };
+
+      li.appendChild(num);
+      li.appendChild(main);
+      li.appendChild(star);
+      li.onclick = function () { location.hash = '#/quran/' + s.n; };
+      ul.appendChild(li);
+    });
+
+    $('#quranEmpty').hidden = surahs.length > 0;
+    renderResume();
+  }
+
+  function renderResume() {
+    var last = store.get('last', null);
+    if (!last || !last.surah) { $('#resumeCard').hidden = true; return; }
+    var s = state.manifest.quran.surahs.filter(function (x) { return x.n === last.surah; })[0];
+    if (!s) { $('#resumeCard').hidden = true; return; }
+    $('#resumeLabel').textContent = 'سورة ' + s.name + (last.ayah ? ' — آية ' + AR(last.ayah) : '');
+    $('#resumeCard').hidden = false;
+    $('#resumeBtn').onclick = function () { location.hash = '#/quran/' + s.n; };
+  }
+
+  function toggleFav(n) {
+    var favs = store.get('favs', []);
+    var i = favs.indexOf(n);
+    if (i === -1) { favs.push(n); toast('اتضافت للمفضلة'); } else { favs.splice(i, 1); toast('اتشالت من المفضلة'); }
+    store.set('favs', favs);
+    var btn = $('#favBtn');
+    btn.textContent = favs.indexOf(n) !== -1 ? '★' : '☆';
+    btn.classList.toggle('on', favs.indexOf(n) !== -1);
+  }
+
+  /* ============ القرآن: القارئ ============ */
+  var BISMILLAH = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+
+  function stripDiacritics(s) {
+    return s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/ٱ/g, 'ا').trim();
+  }
+
+  function getSurahText(n) {
+    var edition = state.manifest.quran.edition || 'quran-uthmani';
+    var key = 'text:' + edition + ':' + n;
+    var cached = store.get(key, null);
+    var url = state.manifest.quran.api
+      .replace('{surah}', n)
+      .replace('{edition}', edition);
+
+    return fetchJSON(url).then(function (d) {
+      var ayahs = d.data.ayahs.map(function (a) { return a.text; });
+      store.set(key, { t: Date.now(), data: ayahs });
+      return ayahs;
+    }).catch(function (err) {
+      if (cached && cached.data) { state.offline = true; netbar(); return cached.data; }
+      throw err;
+    });
+  }
+
+  function openSurah(n) {
+    var meta = state.manifest.quran.surahs.filter(function (s) { return s.n === n; })[0];
+    if (!meta) { location.hash = '#/quran'; return; }
+    state.currentSurah = n;
+
+    $('#readerName').textContent = 'سورة ' + meta.name;
+    $('#readerMeta').textContent = meta.type + ' • ' + AR(meta.ayahs) + ' آية';
+    var favs = store.get('favs', []);
+    var favBtn = $('#favBtn');
+    favBtn.textContent = favs.indexOf(n) !== -1 ? '★' : '☆';
+    favBtn.classList.toggle('on', favs.indexOf(n) !== -1);
+    favBtn.onclick = function () { toggleFav(n); };
+
+    var box = $('#quranText');
+    box.innerHTML = '';
+    box.appendChild(el('p', 'empty', 'بنجيب السورة…'));
+
+    getSurahText(n).then(function (ayahs) {
+      box.innerHTML = '';
+      var showBismillah = (n !== 1 && n !== 9);
+      $('#bismillah').hidden = !showBismillah;
+
+      // بنشيل البسملة من أول آية لو جاية جوّه النص
+      if (showBismillah && ayahs.length) {
+        var first = ayahs[0].replace(/^\uFEFF/, '');
+        if (first.indexOf(BISMILLAH) === 0) ayahs[0] = first.slice(BISMILLAH.length).trim();
+        else if (stripDiacritics(first).indexOf(stripDiacritics(BISMILLAH)) === 0) {
+          ayahs[0] = first.slice(first.indexOf(' ', BISMILLAH.length - 8) + 1).trim();
+        }
+      }
+
+      ayahs.forEach(function (text, i) {
+        var span = el('span', 'ayah', text.replace(/^\uFEFF/, '') + ' ');
+        span.dataset.n = i + 1;
+        var num = el('span', 'num', AR(i + 1));
+        span.appendChild(num);
+        span.appendChild(document.createTextNode(' '));
+        span.onclick = function () {
+          $$('.ayah', box).forEach(function (x) { x.classList.remove('mark'); });
+          span.classList.add('mark');
+          store.set('last', { surah: n, ayah: i + 1, t: Date.now() });
+        };
+        box.appendChild(span);
+      });
+
+      setupAudio(n);
+
+      var last = store.get('last', null);
+      if (last && last.surah === n && last.ayah) {
+        var target = box.querySelector('.ayah[data-n="' + last.ayah + '"]');
+        if (target) {
+          target.classList.add('mark');
+          setTimeout(function () { target.scrollIntoView({ block: 'center' }); }, 120);
+        }
+      } else {
+        store.set('last', { surah: n, ayah: 1, t: Date.now() });
+      }
+
+      $('#prevSurah').disabled = n <= 1;
+      $('#nextSurah').disabled = n >= 114;
+    }).catch(function () {
+      box.innerHTML = '';
+      box.appendChild(el('p', 'empty', 'مش قادر أجيب نص السورة دلوقتي. اتأكد من النت وجرّب تاني.'));
+      $('#bismillah').hidden = true;
+    });
+
+    $('#prevSurah').onclick = function () { if (n > 1) location.hash = '#/quran/' + (n - 1); };
+    $('#nextSurah').onclick = function () { if (n < 114) location.hash = '#/quran/' + (n + 1); };
+  }
+
+  function setupAudio(n) {
+    var reciters = state.manifest.quran.reciters || [];
+    var sel = $('#reciter');
+    if (!sel.options.length) {
+      reciters.forEach(function (r) {
+        var o = document.createElement('option');
+        o.value = r.id;
+        o.textContent = r.name + (r.rewaya ? ' — ' + r.rewaya : '');
+        sel.appendChild(o);
+      });
+      var saved = store.get('reciter', reciters[0] && reciters[0].id);
+      if (saved) sel.value = saved;
+      sel.onchange = function () {
+        store.set('reciter', sel.value);
+        var s = state.currentSurah;
+        if (s) setAudio(s);
+      };
+    }
+    setAudio(n);
+  }
+
+  function setAudio(n) {
+    var audio = $('#audio');
+    var reciters = state.manifest.quran.reciters || [];
+    var id = $('#reciter').value || (reciters[0] && reciters[0].id);
+    var r = reciters.filter(function (x) { return x.id === id; })[0] || reciters[0];
+    if (!r) return;
+    var wasPlaying = !audio.paused && !audio.ended;
+    audio.src = r.server + PAD3(n) + '.mp3';
+    $('#audioHint').hidden = true;
+    if (wasPlaying) audio.play().catch(function () {});
+    audio.onerror = function () {
+      $('#audioHint').hidden = false;
+    };
+  }
+
+  /* ============ الأذكار ============ */
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  function renderAdhkar(setId) {
+    var body = $('#adhkarBody');
+    if (!state.adhkar) {
+      body.innerHTML = '';
+      body.appendChild(el('p', 'empty', 'بنجيب الأذكار…'));
+      loadContent('adhkar', 'content/adhkar.json').then(function (data) {
+        state.adhkar = data;
+        renderAdhkar(setId);
+      }).catch(function () {
+        body.innerHTML = '';
+        body.appendChild(el('p', 'empty', 'مش قادر أجيب الأذكار دلوقتي. جرّب لما النت يرجع.'));
+      });
+      return;
+    }
+
+    var sets = state.adhkar.sets || [];
+    if (!sets.length) return;
+    var set = sets.filter(function (s) { return s.id === setId; })[0] || sets[0];
+    state.adhkarSet = set.id;
+
+    var chips = $('#adhkarSets');
+    chips.innerHTML = '';
+    sets.forEach(function (s) {
+      var b = el('button', 'chip' + (s.id === set.id ? ' active' : ''), s.title);
+      b.type = 'button';
+      b.onclick = function () { location.hash = '#/adhkar/' + s.id; };
+      chips.appendChild(b);
+    });
+
+    var savedKey = 'adhkar:' + set.id + ':' + todayKey();
+    var done = store.get(savedKey, null);
+    if (!done || !done.length || done.length !== set.items.length) {
+      done = set.items.map(function () { return 0; });
+    }
+
+    body.innerHTML = '';
+
+    var head = el('div', 'set-head');
+    var h = el('h2', '', set.title);
+    if (set.subtitle) h.appendChild(el('small', '', set.subtitle));
+    head.appendChild(h);
+    var reset = el('button', 'btn ghost small', 'تصفير');
+    reset.type = 'button';
+    reset.onclick = function () {
+      store.set(savedKey, set.items.map(function () { return 0; }));
+      renderAdhkar(set.id);
+    };
+    head.appendChild(reset);
+    body.appendChild(head);
+
+    var prog = el('div', 'progress');
+    var fill = el('i');
+    prog.appendChild(fill);
+    body.appendChild(prog);
+
+    function refreshProgress() {
+      var total = set.items.reduce(function (a, it) { return a + it.count; }, 0);
+      var got = done.reduce(function (a, v, i) { return a + Math.min(v, set.items[i].count); }, 0);
+      fill.style.width = total ? Math.round((got / total) * 100) + '%' : '0%';
+    }
+    refreshProgress();
+
+    set.items.forEach(function (item, i) {
+      var card = el('div', 'zekr');
+      card.appendChild(el('p', '', item.text));
+      if (item.note) card.appendChild(el('div', 'meta', item.note));
+
+      var foot = el('div', 'zekr-foot');
+      var btn = el('button', 'counter');
+      btn.type = 'button';
+
+      function paint() {
+        var left = item.count - done[i];
+        btn.textContent = left > 0 ? 'باقي ' + AR(left) + ' من ' + AR(item.count) : 'خلصت ✓';
+        btn.classList.toggle('done', left <= 0);
+      }
+      btn.onclick = function () {
+        if (done[i] < item.count) {
+          done[i]++;
+          store.set(savedKey, done);
+          paint();
+          refreshProgress();
+          if (navigator.vibrate) navigator.vibrate(8);
+        }
+      };
+      paint();
+
+      foot.appendChild(btn);
+      card.appendChild(foot);
+      if (item.source) card.appendChild(el('p', 'src', item.source));
+      body.appendChild(card);
+    });
+  }
+
+  /* ============ مواقيت الصلاة ============ */
+  function loadPlace() {
+    var saved = store.get('place', null);
+    if (saved && saved.lat) return saved;
+    var c = (state.manifest.prayer.cities || [])[0];
+    return c ? { name: c.name, lat: c.lat, lon: c.lon, tz: c.tz } : null;
+  }
+
+  function renderPrayer() {
+    var cities = state.manifest.prayer.cities || [];
+    var citySel = $('#citySelect');
+    if (!citySel.options.length) {
+      cities.forEach(function (c, i) {
+        var o = document.createElement('option');
+        o.value = String(i);
+        o.textContent = c.name;
+        citySel.appendChild(o);
+      });
+      var methodSel = $('#methodSelect');
+      METHODS.forEach(function (m) {
+        if (!window.adhan || !adhan.CalculationMethod[m[0]]) return;
+        var o = document.createElement('option');
+        o.value = m[0];
+        o.textContent = m[1];
+        methodSel.appendChild(o);
+      });
+    }
+
+    state.place = loadPlace();
+    state.method = store.get('method', 'Egyptian');
+
+    if (state.place && state.place.custom) {
+      citySel.value = '';
+    } else if (state.place) {
+      var idx = cities.findIndex(function (c) { return c.name === state.place.name; });
+      citySel.value = idx >= 0 ? String(idx) : '0';
+    }
+    $('#methodSelect').value = state.method;
+
+    citySel.onchange = function () {
+      var c = cities[parseInt(citySel.value, 10)];
+      if (!c) return;
+      state.place = { name: c.name, lat: c.lat, lon: c.lon, tz: c.tz };
+      store.set('place', state.place);
+      paintPrayer();
+    };
+
+    $('#methodSelect').onchange = function () {
+      state.method = $('#methodSelect').value;
+      store.set('method', state.method);
+      paintPrayer();
+    };
+
+    $('#geoBtn').onclick = function () {
+      if (!navigator.geolocation) { toast('جهازك مش بيدعم تحديد الموقع'); return; }
+      toast('بجيب موقعك…');
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        var tz = 'Africa/Cairo';
+        try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
+        state.place = {
+          name: 'موقعي',
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude,
+          tz: tz,
+          custom: true
+        };
+        store.set('place', state.place);
+        paintPrayer();
+        toast('المواقيت بقت على موقعك');
+      }, function () {
+        toast('مش قادر أجيب الموقع — اختار مدينتك من القائمة');
+      }, { timeout: 12000, maximumAge: 600000 });
+    };
+
+    paintPrayer();
+  }
+
+  function timesFor(date, place, method) {
+    var params = adhan.CalculationMethod[method] ? adhan.CalculationMethod[method]() : adhan.CalculationMethod.Egyptian();
+    params.madhab = adhan.Madhab.Shafi;
+    var pt = new adhan.PrayerTimes(new adhan.Coordinates(place.lat, place.lon), date, params);
+    var out = {};
+    PRAYER_KEYS.forEach(function (k) { out[k] = pt[k]; });
+    return out;
+  }
+
+  function fmtTime(d, tz) {
+    if (!d) return '—';
+    try {
+      return new Intl.DateTimeFormat('ar-EG', {
+        hour: '2-digit', minute: '2-digit', hour12: true, timeZone: tz
+      }).format(d);
+    } catch (e) {
+      return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+  }
+
+  function paintPrayer() {
+    if (!window.adhan) {
+      $('#prayerList').innerHTML = '<li><span class="p-name">مش قادر أحسب المواقيت</span></li>';
+      return;
+    }
+    var place = state.place;
+    if (!place) {
+      $('#prayerPlace').textContent = 'اختار مدينتك';
+      return;
+    }
+    var tz = place.tz || 'Africa/Cairo';
+    var now = new Date();
+    var today = timesFor(now, place, state.method);
+    var tomorrow = timesFor(new Date(now.getTime() + 86400000), place, state.method);
+
+    $('#prayerPlace').textContent = place.name + ' • ' + (state.method === 'Egyptian' ? 'الهيئة المصرية' : '');
+    try {
+      $('#prayerDate').textContent = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: tz
+      }).format(now);
+    } catch (e) {
+      $('#prayerDate').textContent = '';
+    }
+
+    var list = $('#prayerList');
+    list.innerHTML = '';
+
+    var next = null;
+    var nextName = null;
+    var seq = [];
+    PRAYER_KEYS.forEach(function (k) { if (today[k]) seq.push([k, today[k]]); });
+    if (tomorrow.fajr) seq.push(['fajr', tomorrow.fajr]);
+    for (var i = 0; i < seq.length; i++) {
+      if (seq[i][1] > now) { next = seq[i][1]; nextName = seq[i][0]; break; }
+    }
+
+    PRAYER_KEYS.forEach(function (k) {
+      var li = el('li', k === 'sunrise' ? 'sunrise' : '');
+      if (k === nextName && next && today[k] === next) li.classList.add('next');
+      li.appendChild(el('span', 'p-name', PRAYER_NAMES[k]));
+      li.appendChild(el('span', 'p-time', fmtTime(today[k], tz)));
+      list.appendChild(li);
+    });
+
+    $('#nextName').textContent = nextName ? PRAYER_NAMES[nextName] + ' • ' + fmtTime(next, tz) : '—';
+    startTimer(next);
+  }
+
+  function startTimer(next) {
+    stopTimer();
+    if (!next) { $('#nextCountdown').textContent = '—'; return; }
+    function tick() {
+      var diff = next - new Date();
+      if (diff <= 0) { stopTimer(); paintPrayer(); return; }
+      var h = Math.floor(diff / 3600000);
+      var m = Math.floor((diff % 3600000) / 60000);
+      var s = Math.floor((diff % 60000) / 1000);
+      $('#nextCountdown').textContent =
+        'باقي ' + (h ? AR(h) + ' س ' : '') + AR(m) + ' د ' + AR(s) + ' ث';
+    }
+    tick();
+    state.timer = setInterval(tick, 1000);
+  }
+
+  function stopTimer() {
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+  }
+
+  /* ============ الحديث والمكتبة ============ */
+  function loadSecondary(kind) {
+    var note = kind === 'hadith' ? $('#hadithNote') : $('#libraryNote');
+    var file = kind === 'hadith' ? 'content/hadith.json' : 'content/library.json';
+    loadContent(kind, file).then(function (d) {
+      if (d && d.note) note.textContent = d.note;
+      if (d && d.collections && d.collections.length) renderSecondary(kind, d);
+    }).catch(function () {});
+  }
+
+  function renderSecondary(kind, d) {
+    var view = $('#view-' + kind);
+    var card = view.querySelector('.soon');
+    card.innerHTML = '';
+    card.appendChild(el('h2', '', kind === 'hadith' ? 'الحديث الشريف' : 'المكتبة والأدوات'));
+    d.collections.forEach(function (c) {
+      var row = el('div', 'surah-item');
+      row.appendChild(el('div', 'surah-main', c.title || c.name));
+      card.appendChild(row);
+    });
+  }
+
+  /* ============ تشغيل ============ */
+  function boot() {
+    // حجم الخط
+    var sizes = ['1.2rem', '1.35rem', '1.6rem'];
+    var fi = store.get('font', 1);
+    document.documentElement.style.setProperty('--quran-size', sizes[fi] || sizes[1]);
+    $('#fontBtn').onclick = function () {
+      fi = (fi + 1) % sizes.length;
+      store.set('font', fi);
+      document.documentElement.style.setProperty('--quran-size', sizes[fi]);
+      toast(fi === 0 ? 'خط صغير' : fi === 1 ? 'خط وسط' : 'خط كبير');
+    };
+
+    loadContent('manifest', 'content/manifest.json').then(function (m) {
+      state.manifest = m;
+      if (m.site && m.site.name) {
+        $('#siteName').textContent = m.site.name;
+        document.title = m.site.name + ' — القرآن والأذكار ومواقيت الصلاة';
+      }
+      if (m.site && m.site.tagline) $('#siteTag').textContent = m.site.tagline;
+
+      renderTabs();
+
+      $('#search').oninput = function (e) { state.query = e.target.value; renderList(); };
+      $$('#quranChips .chip').forEach(function (c) {
+        c.onclick = function () {
+          state.filter = c.dataset.filter;
+          $$('#quranChips .chip').forEach(function (x) { x.classList.toggle('active', x === c); });
+          renderList();
+        };
+      });
+
+      renderList();
+
+      loadContent('announcements', 'content/announcements.json')
+        .then(function (a) { renderAnnouncements((a && a.items) || []); })
+        .catch(function () {});
+
+      route();
+      window.addEventListener('hashchange', route);
+      netbar();
+    }).catch(function () {
+      $('#fatal').hidden = false;
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
