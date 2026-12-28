@@ -175,6 +175,7 @@
 
   /* ============ الراوتر ============ */
   function route() {
+    if ($('#picker') && !$('#picker').hidden) closePicker();
     var h = (location.hash || '#/quran').replace(/^#\/?/, '');
     var parts = h.split('/');
     var tab = parts[0] || 'quran';
@@ -196,8 +197,10 @@
       renderAdhkar(sub || state.adhkarSet || 'morning');
     } else if (tab === 'prayer') {
       renderPrayer();
-    } else if (tab === 'hadith' || tab === 'library') {
-      loadSecondary(tab);
+    } else if (tab === 'hadith') {
+      loadHadith();
+    } else if (tab === 'library') {
+      loadLibrary();
     }
     window.scrollTo(0, 0);
   }
@@ -813,29 +816,130 @@
     if (state.timer) { clearInterval(state.timer); state.timer = null; }
   }
 
-  /* ============ الحديث والمكتبة ============ */
-  function loadSecondary(kind) {
-    var note = kind === 'hadith' ? $('#hadithNote') : $('#libraryNote');
-    var file = kind === 'hadith' ? 'content/hadith.json' : 'content/library.json';
-    loadContent(kind, file).then(function (d) {
-      if (d && d.note) note.textContent = d.note;
-      if (d && d.collections && d.collections.length) renderSecondary(kind, d);
-    }).catch(function () {});
-  }
+  /* ============ الحديث الشريف ============ */
+  var HADITH_PAGE = 25;
 
-  function renderSecondary(kind, d) {
-    var view = $('#view-' + kind);
-    var card = view.querySelector('.soon');
-    card.innerHTML = '';
-    card.appendChild(el('h2', '', kind === 'hadith' ? 'الحديث الشريف' : 'المكتبة والأدوات'));
-    d.collections.forEach(function (c) {
-      var row = el('div', 'surah-item');
-      row.appendChild(el('div', 'surah-main', c.title || c.name));
-      card.appendChild(row);
+  function loadHadith() {
+    if (state.hadith) { renderHadith(); return; }
+    var list = $('#hadithList');
+    list.innerHTML = '';
+    list.appendChild(el('p', 'empty', 'بنجيب الأحاديث…'));
+    loadContent('hadith', 'content/hadith.json').then(function (d) {
+      state.hadith = d;
+      prepareHadith(d);
+      renderHadith();
+    }).catch(function () {
+      list.innerHTML = '';
+      list.appendChild(el('p', 'empty', 'مش قادر أجيب الأحاديث (content/hadith.json). لو الصفحة فاتحة جوه تطبيق، افتحها في كروم أو سفاري.'));
+      var b = el('button', 'btn small', 'إعادة المحاولة');
+      b.type = 'button';
+      b.onclick = function () { loadHadith(); };
+      list.appendChild(b);
     });
   }
 
-  /* ============ تشغيل ============ */
+  // بنجهّز نسخة من غير تشكيل من كل نص مرة واحدة، عشان البحث يبقى سريع
+  function prepareHadith(d) {
+    if (state.hadithPrepared) return;
+    (d.books || []).forEach(function (b) {
+      (b.items || []).forEach(function (it) {
+        it._n = searchNorm(it.text);
+        it._b = b;
+      });
+    });
+    state.hadithPrepared = true;
+  }
+
+  function renderHadith() {
+    if (!state.hadith) { loadHadith(); return; }
+    var chips = $('#hadithBooks');
+    if (!chips.childNodes.length) {
+      var all = el('button', 'chip active', 'كل الكتب');
+      all.type = 'button';
+      all.dataset.book = 'all';
+      all.onclick = function () { setHadithBook('all'); };
+      chips.appendChild(all);
+      (state.hadith.books || []).forEach(function (b) {
+        var c = el('button', 'chip', b.name + ' (' + AR(b.count) + ')');
+        c.type = 'button';
+        c.dataset.book = b.id;
+        c.onclick = function () { setHadithBook(b.id); };
+        chips.appendChild(c);
+      });
+      $('#hadithSearch').oninput = function (e) {
+        state.hadithQuery = e.target.value;
+        state.hadithShown = HADITH_PAGE;
+        renderHadithItems();
+      };
+      $('#hadithMore').onclick = function () {
+        state.hadithShown = (state.hadithShown || HADITH_PAGE) + HADITH_PAGE * 2;
+        renderHadithItems();
+      };
+    }
+    renderHadithItems();
+  }
+
+  function setHadithBook(id) {
+    state.hadithBook = id;
+    state.hadithShown = HADITH_PAGE;
+    $$('#hadithBooks .chip').forEach(function (c) {
+      c.classList.toggle('active', c.dataset.book === id);
+    });
+    renderHadithItems();
+  }
+
+  function hadithFiltered() {
+    var d = state.hadith;
+    var nq = searchNorm(state.hadithQuery || '');
+    var book = state.hadithBook || 'all';
+    var out = [];
+    (d.books || []).forEach(function (b) {
+      if (book !== 'all' && b.id !== book) return;
+      (b.items || []).forEach(function (it) {
+        if (nq && (it._n || '').indexOf(nq) === -1) return;
+        out.push(it);
+      });
+    });
+    return out;
+  }
+
+  function renderHadithItems() {
+    var list = $('#hadithList');
+    var items = hadithFiltered();
+    var shown = state.hadithShown || HADITH_PAGE;
+    list.innerHTML = '';
+    $('#hadithCount').textContent = items.length ? AR(items.length) + ' حديث' : 'مفيش نتائج — جرّب كلمة تانية';
+
+    items.slice(0, shown).forEach(function (it) {
+      var card = el('div', 'hadith-card');
+      var body = el('p', 'hadith-text', it.text);
+      card.appendChild(body);
+
+      if (it.text.length > 320) {
+        var more = el('button', 'hadith-toggle', 'اقرأ الحديث كامل');
+        more.type = 'button';
+        more.onclick = function () {
+          var open = body.classList.toggle('open');
+          more.textContent = open ? 'اقصر' : 'اقرأ الحديث كامل';
+        };
+        card.appendChild(more);
+      }
+
+      var src = it._b.name + ' — حديث ' + AR(it.n) + (it.grade ? ' · ' + it.grade : '');
+      card.appendChild(el('p', 'hadith-src', src));
+      list.appendChild(card);
+    });
+    $('#hadithMore').hidden = items.length <= shown;
+  }
+
+  /* ============ المكتبة ============ */
+  function loadLibrary() {
+    var note = $('#libraryNote');
+    loadContent('library', 'content/library.json').then(function (d) {
+      if (d && d.note) note.textContent = d.note;
+    }).catch(function () {});
+  }
+
   /* ============ رسائل الأخطاء ============ */
   function showError(msg, retry) {
     $('#errText').textContent = msg;

@@ -26,7 +26,7 @@
   {
    "id": "hadith",
    "title": "الحديث الشريف",
-   "enabled": false
+   "enabled": true
   },
   {
    "id": "library",
