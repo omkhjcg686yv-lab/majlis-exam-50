@@ -223,9 +223,11 @@ direction:ltr;letter-spacing:.4px;line-height:1.25}
 @media (prefers-reduced-motion:reduce){.ghandle{animation:none}}
 .glead{margin:0 0 8px;font-size:14.5px;font-weight:800;color:var(--ink);text-align:right}
 .glist{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:1fr;gap:7px;text-align:right}
-.glist li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;
-font-size:14.5px;font-weight:700;color:#243040;display:flex;gap:9px;align-items:center}
-.glist li::before{content:"";flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.glist li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+font-size:14.5px;font-weight:700;color:#243040;display:flex;gap:9px;align-items:flex-start;line-height:1.6}
+.glist li::before{content:"✓";flex:0 0 auto;width:18px;height:18px;border-radius:50%;
+background:var(--acc-soft);color:var(--acc-ink);font-size:11px;font-weight:900;
+display:flex;align-items:center;justify-content:center;margin-top:3px}
 .gnote{background:var(--acc-soft);border:1px solid #bfe0da;border-radius:14px;padding:12px 14px;
 font-size:14.5px;line-height:1.75;color:var(--acc-ink);font-weight:700;margin:0 0 16px;text-align:right}
 .gbtn{display:flex;align-items:center;justify-content:center;text-decoration:none}
@@ -252,15 +254,13 @@ font-size:14.5px;line-height:1.75;color:var(--acc-ink);font-weight:700;margin:0 
         <span class="ghandle-t">@MajlsAlQurraBot</span>
         <span class="ghandle-s">مجلس القراء · بوت تليجرام</span>
       </a>
-      <p class="glead">ده بوت المدرس على تليجرام، وفيه:</p>
+      <p class="glead">البوت فيه:</p>
       <ul class="glist">
-        <li>تلاوات ومصحف</li>
-        <li>محافل القراء</li>
-        <li>الحديث الشريف</li>
-        <li>الأذكار والورد</li>
-        <li>مواقيت الصلاة والحرم</li>
-        <li>المكتبة والأدوات</li>
-        <li>ملفات بحث جاهزة لتانية بكالوريا بالنقاط</li>
+        <li>ملفات بحث جاهزة لتانية بكالوريا، من صفحة لـ٢٥ صفحة، محتوى حقيقي مش حشو</li>
+        <li>كل ملف بـ٦٠ نقطة</li>
+        <li>٣٠ نقطة لكل صاحب تدعيه للبوت</li>
+        <li>المالك يقدر يديك أي عدد نقاط وقت ما تحب</li>
+        <li>التلاوات والمصحف والحديث الشريف والأذكار ومواقيت الصلاة والمكتبة</li>
       </ul>
       <div class="gnote">ملفات البحث لتانية بكالوريا بتتفتح بالنقاط جوه البوت، ونقاطك بتزيد لما تدعي صاحبك.</div>
       <a class="primary gbtn" href="https://t.me/MajlsAlQurraBot" target="_blank" rel="noopener">افتح البوت على تليجرام</a>
