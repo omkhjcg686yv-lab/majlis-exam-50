@@ -165,7 +165,7 @@
 
   function setActiveTab(id) {
     $$('.tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === id); });
-    ['quran', 'adhkar', 'prayer', 'hadith', 'library'].forEach(function (v) {
+    ['quran', 'adhkar', 'prayer', 'hadith', 'library', 'radio'].forEach(function (v) {
       var node = $('#view-' + v);
       if (node) node.hidden = (v !== id);
     });
@@ -197,6 +197,8 @@
       renderAdhkar(sub || state.adhkarSet || 'morning');
     } else if (tab === 'prayer') {
       renderPrayer();
+    } else if (tab === 'radio') {
+      loadRadio();
     } else if (tab === 'hadith') {
       loadHadith();
     } else if (tab === 'library') {
@@ -474,7 +476,10 @@
       }
     }
     sync.ayah = n;
-    if (state.currentSurah) store.set('last', { surah: state.currentSurah, ayah: n, t: Date.now() });
+    if (state.currentSurah) {
+      store.set('last', { surah: state.currentSurah, ayah: n, t: Date.now() });
+      if (n !== state.lastCountedAyah) { state.lastCountedAyah = n; wirdAdd(); }
+    }
   }
 
   function playAyahAt(k) {
@@ -960,6 +965,86 @@
     if (state.timer) { clearInterval(state.timer); state.timer = null; }
   }
 
+  /* ============ الإذاعة ============ */
+  function loadRadio() {
+    if (state.radios) { renderRadio(); return; }
+    var list = $('#radioList');
+    list.innerHTML = '<p class="empty">بنجيب الإذاعات…</p>';
+    loadContent('radios', 'content/radios.json').then(function (d) {
+      state.radios = d.stations || [];
+      renderRadio();
+    }).catch(function () {
+      list.innerHTML = '<p class="empty">مش قادر أجيب الإذاعات (content/radios.json). لو الصفحة فاتحة جوه تطبيق، افتحها في كروم أو سفاري.</p>';
+    });
+  }
+
+  function renderRadio() {
+    var list = $('#radioList');
+    var q = searchNorm(state.radioQuery || '');
+    list.innerHTML = '';
+    (state.radios || []).forEach(function (st) {
+      if (q && searchNorm(st.name).indexOf(q) === -1) return;
+      var card = el('div', 'book-card');
+      var main = el('div', 'book-main');
+      main.appendChild(el('strong', '', st.name));
+      main.appendChild(el('small', '', 'بث مباشر'));
+      card.appendChild(main);
+      card.appendChild(el('span', 'book-go', '▶'));
+      card.onclick = function () { playRadio(st); };
+      list.appendChild(card);
+    });
+    $('#radioSearch').oninput = function (e) { state.radioQuery = e.target.value; renderRadio(); };
+  }
+
+  function playRadio(st) {
+    var a = $('#radioAudio');
+    a.src = st.url;
+    a.play().then(function () {
+      $('#radioNowName').textContent = 'بيبثّ دلوقتي: ' + st.name;
+      $('#radioNow').hidden = false;
+    }).catch(function () {
+      toast('الإذاعة مش راضية تفتح — جرّب قارئ تاني');
+    });
+    $('#radioStop').onclick = function () {
+      a.pause();
+      a.removeAttribute('src');
+      try { a.load(); } catch (e) {}
+      $('#radioNow').hidden = true;
+    };
+  }
+
+  /* ============ ورد اليوم ============ */
+  function wirdKey() {
+    var d = new Date();
+    return 'wird:' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  function wirdPaint() {
+    var target = store.get('wirdTarget', 20);
+    var done = store.get(wirdKey(), 0);
+    var node = $('#wirdText');
+    if (node) node.textContent = AR(done) + ' من ' + AR(target) + ' آية';
+    var sel = $('#wirdTarget');
+    if (sel) sel.value = String(target);
+  }
+
+  function wirdAdd() {
+    var done = store.get(wirdKey(), 0) + 1;
+    store.set(wirdKey(), done);
+    wirdPaint();
+  }
+
+  function wireWird() {
+    var sel = $('#wirdTarget');
+    if (!sel) return;
+    sel.onchange = function () {
+      store.set('wirdTarget', parseInt(sel.value, 10) || 20);
+      wirdPaint();
+    };
+    $('#radioBtn').onclick = function () { location.hash = '#/radio'; };
+    wirdPaint();
+  }
+
   /* ============ الحديث الشريف ============ */
   var HADITH_PAGE = 25;
 
@@ -1202,7 +1287,21 @@
       }
 
       var src = row.b.name + ' — حديث ' + AR(it.n) + (it.grade ? ' · ' + it.grade : '');
-      card.appendChild(el('p', 'hadith-src', src));
+      var foot = el('div', 'hadith-foot');
+      foot.appendChild(el('p', 'hadith-src', src));
+      var favsH = store.get('hadithFavs', []);
+      var key = row.b.id + ':' + it.n;
+      var star = el('button', 'hadith-star' + (favsH.indexOf(key) !== -1 ? ' on' : ''), favsH.indexOf(key) !== -1 ? '★' : '☆');
+      star.type = 'button';
+      star.onclick = function () {
+        var list = store.get('hadithFavs', []);
+        var i = list.indexOf(key);
+        if (i === -1) { list.push(key); star.textContent = '★'; star.classList.add('on'); toast('اتضاف للمفضلة'); }
+        else { list.splice(i, 1); star.textContent = '☆'; star.classList.remove('on'); toast('اتشال من المفضلة'); }
+        store.set('hadithFavs', list);
+      };
+      foot.appendChild(star);
+      card.appendChild(foot);
       list.appendChild(card);
     });
     $('#hadithMore').hidden = out.length <= shown;
@@ -1543,6 +1642,7 @@
     var boot0 = readBootstrap();
     if (boot0) {
       applyBootstrap(boot0);
+      wireWird();
       route();
       window.addEventListener('hashchange', route);
     }

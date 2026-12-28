@@ -351,3 +351,17 @@ main{padding:12px 12px 20px;max-width:720px;margin:0 auto}
 /* ===== تزامن الآيات ===== */
 .ayah.playing{background:#eef6f0;box-shadow:inset 0 -2px 0 var(--green-2);border-radius:8px}
 .ayah.playing .num{background:var(--green);color:#f3efe2}
+
+/* ===== الإذاعة وورد اليوم ===== */
+.quran-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.mini-card{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:var(--shadow);text-align:right;cursor:pointer}
+.mini-card strong{display:block;font-size:.88rem}
+.mini-card small{color:var(--muted);font-size:.72rem}
+.mini-ico{color:var(--green-2);font-size:1.1rem}
+.wird select{margin-inline-start:auto;border:1px solid var(--line);border-radius:8px;padding:2px 4px;font-size:.75rem;background:#fff}
+.radio-now{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:12;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--green);color:#f3efe2;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:.85rem}
+#radioSearch{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);margin-bottom:10px}
+.hadith-foot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:8px}
+.hadith-foot .hadith-src{border-top:0;padding-top:0;flex:1}
+.hadith-star{background:none;border:0;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:0 2px}
+.hadith-star.on{color:var(--gold)}

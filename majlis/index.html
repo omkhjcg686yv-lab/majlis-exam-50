@@ -46,6 +46,21 @@
       <button class="btn small" id="resumeBtn" type="button">افتح</button>
     </div>
 
+    <div class="quran-top">
+      <button class="mini-card" id="radioBtn" type="button">
+        <span class="mini-ico">◉</span>
+        <span><strong>الإذاعة المباشرة</strong><small>قراء بيبثّوا ٢٤ ساعة</small></span>
+      </button>
+      <div class="mini-card wird">
+        <span class="mini-ico">✦</span>
+        <span><strong>ورد اليوم</strong><small id="wirdText">٠ من ٢٠ آية</small></span>
+        <select id="wirdTarget" aria-label="هدف الورد">
+          <option value="10">١٠</option><option value="20" selected>٢٠</option>
+          <option value="50">٥٠</option><option value="100">١٠٠</option>
+        </select>
+      </div>
+    </div>
+
     <div class="search-wrap">
       <input id="search" type="search" inputmode="search" placeholder="دوّر على سورة بالاسم أو الرقم" autocomplete="off">
       <div class="chips" id="quranChips">
@@ -129,6 +144,17 @@
       </label>
       <p class="hint">المواقيت بتتحسب على جهازك، فمحتاجة نت أول مرة بس عشان تحمّل الصفحة.</p>
     </div>
+  </section>
+
+  <!-- الإذاعة -->
+  <section class="view" id="view-radio" hidden>
+    <div class="radio-now" id="radioNow" hidden>
+      <span id="radioNowName">—</span>
+      <button class="btn small" id="radioStop" type="button">إيقاف</button>
+    </div>
+    <input id="radioSearch" type="search" placeholder="دوّر على قارئ في الإذاعة" autocomplete="off">
+    <div id="radioList"></div>
+    <audio id="radioAudio" preload="none"></audio>
   </section>
 
   <!-- الحديث -->
