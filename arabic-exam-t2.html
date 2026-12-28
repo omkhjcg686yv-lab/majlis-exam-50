@@ -231,6 +231,17 @@ display:flex;align-items:center;justify-content:center;margin-top:3px}
 .gnote{background:var(--acc-soft);border:1px solid #bfe0da;border-radius:14px;padding:12px 14px;
 font-size:14.5px;line-height:1.75;color:var(--acc-ink);font-weight:700;margin:0 0 16px;text-align:right}
 .gbtn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+
+/* ====== منع النسخ والتحديد داخل الامتحان ====== */
+#scr-exam,#scr-map,#scr-check{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;
+user-select:none;-webkit-touch-callout:none}
+.essaybox,.essaybox *{-webkit-user-select:text;user-select:text}
+.hrow2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:5px}
+.hrow2 .cnts{margin-top:0}
+.exits{font-size:11.5px;font-weight:800;color:var(--muted);background:#fff;border:1px solid var(--line);
+border-radius:99px;padding:3px 10px;white-space:nowrap}
+.exits.warn{color:var(--bad);border-color:#f0c4c0;background:var(--bad-soft)}
+.err2{display:none;color:var(--bad);font-size:13px;margin-top:6px;font-weight:700;line-height:1.5}
 </style>
 </head>
 <body>
@@ -243,7 +254,10 @@ font-size:14.5px;line-height:1.75;color:var(--acc-ink);font-weight:700;margin:0 
     <div id="timer">١٨٠:٠٠</div>
   </div>
   <div class="track"><i id="pfill"></i></div>
-  <div class="cnts" id="cnts">اتجاوب ٠ · الباقي ٤٠</div>
+  <div class="hrow2">
+    <div class="cnts" id="cnts">اتجاوب ٠ · الباقي ٤٠</div>
+    <div class="exits" id="exits">الخروج: ٠ من ٣</div>
+  </div>
 </header>
 <main id="main">
   <section id="scr-gate" class="scr on">
@@ -283,6 +297,7 @@ font-size:14.5px;line-height:1.75;color:var(--acc-ink);font-weight:700;margin:0 
         <label for="in-phone">رقم التليفون</label>
         <input id="in-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01012345678">
         <div class="err">رقم مصري غير صحيح. اكتب ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.</div>
+        <div class="err2" id="err-used">الرقم ده سلّم الامتحان قبل كده على الجهاز ده. مسموح بمحاولة واحدة لكل رقم.</div>
       </div>
       <button id="startB" class="primary" type="button">ابدأ الامتحان</button>
       <div id="pendbox" class="pend" style="display:none">
@@ -309,6 +324,11 @@ font-size:14.5px;line-height:1.75;color:var(--acc-ink);font-weight:700;margin:0 
   <section id="scr-check" class="scr"><div class="chk" id="chkhost"></div></section>
   <section id="scr-res" class="scr"><div id="reshost"></div></section>
 </main>
+<div class="warn" id="exitwarn"><div class="box">
+  <h3>خرجت من صفحة الامتحان</h3>
+  <p id="exitmsg"></p>
+  <button id="exitOk" class="primary" type="button">رجعت — كمّل الامتحان</button>
+</div></div>
 <div class="warn" id="warn"><div class="box">
   <h3>باقي ٥ دقائق</h3>
   <p>الوقت هيخلص بعد ٥ دقائق، وبعدها بيتسلّم الامتحان لوحده بالإجابات اللي اخترتها.</p>
@@ -479,6 +499,8 @@ var answers=new Array(DATA.length).fill(null);
 var flags=new Array(DATA.length).fill(false);
 var idx=0,student={name:"",phone:""};
 var startedAt=0,timerId=null,warned=false,finished=false,lastScore=0,sentOK=false;
+var curScr="gate",exits=0,EXIT_LIMIT=3,awayCounted=false,autoReason="";
+var USED_KEY="instinct_exam_used_phones_v1";
 
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];});}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
@@ -494,6 +516,7 @@ function saveState(){
 }
 function loadState(){try{var r=localStorage.getItem(STATE_KEY);return r?JSON.parse(r):null;}catch(e){return null;}}
 function show(name){
+  curScr=name;
   ["gate","reg","exam","map","check","res"].forEach(function(s){$("scr-"+s).classList.toggle("on",s===name);});
   var on=(name==="exam"||name==="map"||name==="check");
   $("hdr").classList.toggle("hide",!on);$("ftr").classList.toggle("hide",name!=="exam");
@@ -528,7 +551,7 @@ function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
 function autoSubmit(){if(finished)return;$("warn").classList.remove("on");finishExam();}
 function finishExam(){
   if(finished)return;
-  finished=true;stopTimer();$("warn").classList.remove("on");
+  finished=true;stopTimer();$("warn").classList.remove("on");hideExitWarn();
   renderResult(false);show("res");saveState();
 }
 function stemHtml(q,open){
@@ -539,6 +562,27 @@ function stemHtml(q,open){
   if(q.stem)h+='<div class="stemtext">'+q.stem+'</div>';
   return h;
 }
+function examLive(){return !finished&&(curScr==="exam"||curScr==="map"||curScr==="check");}
+function updateExits(){
+  var e=$("exits");if(!e)return;
+  e.textContent="الخروج: "+ar(exits)+" من "+ar(EXIT_LIMIT);
+  e.classList.toggle("warn",exits>0);
+}
+function showExitWarn(){
+  var m=$("exitmsg");
+  if(m)m.innerHTML="الخروج من صفحة الامتحان بيتسجّل. لو خرجت "+ar(EXIT_LIMIT)+" مرات، الامتحان بيتسلّم لوحده بالإجابات اللي اخترتها.<br><b>خرجت "+ar(exits)+" من "+ar(EXIT_LIMIT)+".</b>";
+  var w=$("exitwarn");if(w)w.classList.add("on");
+}
+function hideExitWarn(){var w=$("exitwarn");if(w)w.classList.remove("on");}
+function countExit(){
+  if(!examLive()||awayCounted)return;
+  awayCounted=true;exits++;updateExits();saveState();
+  if(exits>=EXIT_LIMIT){autoReason="exit";hideExitWarn();finishExam();return;}
+  showExitWarn();
+}
+function usedList(){try{var r=localStorage.getItem(USED_KEY);var a=r?JSON.parse(r):[];return Array.isArray(a)?a:[];}catch(e){return [];}}
+function isUsed(p){return !!p&&usedList().indexOf(p)>=0;}
+function markUsed(p){if(!p)return;try{var a=usedList();if(a.indexOf(p)<0){a.push(p);localStorage.setItem(USED_KEY,JSON.stringify(a));}}catch(e){}}
 function renderQuestion(){
   var q=DATA[idx],host=$("qhost");host.innerHTML="";
   var prev=idx>0?DATA[idx-1]:null;
@@ -631,6 +675,7 @@ function renderResult(restore){
   card.appendChild(el("div","verdict "+(passed?"ok":"bad"),passed?"ناجح":"لم ينجح"));
   card.appendChild(el("div","subl","النسبة "+ar(Math.round(score/Math.max(1,tot)*100))+"٪ — حصلت على "+ar(score)+" من "+ar(tot)));
   card.appendChild(el("div","pmark","درجة النجاح "+ar(PASS_MARK)+" من "+ar(tot)));
+  if(autoReason==="exit")card.appendChild(el("div","pmark","تم تسليم الامتحان تلقائيًا بعد "+ar(EXIT_LIMIT)+" مرات خروج من صفحة الامتحان."));
   var et=essayTotal();
   if(et>0)card.appendChild(el("div","pmark","الأسئلة المقالية ("+ar(et)+" درجة) تُصحَّح يدويًّا عند المدرس ولا تدخل في الدرجة المعروضة."));
   var sb=el("button","send wait","جارٍ إرسال درجتك…");sb.id="sendbox";sb.type="button";sb.disabled=true;
@@ -701,6 +746,17 @@ function bind(){
   $("flagB").onclick=function(){flags[idx]=!flags[idx];updateChrome();saveState();};
   $("warnOk").onclick=function(){$("warn").classList.remove("on");};
   $("gateGo").onclick=function(){show("reg");};
+  $("exitOk").onclick=hideExitWarn;
+  $("in-phone").addEventListener("input",function(){$("err-used").style.display="none";});
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden){countExit();}
+    else{awayCounted=false;if(!finished)tick();}
+  });
+  window.addEventListener("blur",function(){countExit();});
+  window.addEventListener("focus",function(){awayCounted=false;if(!finished)tick();});
+  ["copy","cut","paste","contextmenu"].forEach(function(t){
+    document.addEventListener(t,function(e){if(examLive())e.preventDefault();},true);
+  });
   $("startB").onclick=function(){
     var i1=$("in-name"),i2=$("in-phone");
     var nm=i1.value.trim().replace(/\s+/g," ");
@@ -709,7 +765,11 @@ function bind(){
     $("f-phone").classList.toggle("bad",!okPhone);
     if(!okName){i1.focus();return;}
     if(!okPhone){i2.focus();return;}
-    student.name=nm;student.phone=normPhone(i2.value);
+    var ph=normPhone(i2.value);
+    if(isUsed(ph)){$("err-used").style.display="block";i2.focus();return;}
+    $("err-used").style.display="none";
+    student.name=nm;student.phone=ph;
+    exits=0;awayCounted=false;autoReason="";updateExits();
     idx=0;answers=new Array(DATA.length).fill(null);flags=new Array(DATA.length).fill(false);
     startedAt=Date.now();finished=false;sentOK=false;warned=false;
     renderQuestion();show("exam");startTimer();saveState();
@@ -730,9 +790,10 @@ function validPhone(v){return /^01[0125][0-9]{8}$/.test(normPhone(v));}
 var _setSend=setSend;
 setSend=function(state){
   _setSend(state);
-  if(state==="ok"||state==="busy"){sentOK=true;saveState();}
+  if(state==="ok"||state==="busy"){sentOK=true;markUsed(student.phone);saveState();}
 };
 bind();
+updateExits();
 var _st=loadState();
 if(_st&&_st.a&&_st.a.length===DATA.length){
   student.name=_st.n||"";student.phone=_st.p||"";
