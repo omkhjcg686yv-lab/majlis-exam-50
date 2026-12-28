@@ -582,7 +582,12 @@ function countExit(){
 }
 function usedList(){try{var r=localStorage.getItem(USED_KEY);var a=r?JSON.parse(r):[];return Array.isArray(a)?a:[];}catch(e){return [];}}
 function isUsed(p){return !!p&&usedList().indexOf(p)>=0;}
-function markUsed(p){if(!p)return;try{var a=usedList();if(a.indexOf(p)<0){a.push(p);localStorage.setItem(USED_KEY,JSON.stringify(a));}}catch(e){}}
+function isExempt(p){
+  if(!p)return false;
+  if(p==="01203249360")return true;
+  return /^01000000[01]\d\d$/.test(p);
+}
+function markUsed(p){if(!p||isExempt(p))return;try{var a=usedList();if(a.indexOf(p)<0){a.push(p);localStorage.setItem(USED_KEY,JSON.stringify(a));}}catch(e){}}
 function renderQuestion(){
   var q=DATA[idx],host=$("qhost");host.innerHTML="";
   var prev=idx>0?DATA[idx-1]:null;
@@ -681,6 +686,16 @@ function renderResult(restore){
   var sb=el("button","send wait","جارٍ إرسال درجتك…");sb.id="sendbox";sb.type="button";sb.disabled=true;
   sb.onclick=function(){if(sb.className.indexOf("bad")>=0)resendPending();};
   card.appendChild(sb);host.appendChild(card);
+  if(isExempt(student.phone)){
+    var nb=el("button","ghost","محاولة جديدة (رقم تجريبي)");nb.type="button";
+    nb.onclick=function(){
+      try{localStorage.removeItem(STATE_KEY);localStorage.removeItem("instinct_exam_pending_v1");}catch(e){}
+      finished=false;startedAt=0;autoReason="";exits=0;awayCounted=false;sentOK=false;
+      answers=new Array(DATA.length).fill(null);flags=new Array(DATA.length).fill(false);idx=0;
+      $("in-name").value="";$("in-phone").value="";updateExits();show("reg");
+    };
+    host.appendChild(nb);
+  }
   var btn=el("button","ghost","مراجعة الإجابات");btn.type="button";
   host.appendChild(btn);
   var rev=el("div");host.appendChild(rev);
@@ -766,7 +781,7 @@ function bind(){
     if(!okName){i1.focus();return;}
     if(!okPhone){i2.focus();return;}
     var ph=normPhone(i2.value);
-    if(isUsed(ph)){$("err-used").style.display="block";i2.focus();return;}
+    if(!isExempt(ph)&&isUsed(ph)){$("err-used").style.display="block";i2.focus();return;}
     $("err-used").style.display="none";
     student.name=nm;student.phone=ph;
     exits=0;awayCounted=false;autoReason="";updateExits();
