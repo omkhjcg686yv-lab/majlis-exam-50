@@ -431,6 +431,15 @@
     return (state.manifest && state.manifest.quran && state.manifest.quran.defaultReciter) || null;
   }
 
+  // بنشغّل الترقية بعد ما المانيفست يتحمّل، وبأمان لو حصل أي خطأ
+  function runReciterMigration() {
+    try {
+      migrateReciterSel().then(function (changed) {
+        if (changed && state.currentSurah) setAudio(state.currentSurah);
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   // ترقية اختيار قارئ قديم محفوظ من غير ayah/timingsId (بنجيب الحقول من content/reciters.json بالـid)
   function migrateReciterSel() {
     var saved = store.get('reciterSel', null);
@@ -455,7 +464,8 @@
   // قائمة الـ281 قارئ بتتحمّل أول مرة يفتح فيها المستخدم قائمة القراء بس
   function loadReciters() {
     if (state.reciters && state.reciters.length) return Promise.resolve(state.reciters);
-    var file = (state.manifest.quran && state.manifest.quran.recitersFile) || 'content/reciters.json';
+    var q = (state.manifest && state.manifest.quran) || {};
+    var file = q.recitersFile || 'content/reciters.json';
     return loadContent('reciters', file).then(function (d) {
       state.reciters = (d && d.reciters) || [];
       return state.reciters;
@@ -1754,10 +1764,6 @@
 
     wirePicker();
 
-    migrateReciterSel().then(function (changed) {
-      if (changed && state.currentSurah) setAudio(state.currentSurah);
-    });
-
     var boot0 = readBootstrap();
     if (boot0) {
       applyBootstrap(boot0);
@@ -1784,6 +1790,7 @@
         window.addEventListener('hashchange', route);
       }
       netbar();
+      runReciterMigration();
     }).catch(function () {
       if (!state.manifest) {
         $('#fatal').hidden = false;
