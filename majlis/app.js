@@ -1466,7 +1466,13 @@
     else if (id === 'date') toolDate(panel);
     else if (id === 'marks') toolMarks(panel);
     else if (id === 'favs') toolFavs(panel);
-    try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+    else if (id === 'khatma') toolKhatma(panel);
+    try {
+      var head = document.querySelector('.topbar');
+      var hh = head ? head.getBoundingClientRect().height : 0;
+      var y = panel.getBoundingClientRect().top + window.pageYOffset - hh - 10;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    } catch (e) {}
   }
 
   function toolTasbih(panel) {
@@ -1504,6 +1510,132 @@
     panel.appendChild(btn);
     panel.appendChild(targets);
     panel.appendChild(reset);
+  }
+
+  /* ---- خطة الختمة ---- */
+  var KHATMA_DAYS = [7, 15, 30, 60, 90];
+
+  function khatmaSurahs() {
+    var q = state.manifest && state.manifest.quran;
+    return (q && q.surahs) || [];
+  }
+
+  function khatmaTotal() {
+    return khatmaSurahs().reduce(function (a, s) { return a + (s.ayahs || 0); }, 0);
+  }
+
+  function khatmaPoint(ord) {
+    var list = khatmaSurahs(), acc = 0;
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i].ayahs || 0;
+      if (ord <= acc + c) return { n: list[i].n, name: list[i].name, ayah: ord - acc };
+      acc += c;
+    }
+    return null;
+  }
+
+  function khatmaPortion(done, days) {
+    var total = khatmaTotal() || 6236;
+    var from = Math.floor(total * done / days) + 1;
+    var to = Math.max(Math.floor(total * (done + 1) / days), from);
+    return { from: khatmaPoint(from), to: khatmaPoint(to), count: to - from + 1 };
+  }
+
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function daysBetween(isoA, isoB) {
+    var a = new Date(isoA + 'T00:00:00'), b = new Date(isoB + 'T00:00:00');
+    if (isNaN(a) || isNaN(b)) return 0;
+    return Math.floor((b - a) / 86400000);
+  }
+
+  function toolKhatma(panel) {
+    var plan = store.get('khatma', null);
+    var wrap = el('div', 'khatma');
+    panel.appendChild(wrap);
+
+    function save(p) { plan = p; store.set('khatma', p); paint(); }
+
+    function paint() {
+      wrap.innerHTML = '';
+      if (!plan) {
+        wrap.appendChild(el('p', 'tool-out', 'اختار مدة الختمة وأنا أقسم لك المصحف ورد يومي بالآيات، من أول الفاتحة لآخر الناس.'));
+        var chips = el('div', 'chips');
+        var picked = 30;
+        KHATMA_DAYS.forEach(function (d) {
+          var c = el('button', 'chip' + (d === picked ? ' active' : ''), AR(d) + ' يوم');
+          c.type = 'button';
+          c.onclick = function () {
+            picked = d;
+            $$('.chip', chips).forEach(function (x) { x.classList.remove('active'); });
+            c.classList.add('active');
+          };
+          chips.appendChild(c);
+        });
+        var go = el('button', 'btn small', 'ابدأ الختمة');
+        go.type = 'button';
+        go.onclick = function () {
+          save({ start: todayISO(), days: picked, done: 0 });
+          toast('بدأنا الختمة — ' + AR(picked) + ' يوم');
+        };
+        wrap.appendChild(chips);
+        wrap.appendChild(go);
+        wrap.appendChild(el('p', 'hint', 'الخطة بتتحفظ على جهازك، وبتقدر تقف وترجع تكمل في أي وقت.'));
+        return;
+      }
+
+      var days = plan.days || 30;
+      var done = Math.min(plan.done || 0, days);
+      if (done >= days) {
+        wrap.appendChild(el('p', 'tool-out', 'خلّصت الختمة كاملة — تقبّل الله منك.'));
+        var again = el('button', 'btn small', 'ابدأ ختمة جديدة');
+        again.type = 'button';
+        again.onclick = function () { save(null); };
+        wrap.appendChild(again);
+        return;
+      }
+
+      var p = khatmaPortion(done, days);
+      var elapsed = daysBetween(plan.start, todayISO());
+      var line = el('p', 'tool-out', '');
+      line.textContent = 'ورد النهاردة (يوم ' + AR(done + 1) + ' من ' + AR(days) + '): ' +
+        'من سورة ' + p.from.name + ' — آية ' + AR(p.from.ayah) + ' إلى سورة ' + p.to.name +
+        ' — آية ' + AR(p.to.ayah) + ' (' + AR(p.count) + ' آية).';
+      wrap.appendChild(line);
+
+      var bar = el('div', 'khatma-bar');
+      var fill = el('span', 'khatma-fill');
+      fill.style.width = Math.round(done / days * 100) + '%';
+      bar.appendChild(fill);
+      wrap.appendChild(bar);
+      wrap.appendChild(el('p', 'hint', 'خلصت ' + AR(done) + ' من ' + AR(days) + ' يوم — ' +
+        AR(Math.round(done / days * 100)) + '٪ من المصحف.'));
+
+      if (elapsed > done) {
+        wrap.appendChild(el('p', 'hint', 'فاضل ' + AR(elapsed - done) + ' يوم على الجدول — مش مشكلة، كمّل من مكانك.'));
+      }
+
+      var open = el('button', 'btn small', 'افتح ورد النهاردة');
+      open.type = 'button';
+      open.onclick = function () { location.hash = '#/quran/' + p.from.n; };
+      var doneBtn = el('button', 'btn ghost small', 'خلصت ورد النهاردة');
+      doneBtn.type = 'button';
+      doneBtn.onclick = function () {
+        save({ start: plan.start, days: plan.days, done: done + 1 });
+        toast('تمام — ورد بكرة جاهز');
+      };
+      var stop = el('button', 'btn ghost small', 'إلغاء الخطة');
+      stop.type = 'button';
+      stop.onclick = function () { save(null); };
+      var row = el('div', 'khatma-actions');
+      row.appendChild(open); row.appendChild(doneBtn); row.appendChild(stop);
+      wrap.appendChild(row);
+    }
+
+    paint();
   }
 
   function qiblaBearing(lat, lon) {
