@@ -115,6 +115,31 @@
     toastTimer = setTimeout(function () { el.hidden = true; }, 2600);
   }
 
+  function legacyCopy(t) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = t;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast('اتنسخ — ابعته لأي حد');
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { toast('اتنسخ — ابعته لأي حد'); })
+        .catch(function () { if (!legacyCopy(t)) toast('مش قادر أنسخ — انسخ الرابط من فوق'); });
+    } else if (!legacyCopy(t)) {
+      toast('مش قادر أنسخ — انسخ الرابط من فوق');
+    }
+  }
+
   function netbar() {
     if (state.offline) $('#netbar').hidden = false;
   }
@@ -311,6 +336,15 @@
     favBtn.textContent = favs.indexOf(n) !== -1 ? '★' : '☆';
     favBtn.classList.toggle('on', favs.indexOf(n) !== -1);
     favBtn.onclick = function () { toggleFav(n); };
+    $('#shareBtn').onclick = function () {
+      var url = location.origin + location.pathname + '#/quran/' + n;
+      var title = 'سورة ' + meta.name + ' — مجلس القراء';
+      if (navigator.share) {
+        navigator.share({ title: title, text: title, url: url }).catch(function () {});
+        return;
+      }
+      copyText(title + '\n' + url);
+    };
     $('#markBtn').onclick = function () {
       var marks = store.get('marks', []);
       var last = store.get('last', null);
@@ -1397,6 +1431,16 @@
         store.set('hadithFavs', list);
       };
       foot.appendChild(star);
+      var shareH = el('button', 'hadith-star', '⤴');
+      shareH.type = 'button';
+      shareH.setAttribute('aria-label', 'مشاركة الحديث');
+      shareH.onclick = function () {
+        var url = location.origin + location.pathname + '#/hadith';
+        var text = it.text + '\n— ' + src;
+        if (navigator.share) { navigator.share({ title: src, text: text, url: url }).catch(function () {}); return; }
+        copyText(text + '\n' + url);
+      };
+      foot.appendChild(shareH);
       card.appendChild(foot);
       list.appendChild(card);
     });
