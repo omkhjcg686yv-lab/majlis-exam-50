@@ -40,6 +40,7 @@
     adhkarSet: null,
     place: null,
     method: 'Egyptian',
+    tafsirEd: 'ar.muyassar',
     timer: null
   };
 
@@ -61,6 +62,8 @@
       }
     }
   };
+
+  state.tafsirEd = store.get('tafsirEd', 'ar.muyassar') || 'ar.muyassar';
 
   function pruneTextCache() {
     var keys = [];
@@ -596,42 +599,66 @@
     }
   }
 
+  var TAFSIR_EDS = { 'ar.muyassar': 'الميسر', 'ar.jalalayn': 'الجلالين', 'ar.qurtubi': 'القرطبي' };
+
   function loadTafsir(n) {
-    var key = 'tafsir:' + n;
-    var cached = store.get(key, null);
-    return fetchJSON('https://api.alquran.cloud/v1/surah/' + n + '/ar.muyassar')
-      .then(function (d) {
+    var ed = state.tafsirEd || 'ar.muyassar';
+    var key = 'tafsir:' + ed + ':' + n;
+    var legacy = store.get('tafsir:' + n, null);
+    return DB.get(key).catch(function () { return null; }).then(function (hit) {
+      if (hit && hit.data && hit.data.length) return hit.data;
+      if (ed === 'ar.muyassar' && legacy && legacy.data && legacy.data.length) return legacy.data;
+      return fetchJSON('https://api.alquran.cloud/v1/surah/' + n + '/' + ed).then(function (d) {
         var arr = (d.data.ayahs || []).map(function (a) { return a.text; });
-        store.set(key, { t: Date.now(), data: arr });
+        DB.set(key, { t: Date.now(), data: arr }).catch(function () {});
         return arr;
-      })
-      .catch(function () { return cached && cached.data ? cached.data : null; });
+      });
+    }).catch(function () { return null; });
   }
 
   function renderTafsir(n) {
     var box = $('#quranText');
+    var note = $('#tafsirNote');
     $$('.tafsir', box).forEach(function (x) { x.remove(); });
+    if (note) { note.hidden = true; note.textContent = ''; }
     if (!state.tafsirOn) return;
+    var ed = state.tafsirEd || 'ar.muyassar';
+    if (note) { note.hidden = false; note.textContent = 'جارٍ تحميل تفسير ' + (TAFSIR_EDS[ed] || '') + '…'; }
     loadTafsir(n).then(function (arr) {
-      if (!arr || !state.tafsirOn || state.currentSurah !== n) return;
+      if (!state.tafsirOn || state.currentSurah !== n || state.tafsirEd !== ed) return;
+      if (!arr) {
+        if (note) { note.hidden = false; note.textContent = 'التفسير مش راضي يفتح دلوقتي. جرّب تاني بعد شوية.'; }
+        return;
+      }
+      if (note) { note.hidden = true; note.textContent = ''; }
       arr.forEach(function (text, i) {
         var ayah = box.querySelector('.ayah[data-n="' + (i + 1) + '"]');
         if (!ayah) return;
         var div = el('div', 'tafsir', text);
         ayah.insertAdjacentElement('afterend', div);
       });
-    }).catch(function () {});
+    });
   }
 
   function setupAudio(n) {
     $('#reciterBtn').onclick = openPicker;
     $('#audioRetry').onclick = function () { setAudio(state.currentSurah); };
+    var edSel = $('#tafsirEd');
+    if (edSel) edSel.value = state.tafsirEd || 'ar.muyassar';
     $('#tafsirBtn').onclick = function () {
       state.tafsirOn = !state.tafsirOn;
       $('#tafsirBtn').textContent = state.tafsirOn ? 'إخفاء التفسير' : 'تفسير السورة';
       $('#tafsirBtn').classList.toggle('gold', state.tafsirOn);
+      if (edSel) edSel.hidden = !state.tafsirOn;
       if (state.currentSurah) renderTafsir(state.currentSurah);
     };
+    if (edSel) {
+      edSel.onchange = function () {
+        state.tafsirEd = edSel.value;
+        store.set('tafsirEd', state.tafsirEd);
+        if (state.tafsirOn && state.currentSurah) renderTafsir(state.currentSurah);
+      };
+    }
     setAudio(n);
   }
 

@@ -220,6 +220,8 @@ main{padding:12px 12px 20px;max-width:720px;margin:0 auto}
 .field span{font-size:.9rem;color:var(--muted)}
 .field select{flex:1;max-width:60%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#fff}
 .hint{color:var(--muted);font-size:.75rem;margin:8px 0 0}
+.tafsir-ed{margin:8px 0 0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:.85rem;max-width:100%}
+.tafsir-ed[hidden]{display:none}
 
 /* ===== قريبًا ===== */
 .soon{text-align:center;padding:26px 18px}
