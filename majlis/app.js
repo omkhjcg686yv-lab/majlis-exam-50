@@ -415,57 +415,14 @@
   // القارئ الحالي: الاختيار المحفوظ، وإلا القارئ الافتراضي الصغير اللي في المانيفست
   function currentReciter() {
     var saved = store.get('reciterSel', null);
-    if (saved && saved.server) {
-      // كائن محفوظ من نسخة قديمة من غير حقول المزامنة: نكمّله من قائمة القراء لو محمّلة
-      if ((saved.ayah === undefined || saved.timingsId === undefined) && state.reciters && state.reciters.length) {
-        var full = state.reciters.filter(function (x) { return x.id === saved.id; })[0];
-        if (full) {
-          saved.ayah = full.ayah || null;
-          saved.timingsId = full.timingsId || null;
-          if (!saved.surahs && full.surahs) saved.surahs = full.surahs;
-          store.set('reciterSel', saved);
-        }
-      }
-      return saved;
-    }
+    if (saved && saved.server) return saved;
     return (state.manifest && state.manifest.quran && state.manifest.quran.defaultReciter) || null;
-  }
-
-  // بنشغّل الترقية بعد ما المانيفست يتحمّل، وبأمان لو حصل أي خطأ
-  function runReciterMigration() {
-    try {
-      migrateReciterSel().then(function (changed) {
-        if (changed && state.currentSurah) setAudio(state.currentSurah);
-      }).catch(function () {});
-    } catch (e) {}
-  }
-
-  // ترقية اختيار قارئ قديم محفوظ من غير ayah/timingsId (بنجيب الحقول من content/reciters.json بالـid)
-  function migrateReciterSel() {
-    var saved = store.get('reciterSel', null);
-    if (!saved || !saved.server) return Promise.resolve(false);
-    if (saved.ayah !== undefined && saved.timingsId !== undefined) return Promise.resolve(false);
-    return loadReciters().then(function (list) {
-      var full = (list || []).filter(function (x) { return x.id === saved.id; })[0] || null;
-      var merged = {
-        id: saved.id,
-        name: saved.name || (full && full.name) || '',
-        server: saved.server || (full && full.server) || '',
-        total: (full && full.total) || saved.total || 114,
-        surahs: (full && full.surahs) || saved.surahs || null,
-        ayah: (full && full.ayah) || null,
-        timingsId: (full && full.timingsId) || null
-      };
-      store.set('reciterSel', merged);
-      return true;
-    }).catch(function () { return false; });
   }
 
   // قائمة الـ281 قارئ بتتحمّل أول مرة يفتح فيها المستخدم قائمة القراء بس
   function loadReciters() {
     if (state.reciters && state.reciters.length) return Promise.resolve(state.reciters);
-    var q = (state.manifest && state.manifest.quran) || {};
-    var file = q.recitersFile || 'content/reciters.json';
+    var file = (state.manifest.quran && state.manifest.quran.recitersFile) || 'content/reciters.json';
     return loadContent('reciters', file).then(function (d) {
       state.reciters = (d && d.reciters) || [];
       return state.reciters;
@@ -691,6 +648,7 @@
 
   function openPicker() {
     $('#picker').hidden = false;
+    renderStyleChips();
     $('#reciterSearch').value = '';
     document.body.style.overflow = 'hidden';
     setTimeout(function () { try { $('#reciterSearch').focus(); } catch (e) {} }, 60);
@@ -718,21 +676,54 @@
     document.body.style.overflow = '';
   }
 
+  var STYLES = [
+    ['all', 'الكل'],
+    ['murattal', 'مرتَّل'],
+    ['mujawwad', 'مجوَّد'],
+    ['muallim', 'المصحف المعلِّم'],
+    ['riwaya', 'روايات']
+  ];
+
+  function reciterStyle(r) {
+    var t = (r.rewaya || '') + ' ' + (r.name || '');
+    if (/ورش|قالون|الدوري|شعبة|شعبه|السوسي|خلف|هشام|ابن ذكوان|البزي|قنبل|رويس|روح |أبي الحارث|ابي الحارث/.test(t)) return 'riwaya';
+    if (/مجود|مجوَّد/.test(t)) return 'mujawwad';
+    if (/معلم|معلِّم/.test(t)) return 'muallim';
+    return 'murattal';
+  }
+
+  function renderStyleChips() {
+    var box = $('#reciterStyles');
+    if (box.childNodes.length) return;
+    STYLES.forEach(function (pair) {
+      var c = el('button', 'chip' + (pair[0] === (state.reciterStyle || 'all') ? ' active' : ''), pair[1]);
+      c.type = 'button';
+      c.dataset.style = pair[0];
+      c.onclick = function () {
+        state.reciterStyle = pair[0];
+        $$('#reciterStyles .chip').forEach(function (x) { x.classList.toggle('active', x === c); });
+        renderReciterList($('#reciterSearch').value);
+      };
+      box.appendChild(c);
+    });
+  }
+
   function renderReciterList(q) {
     var ul = $('#reciterList');
     var cur = currentReciter();
     var nq = searchNorm(q);
+    var style = state.reciterStyle || 'all';
     ul.innerHTML = '';
     var shown = 0;
     reciters().forEach(function (r) {
       if (nq && searchNorm(r.name).indexOf(nq) === -1) return;
+      if (style !== 'all' && reciterStyle(r) !== style) return;
       shown++;
       var li = el('li', 'picker-item' + (cur && cur.id === r.id ? ' active' : ''));
       li.appendChild(el('span', 'pi-name', r.name));
       li.appendChild(el('span', 'pi-meta', r.total >= 114 ? '١١٤ سورة' : AR(r.total) + ' سورة'));
       li.onclick = function () {
-        store.set('reciterSel', { id: r.id, name: r.name, server: r.server, total: r.total, surahs: r.surahs || null,
-          ayah: r.ayah || null, timingsId: r.timingsId || null });
+        store.set('reciterSel', { id: r.id, name: r.name, server: r.server, total: r.total, surahs: r.surahs || null });
         closePicker();
         if (state.currentSurah) setAudio(state.currentSurah);
         toast('القارئ: ' + r.name);
@@ -1790,7 +1781,6 @@
         window.addEventListener('hashchange', route);
       }
       netbar();
-      runReciterMigration();
     }).catch(function () {
       if (!state.manifest) {
         $('#fatal').hidden = false;

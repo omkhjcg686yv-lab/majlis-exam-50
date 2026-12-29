@@ -368,3 +368,4 @@ main{padding:12px 12px 20px;max-width:720px;margin:0 auto}
 
 /* ===== التفسير ===== */
 .tafsir{background:#f4f8f5;border-right:3px solid var(--green-2);border-radius:8px;padding:8px 10px;margin:6px 0 12px;font-size:.88rem;line-height:1.9;color:#2a3b33}
+.picker-styles{padding:8px 14px 0;margin:0}
