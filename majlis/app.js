@@ -667,7 +667,10 @@
     }
   }
 
-  var TAFSIR_EDS = { 'ar.muyassar': 'الميسر', 'ar.jalalayn': 'الجلالين', 'ar.qurtubi': 'القرطبي' };
+  var TAFSIR_EDS = {
+    'ar.muyassar': 'الميسر', 'ar.jalalayn': 'الجلالين', 'ar.waseet': 'الوسيط',
+    'ar.baghawi': 'البغوي', 'ar.qurtubi': 'القرطبي'
+  };
 
   function loadTafsir(n) {
     var ed = state.tafsirEd || 'ar.muyassar';
