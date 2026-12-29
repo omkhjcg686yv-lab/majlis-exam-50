@@ -238,6 +238,30 @@
   /* ============ القرآن: القائمة ============ */
   function renderList() {
     var ul = $('#surahList');
+    if (state.filter === 'juz') {
+      var juzs = state.juzs || (state.manifest.quran && state.manifest.quran.juzs) || [];
+      ul.innerHTML = '';
+      juzs.forEach(function (j, i) {
+        var meta = state.manifest.quran.surahs.filter(function (x) { return x.n === j[0]; })[0];
+        var li = el('li', 'surah-item');
+        li.dataset.n = j[0];
+        var num = el('div', 'surah-num');
+        num.appendChild(el('span', '', AR(i + 1)));
+        var main = el('div', 'surah-main');
+        main.appendChild(el('strong', '', 'الجزء ' + AR(i + 1)));
+        main.appendChild(el('small', '', 'يبدأ من سورة ' + (meta ? meta.name : '') + ' — آية ' + AR(j[1])));
+        li.appendChild(num);
+        li.appendChild(main);
+        li.onclick = function () {
+          state.gotoAyah = { surah: j[0], ayah: j[1] };
+          var target = '#/quran/' + j[0];
+          if (location.hash === target) openSurah(j[0]);
+          else location.hash = target;
+        };
+        ul.appendChild(li);
+      });
+      return;
+    }
     var favs = store.get('favs', []);
     var q = state.query.trim();
     var surahs = state.manifest.quran.surahs.filter(function (s) {
@@ -403,8 +427,18 @@
 
       setupAudio(n);
 
+      var goto = state.gotoAyah && state.gotoAyah.surah === n ? state.gotoAyah : null;
+      if (goto) state.gotoAyah = null;
       var last = store.get('last', null);
-      if (last && last.surah === n && last.ayah) {
+      if (goto) {
+        var g = box.querySelector('.ayah[data-n="' + goto.ayah + '"]');
+        if (g) {
+          g.classList.add('mark', 'flash');
+          setTimeout(function () { g.scrollIntoView({ block: 'center' }); }, 120);
+          setTimeout(function () { g.classList.remove('flash'); }, 3000);
+        }
+        store.set('last', { surah: n, ayah: goto.ayah, t: Date.now() });
+      } else if (last && last.surah === n && last.ayah) {
         var target = box.querySelector('.ayah[data-n="' + last.ayah + '"]');
         if (target) {
           target.classList.add('mark');
@@ -915,6 +949,19 @@
     return c ? { name: c.name, lat: c.lat, lon: c.lon, tz: c.tz } : null;
   }
 
+  function prayerFail() {
+    var list = $('#prayerList');
+    if (!list) return;
+    list.innerHTML = '';
+    var li = el('li');
+    li.appendChild(el('span', 'p-name', 'مش قادر أحسب المواقيت دلوقتي — اتأكد من النت وجرّب تاني.'));
+    var again = el('button', 'btn ghost small', 'إعادة المحاولة');
+    again.type = 'button';
+    again.onclick = function () { renderPrayer(); };
+    li.appendChild(again);
+    list.appendChild(li);
+  }
+
   function ensureAdhan(cb) {
     if (window.adhan) { cb(); return; }
     if (state.adhanWait) { state.adhanWait.push(cb); return; }
@@ -928,7 +975,7 @@
     };
     sc.onerror = function () {
       state.adhanWait = null;
-      $('#prayerList').innerHTML = '<li><span class="p-name">مش قادر أحسب المواقيت دلوقتي — جرّب تحديث الصفحة.</span></li>';
+      prayerFail();
     };
     document.head.appendChild(sc);
   }
@@ -936,7 +983,12 @@
   function renderPrayer() {
     if (!window.adhan) {
       $('#prayerList').innerHTML = '<li><span class="p-name">بحسب المواقيت…</span></li>';
-      ensureAdhan(function () { renderPrayer(); });
+      clearTimeout(state.adhanTimer);
+      state.adhanTimer = setTimeout(function () {
+        if (window.adhan) return;
+        prayerFail();
+      }, 8000);
+      ensureAdhan(function () { clearTimeout(state.adhanTimer); renderPrayer(); });
       return;
     }
     var cities = state.manifest.prayer.cities || [];
@@ -1932,7 +1984,8 @@
         defaultReciter: b.reciter || null,
         edition: b.edition || 'quran-uthmani',
         api: b.api || 'https://api.alquran.cloud/v1/surah/{surah}/{edition}',
-        recitersFile: b.recitersFile || 'content/reciters.json'
+        recitersFile: b.recitersFile || 'content/reciters.json',
+        juzs: b.juzs || []
       },
       prayer: { cities: b.cities || [], methods: b.methods || [] }
     };

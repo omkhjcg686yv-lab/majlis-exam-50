@@ -378,3 +378,4 @@ main{padding:12px 12px 20px;max-width:720px;margin:0 auto}
 .khatma-fill{display:block;height:100%;background:var(--green,#0f5132);border-radius:99px;transition:width .3s}
 .khatma-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .khatma-actions .btn{flex:1 1 auto}
+.ayah.flash{background:rgba(201,162,39,.22);border-radius:10px;transition:background .4s}
