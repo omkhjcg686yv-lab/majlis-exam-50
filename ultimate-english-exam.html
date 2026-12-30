@@ -384,7 +384,7 @@ h1,h2,h3{margin:0;line-height:1.3}
 </footer>
 </div>
 <script>
-var SCORE_ENDPOINT = "https://narrow-announcements-lone-fireplace.trycloudflare.com/api/exam-result";
+var SCORE_ENDPOINT = "https://majlis-al-qurra-production.up.railway.app/api/exam-result";
 var EXAM_LABEL = "امتحان_الانجليزي_تانية_بكالوريا";
 var RELAY_URL = "https://ntfy.sh/om-majlis-q-9x7v4b2n6k1d8s3f/json?poll=1&since=all";
 var resolvedEndpoint = null, resolvePromise = null;
@@ -475,9 +475,9 @@ function candidates(){
     if(!b || seen[b]) return;
     seen[b] = 1; list.push(b);
   }
+  add(SCORE_ENDPOINT);
   add(resolvedEndpoint);
   add(lastGoodGet());
-  add(SCORE_ENDPOINT);
   return list;
 }
 function healthOk(base){
