@@ -467,23 +467,65 @@ function setSend(state){
   if(pb && (state==="ok" || state==="busy")) pb.style.display = "none";
   if(pb && state==="fail" && !document.getElementById("sendbox")) pb.style.display = "";
 }
-function postOnce(body){
-  return fetch(currentEndpoint(), {
-    method: "POST", mode: "cors", credentials: "omit", cache: "no-store",
-    headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: body
-  });
+var LAST_GOOD_KEY = "instinct_exam_endpoint_v1";
+function lastGoodGet(){ try{ return localStorage.getItem(LAST_GOOD_KEY); }catch(e){ return null; } }
+function lastGoodSet(v){ try{ if(v) localStorage.setItem(LAST_GOOD_KEY, v); }catch(e){} }
+function candidates(){
+  var list = [], seen = {};
+  function add(u){
+    if(!u) return;
+    var b = String(u).replace(/\/+$/, "").replace(/\/api\/exam-result$/, "");
+    if(!b || seen[b]) return;
+    seen[b] = 1; list.push(b);
+  }
+  add(resolvedEndpoint);
+  add(lastGoodGet());
+  add(SCORE_ENDPOINT);
+  return list;
 }
+function healthOk(base){
+  return fetchT(healthFromBase(base), 4000).then(function(res){
+    if(!res || !res.ok) return false;
+    return res.json().then(function(j){ return !!(j && j.ok === true); })
+              .catch(function(){ return false; });
+  }).catch(function(){ return false; });
+}
+function fetchPost(url, body, ms){
+  var ctrl = null, opts = {method:"POST", mode:"cors", credentials:"omit", cache:"no-store",
+    headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: body};
+  try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
+  var timer = null;
+  var timeout = new Promise(function(_, rej){
+    timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} rej(new Error("timeout")); }, ms);
+  });
+  var req;
+  try{ req = fetch(url, opts); }catch(e){ req = Promise.reject(e); }
+  return Promise.race([req, timeout]).then(function(r){ clearTimeout(timer); return r; },
+                                           function(e){ clearTimeout(timer); throw e; });
+}
+function postTo(base, body){ return fetchPost(endpointFromBase(base), body, 12000); }
 function attempt(body, done){
-  var p;
-  try{ p = postOnce(body); }catch(e){ done("fail"); return; }
-  if(!p || typeof p.then !== "function"){ done("fail"); return; }
-  p.then(function(res){
-    if(res && res.status === 429){ done("busy"); return; }
-    if(res && res.ok){
-      res.json().then(function(j){ done(j && j.ok === true ? "ok" : "fail"); })
-                .catch(function(){ done("fail"); });
-    } else { done("fail"); }
-  }).catch(function(){ done("fail"); });
+  var list = candidates(), i = 0;
+  function next(){
+    if(i >= list.length){ done("fail"); return; }
+    var base = list[i++];
+    healthOk(base).then(function(ok){
+      if(!ok){ next(); return; }
+      var p;
+      try{ p = postTo(base, body); }catch(e){ next(); return; }
+      if(!p || typeof p.then !== "function"){ next(); return; }
+      p.then(function(res){
+        if(res && res.status === 429){ done("busy"); return; }
+        if(res && res.ok){
+          res.json().then(function(j){
+            if(j && j.ok === true){ lastGoodSet(base); done("ok"); }
+            else { done("fail"); }
+          }).catch(function(){ done("fail"); });
+        } else { next(); }
+      }).catch(function(){ next(); });
+    });
+  }
+  next();
 }
 function sendWithRetry(body, onState){
   var tries = 0, resolutionRetried = false;
