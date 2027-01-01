@@ -1,0 +1,443 @@
+/* وحدة المجالس — كل الأنماط محصورة جوه .mj-wrap
+   بلا grid وبلا gap: المسافات بmargins عشان أجهزة الويب فيو القديمة. */
+
+.mj-wrap {
+  padding: 12px 14px 100px;
+  color: var(--ink, #14231c);
+}
+
+/* ── الرأس ── */
+.mj-head {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.mj-head > * + * { margin-right: 8px; }
+.mj-title {
+  font-size: 20px;
+  margin: 0;
+  -webkit-box-flex: 1;
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.mj-icon-btn {
+  width: 38px;
+  height: 38px;
+  line-height: 34px;
+  font-size: 18px;
+  text-align: center;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid var(--line, #e2d8c1);
+  background: var(--card, #fffdf7);
+  color: var(--ink, #14231c);
+  cursor: pointer;
+  font-family: inherit;
+}
+.mj-icon-btn[hidden] { display: none; }
+
+/* ── نصوص عامة ── */
+.mj-intro {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted, #61736a);
+}
+.mj-hint {
+  display: block;
+  margin: 6px 0 10px;
+  font-size: 11.5px;
+  color: var(--muted, #61736a);
+}
+.mj-note {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.7;
+  background: var(--gold-soft, #f6ecd0);
+  color: var(--ink, #14231c);
+}
+.mj-empty {
+  margin: 14px 0;
+  font-size: 13px;
+  color: var(--muted, #61736a);
+  text-align: center;
+}
+
+/* ── حالات: تحميل / فاضي / خطأ ── */
+.mj-state {
+  margin: 10px 0 16px;
+  padding: 18px 14px;
+  border-radius: 16px;
+  border: 1px dashed var(--line, #e2d8c1);
+  background: var(--soft-bg, #e3ede6);
+  text-align: center;
+}
+.mj-state-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted, #61736a);
+}
+.mj-state .mj-btn { margin-top: 10px; }
+
+/* ── أزرار ── */
+.mj-btn {
+  display: inline-block;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line, #e2d8c1);
+  background: var(--card, #fffdf7);
+  color: var(--ink, #14231c);
+  cursor: pointer;
+}
+.mj-btn-gold {
+  background: var(--gold, #c8a24a);
+  border-color: var(--gold, #c8a24a);
+  color: #17190f;
+}
+.mj-btn-ghost {
+  background: transparent;
+  color: var(--green, #0b3d2e);
+}
+.mj-btn[disabled] { opacity: .55; cursor: default; }
+
+/* ── حساب المستخدم ── */
+.mj-account {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line, #e2d8c1);
+  background: var(--card, #fffdf7);
+}
+.mj-account > * + * { margin-right: 10px; }
+.mj-account-who {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.mj-account-name {
+  display: block;
+  font-size: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mj-account-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--muted, #61736a);
+}
+
+/* ── الصور الرمزية ── */
+.mj-av {
+  display: inline-block;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--green-soft, #e3ede6);
+  border: 1px solid var(--line, #e2d8c1);
+  -webkit-flex: none;
+  flex: none;
+  text-align: center;
+  vertical-align: middle;
+}
+.mj-av img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mj-av-ico { line-height: 1.4; }
+.mj-av-letter {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-size: 15px;
+  line-height: 34px;
+  font-weight: 700;
+  color: var(--green, #0b3d2e);
+}
+.mj-av-pick { cursor: pointer; }
+.mj-av-pick .mj-av-letter { line-height: 66px; font-size: 26px; }
+
+/* ── قائمة المجالس ── */
+.mj-boards { margin-top: 4px; }
+.mj-board {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: right;
+  font-family: inherit;
+  padding: 13px 14px;
+  margin-bottom: 9px;
+  border-radius: 16px;
+  border: 1px solid var(--line, #e2d8c1);
+  background: var(--card, #fffdf7);
+  color: var(--ink, #14231c);
+  cursor: pointer;
+}
+.mj-board-main {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: block;
+}
+.mj-board-title {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.mj-board-note {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--muted, #61736a);
+}
+.mj-board-count {
+  -webkit-flex: none;
+  flex: none;
+  margin-right: 10px;
+  font-size: 11.5px;
+  color: var(--gold, #c8a24a);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ── حساب جديد ── */
+.mj-join {
+  padding: 18px 14px;
+  border-radius: 18px;
+  border: 1px solid var(--line, #e2d8c1);
+  background: var(--card, #fffdf7);
+  text-align: center;
+}
+.mj-join .mj-av { margin: 0 auto 4px; }
+.mj-join .mj-btn { margin-top: 10px; width: 100%; box-sizing: border-box; }
+.mj-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 10px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 15px;
+  border-radius: 12px;
+  border: 1px solid var(--line, #e2d8c1);
+  background: var(--input-bg, #fffdf7);
+  color: var(--ink, #14231c);
+}
+.mj-input:focus, .mj-textarea:focus { outline: 2px solid var(--gold, #c8a24a); outline-offset: 1px; }
+
+/* ── دعوة للكتابة ── */
+.mj-invite {
+  padding: 14px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  border: 1px dashed var(--line, #e2d8c1);
+  background: var(--soft-bg, #e3ede6);
+}
+.mj-invite-text {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--ink, #14231c);
+}
+
+/* ── كتابة منشور ── */
+.mj-composer {
+  padding: 12px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line, #e2d8c1);
+  background: var(--card, #fffdf7);
+}
+.mj-textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 74px;
+  padding: 11px 12px;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.8;
+  border-radius: 12px;
+  border: 1px solid var(--line, #e2d8c1);
+  background: var(--input-bg, #fffdf7);
+  color: var(--ink, #14231c);
+  resize: vertical;
+}
+.mj-preview { margin-top: 10px; text-align: center; }
+.mj-preview img {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  margin: 0 auto 8px;
+  border-radius: 12px;
+}
+.mj-bar {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-top: 10px;
+}
+.mj-bar > * + * { margin-right: 8px; }
+.mj-bar .mj-btn { -webkit-box-flex: 1; -webkit-flex: 1 1 auto; flex: 1 1 auto; }
+.mj-bar .mj-btn-ghost { -webkit-box-flex: 0; -webkit-flex: 0 0 auto; flex: 0 0 auto; }
+
+/* ── المنشورات ── */
+.mj-posts { margin-top: 2px; }
+.mj-post {
+  padding: 13px 14px;
+  margin-bottom: 11px;
+  border-radius: 16px;
+  border: 1px solid var(--line, #e2d8c1);
+  background: var(--card, #fffdf7);
+}
+.mj-post-head {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.mj-post-head > * + * { margin-right: 9px; }
+.mj-who { min-width: 0; }
+.mj-name {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mj-time {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  color: var(--muted, #61736a);
+}
+.mj-text {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  word-break: break-word;
+}
+.mj-text-full { font-size: 15.5px; }
+.mj-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 380px;
+  object-fit: cover;
+  margin-top: 10px;
+  border-radius: 12px;
+}
+
+/* ── أزرار التفاعل ── */
+.mj-actions {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line, #e2d8c1);
+}
+.mj-actions > * + * { margin-right: 8px; }
+.mj-act {
+  font-family: inherit;
+  font-size: 12.5px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #e2d8c1);
+  background: transparent;
+  color: var(--muted, #61736a);
+  cursor: pointer;
+  line-height: 1.2;
+}
+.mj-act.on {
+  color: var(--green, #0b3d2e);
+  border-color: var(--gold, #c8a24a);
+  background: var(--gold-soft, #f6ecd0);
+  font-weight: 700;
+}
+.mj-act-ico { font-size: 14px; line-height: 1; margin-left: 4px; }
+.mj-act-num { font-size: 12.5px; margin-right: 4px; }
+.mj-act-label { font-size: 12px; margin-right: 4px; }
+.mj-act-text { margin-right: auto; border-color: transparent; }
+.mj-act[disabled] { opacity: .5; }
+
+/* ── التعليقات ── */
+.mj-sub-head {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: baseline;
+  align-items: baseline;
+  margin: 18px 0 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line, #e2d8c1);
+}
+.mj-sub {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.mj-sub-count {
+  margin-right: 8px;
+  font-size: 12.5px;
+  color: var(--gold, #c8a24a);
+  font-weight: 700;
+}
+.mj-comments { margin: 0 0 10px; }
+.mj-comment {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line, #e2d8c1);
+}
+.mj-comment > * + * { margin-right: 9px; }
+.mj-comment-main { -webkit-box-flex: 1; -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; }
+.mj-comment-top { margin-bottom: 3px; }
+.mj-comment-top .mj-time { display: inline; margin-right: 6px; }
+.mj-comment-form {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-top: 12px;
+}
+.mj-comment-form > * + * { margin-right: 8px; }
+.mj-comment-form .mj-input { margin-top: 0; -webkit-box-flex: 1; -webkit-flex: 1 1 auto; flex: 1 1 auto; }
+.mj-comment-form .mj-btn { -webkit-flex: none; flex: none; }
+
+.mj-more { display: block; width: 100%; box-sizing: border-box; margin: 4px 0 10px; }
