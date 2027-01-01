@@ -25,8 +25,8 @@
     return e;
   }
   function svgIcon(paths, size) {
-    var s = '<svg viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) +
-      '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + paths + "</svg>";
+    var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) +
+      '" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + paths + "</svg>";
     var d = document.createElement("span");
     d.className = "ilm-ico";
     d.innerHTML = s;
@@ -212,13 +212,21 @@
     }
 
     var tiles = h("div", "ilm-tiles");
-    tiles.appendChild(tile("الحديث الشريف", "أحد عشر كتابًا بالنص ورقم الحديث", "hadith", function () {
+    var t1 = tile("الحديث الشريف", "أحد عشر كتابًا بالنص ورقم الحديث", "hadith", function () {
       setScreen("hadith");
-    }));
+    });
+    tiles.appendChild(t1);
     tiles.appendChild(tile("المكتبة الإسلامية", "تفسير وسيرة وفقه وتزكية ولغة", "book", function () {
       setScreen("library");
     }));
     w.appendChild(tiles);
+    ensureHadith().then(function (d) {
+      var total = 0;
+      d.books.forEach(function (b) { total += b.count; });
+      var s = t1.querySelector("small");
+      if (s) s.textContent = arNum(d.books.length) + " كتابًا · " + arNum(total) + " حديثًا";
+      publishStats({ books: d.books.length, hadiths: total });
+    }).catch(function () {});
 
     var quick = h("div", "ilm-quick");
     quick.appendChild(chip("أحاديث مشروحة", function () { setScreen("sharh"); }));
@@ -272,6 +280,11 @@
     grid.appendChild(loadingBox("بيجهّز الكتب…"));
     ensureHadith().then(function (d) {
       grid.innerHTML = "";
+      var total = 0;
+      d.books.forEach(function (b) { total += b.count; });
+      var sub = w.querySelector(".ilm-top-t small");
+      if (sub) sub.textContent = arNum(d.books.length) + " كتابًا · " + arNum(total) + " حديثًا";
+      publishStats({ books: d.books.length, hadiths: total });
       d.books.forEach(function (b) {
         var c = h("button", "ilm-book");
         c.type = "button";
@@ -603,7 +616,22 @@
 
   function ensureLibrary() {
     if (data.library) return Promise.resolve(data.library);
-    return fetchJSON(dataURL("library.json")).then(function (d) { data.library = d; return d; });
+    return fetchJSON(dataURL("library.json")).then(function (d) {
+      data.library = d;
+      var cats = d.categories.length, books = d.books.length;
+      publishStats({ categories: cats, libraryBooks: books });
+      return d;
+    });
+  }
+
+  // أرقام الوحدة الحقيقية، عشان الشل يقدر يعرضها في البانر بدل أرقام قديمة
+  function publishStats(extra) {
+    try {
+      var sys = window.MajlisSystems && window.MajlisSystems[ID];
+      if (!sys) return;
+      sys.stats = sys.stats || {};
+      for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) sys.stats[k] = extra[k];
+    } catch (e) {}
   }
   function ensureSurahs() {
     if (data.surahs) return Promise.resolve(data.surahs);
@@ -1151,9 +1179,23 @@
     root = container;
     ctx = context || {};
     root.classList.add("ilm-root");
+    if (isLegacy()) root.classList.add("legacy");
     view = { name: "home", stack: [] };
     mem = {};
     render();
+  }
+
+  // الأجهزة القديمة: مفيش grid أو الشل قال إنه legacy
+  function isLegacy() {
+    try {
+      if (window.MajlisLegacy === true) return true;
+      if (document.documentElement.classList.contains("legacy")) return true;
+      if (location.search.indexOf("legacy=1") >= 0) return true;
+      if (!window.CSS || !CSS.supports) return true;
+      if (!CSS.supports("display", "grid")) return true;
+      if (!CSS.supports("display", "flex")) return true;
+      return false;
+    } catch (e) { return true; }
   }
 
   function unmount() {
