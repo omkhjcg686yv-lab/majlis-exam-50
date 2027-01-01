@@ -441,3 +441,141 @@
 .mj-comment-form .mj-btn { -webkit-flex: none; flex: none; }
 
 .mj-more { display: block; width: 100%; box-sizing: border-box; margin: 4px 0 10px; }
+
+/* ── الغرفة العامة ── */
+.mj-room-card {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: right;
+  font-family: inherit;
+  padding: 13px 14px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--gold, #c8a24a);
+  background: var(--gold-soft, #f6ecd0);
+  color: var(--ink, #14231c);
+  cursor: pointer;
+}
+.mj-room-top {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: baseline;
+  align-items: baseline;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+.mj-room-title { font-size: 15.5px; font-weight: 700; }
+.mj-room-count { font-size: 11.5px; color: var(--green, #0b3d2e); font-weight: 700; }
+.mj-room-last {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted, #61736a);
+  overflow: hidden;
+}
+.mj-room-go {
+  display: block;
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--green, #0b3d2e);
+}
+
+.mj-chat { margin: 6px 0 10px; }
+.mj-msg {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: flex-end;
+  align-items: flex-end;
+  margin-bottom: 9px;
+}
+.mj-msg > * + * { margin-right: 8px; }
+.mj-msg.mine {
+  -webkit-box-pack: end;
+  -webkit-justify-content: flex-end;
+  justify-content: flex-end;
+}
+.mj-msg-body { max-width: 80%; }
+.mj-bubble {
+  padding: 9px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line, #e2d8c1);
+  background: var(--card, #fffdf7);
+  border-bottom-right-radius: 5px;
+}
+.mj-msg.mine .mj-bubble {
+  background: var(--green, #0b3d2e);
+  border-color: var(--green, #0b3d2e);
+  color: #f4efe2;
+  border-bottom-right-radius: 14px;
+  border-bottom-left-radius: 5px;
+}
+/* في الوضع الليلي لون --green بقى ذهبي، فالنص الغامق هو اللي يتقري */
+:root[data-theme="night"] .mj-msg.mine .mj-bubble { color: #15180f; }
+.mj-msg-name {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold, #c8a24a);
+}
+.mj-msg-text {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  word-break: break-word;
+}
+.mj-msg-time {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  opacity: .7;
+  text-align: left;
+}
+.mj-msg-hidden {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: var(--danger, #a4342b);
+}
+.mj-msg-report {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 2px 6px;
+  font-family: inherit;
+  font-size: 10.5px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted, #61736a);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.mj-chat-form {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-top: 10px;
+}
+.mj-chat-form > * + * { margin-right: 8px; }
+.mj-chat-input {
+  margin-top: 0;
+  -webkit-box-flex: 1;
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+}
+.mj-chat-form .mj-btn { -webkit-flex: none; flex: none; }
+.mj-chat-hint {
+  margin: 6px 0 0;
+  font-size: 11px;
+  text-align: center;
+  color: var(--muted, #61736a);
+}
