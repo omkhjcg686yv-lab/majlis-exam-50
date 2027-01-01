@@ -295,10 +295,13 @@
     body.appendChild(el('p', 'mj-intro',
       'مجالس المنصة: اكتب في المجلس اللي يناسبك، علّق على اللي بيعجبك، واسأل. اللي بتكتبه بيوصل لكل اللي فاتح المنصة.'));
     body.appendChild(accountRow());
-    body.appendChild(roomsCard());
 
-    if (boardsErr) { body.appendChild(stateBox(errText(boardsErr), loadBoards)); return; }
+    /* السيرفر واقع أو بطّل يرد: رسالة واحدة للشاشة كلها، مش رسالة للمجالس
+       ورسالة تانية للغرفة فوق بعض. */
+    if (boardsErr) { body.appendChild(stateBox(errText(boardsErr), retryBoardsAndRooms)); return; }
     if (!boards) { body.appendChild(stateBox('بيحمّل المجالس…')); return; }
+
+    body.appendChild(roomsCard());
 
     var list = el('div', 'mj-boards');
     boards.forEach(function (b) {
@@ -316,12 +319,18 @@
   }
 
   /* كارت الغرفة العامة: آخر رسالة وعدد الرسايل */
+  function retryBoardsAndRooms() {
+    boards = null; boardsErr = null; rooms = null; roomsErr = null;
+    loadBoards();
+    loadRooms();
+  }
+
   function roomsCard() {
     var card = el('button', 'mj-room-card');
     card.type = 'button';
     if (roomsErr) {
       card.appendChild(el('strong', 'mj-room-title', 'الغرفة العامة'));
-      card.appendChild(el('p', 'mj-room-last', 'الغرفة مش راضية تفتح دلوقتي. جرّب تاني بعد شوية.'));
+      card.appendChild(el('p', 'mj-room-last', 'الغرفة مش جاهزة دلوقتي — دوس لتجربة تانية.'));
       card.onclick = function () { rooms = null; roomsErr = null; loadRooms(); };
       return card;
     }
