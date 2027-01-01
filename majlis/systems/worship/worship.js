@@ -827,6 +827,13 @@
     more.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
     more.addEventListener('click', function () { scrollTabs(nav, -1); });
     navWrap.appendChild(more);
+    var prev = el('button', 'mw-tabs-more mw-tabs-prev');
+    prev.type = 'button';
+    prev.id = 'mwTabsPrev';
+    prev.setAttribute('aria-label', 'الأقسام السابقة');
+    prev.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+    prev.addEventListener('click', function () { scrollTabs(nav, 1); });
+    navWrap.appendChild(prev);
     nav.addEventListener('scroll', updateTabsMore, false);
     if (window.addEventListener) {
       var onResize = function () { updateTabsMore(); };
@@ -850,17 +857,122 @@
     if ((nav.scrollLeft || 0) === before) nav.scrollLeft = before - dir * step;
     updateTabsMore();
   }
+  var tabsSig = '', centeredFor = null, scrollOpts = null;
+  function contentWidth(nav, st) {
+    var kids = nav.children, w = 0, i;
+    for (i = 0; i < kids.length; i++) {
+      var r = kids[i].getBoundingClientRect ? kids[i].getBoundingClientRect() : null;
+      if (r) w += r.width;
+    }
+    if (st) w += (parseFloat(st.paddingLeft) || 0) + (parseFloat(st.paddingRight) || 0);
+    return w;
+  }
   function updateTabsMore() {
     var nav = document.getElementById('mwTabs');
     var wrap = document.getElementById('mwTabsWrap');
     var btn = document.getElementById('mwTabsMore');
+    var prv = document.getElementById('mwTabsPrev');
     if (!nav || !btn || !wrap) return;
-    var max = nav.scrollWidth - nav.clientWidth;
+    var cw = nav.clientWidth || 0;
+    var sw = nav.scrollWidth || 0;
+    /* لو التنسيقات وصلت لكن scrollWidth مش دقيق، نقيس عرض المحتوى — بس بعد ما flex يبقى مطبّق */
+    var st = window.getComputedStyle ? window.getComputedStyle(nav) : null;
+    var disp = st ? st.display : '';
+    if ((disp === 'flex' || disp === '-webkit-flex' || disp === 'inline-flex') && sw - cw < 1) {
+      var cwid = contentWidth(nav, st);
+      if (cwid - cw > 8) sw = cwid;
+    }
+    var max = sw - cw;
     var pos = Math.abs(nav.scrollLeft || 0);
-    var show = max > 8 && pos < max - 8;
-    btn.style.display = show ? 'flex' : 'none';
-    if (show) wrap.className = 'mw-tabs-wrap more';
-    else wrap.className = 'mw-tabs-wrap';
+    var showMore = cw > 0 && max > 8 && pos < max - 8;
+    var showPrev = cw > 0 && max > 8 && pos > 8;
+    btn.style.display = showMore ? 'flex' : 'none';
+    if (prv) prv.style.display = showPrev ? 'flex' : 'none';
+    wrap.className = 'mw-tabs-wrap' + (showMore ? ' more' : '') + (showPrev ? ' back' : '');
+    return showMore || showPrev;
+  }
+  function supportsScrollOpts() {
+    if (scrollOpts !== null) return scrollOpts;
+    scrollOpts = false;
+    try {
+      var o = {};
+      Object.defineProperty(o, 'block', { get: function () { scrollOpts = true; return 'nearest'; } });
+      var d = document.createElement('div');
+      if (d.scrollIntoView) d.scrollIntoView(o);
+    } catch (e) { scrollOpts = false; }
+    return scrollOpts;
+  }
+  function centerTab(nav) {
+    nav = nav || document.getElementById('mwTabs');
+    if (!nav) return;
+    var btn = nav.querySelector ? nav.querySelector('.mw-tab.on') : null;
+    if (!btn || !nav.getBoundingClientRect) return;
+    if (supportsScrollOpts()) {
+      try { btn.scrollIntoView({ block: 'nearest', inline: 'center' }); updateTabsMore(); return; } catch (e) {}
+    }
+    var nr = nav.getBoundingClientRect(), br = btn.getBoundingClientRect();
+    if (!nr.width) return;
+    var delta = (br.left + br.width / 2) - (nr.left + nr.width / 2);
+    if (Math.abs(delta) < 3) return;
+    var start = nav.scrollLeft || 0;
+    nav.scrollLeft = start + delta;
+    var nr2 = nav.getBoundingClientRect(), br2 = btn.getBoundingClientRect();
+    if (br2.left < nr2.left - 2 || br2.right > nr2.right + 2) nav.scrollLeft = start - delta;
+    updateTabsMore();
+  }
+  function maybeCenter(nav) {
+    if (centeredFor === state.tab) return;
+    centeredFor = state.tab;
+    centerTab(nav);
+  }
+  /* مراقبة مقاس الشريط: التنسيقات بتوصل بعد التركيب، والأجهزة القديمة مش فيها ResizeObserver */
+  function startTabsWatch() {
+    var nav = document.getElementById('mwTabs');
+    if (!nav) return;
+    function check() {
+      var n = document.getElementById('mwTabs');
+      if (!n) return;
+      var sig = (n.clientWidth || 0) + 'x' + (n.scrollWidth || 0);
+      if (sig === tabsSig) return;
+      tabsSig = sig;
+      updateTabsMore();
+      centeredFor = null;
+      maybeCenter(n);
+    }
+    if (window.ResizeObserver) {
+      try {
+        var ro = new window.ResizeObserver(check);
+        ro.observe(nav);
+        listeners.push(function () { try { ro.disconnect(); } catch (e) {} });
+      } catch (e) {}
+    }
+    var n = 0, slow = null;
+    var iv = setInterval(function () {
+      check();
+      if (++n > 30) {
+        clearInterval(iv);
+        /* مرحلة تانية أبطأ: لو الصفحة كانت مخفية وقت التركيب أو المستخدم فتحها متأخر */
+        var m = 0;
+        slow = setInterval(function () { check(); if (++m > 40) clearInterval(slow); }, 2000);
+        timers.push(slow);
+      }
+    }, 400);
+    timers.push(iv);
+    listeners.push(function () { clearInterval(iv); if (slow) clearInterval(slow); });
+    if (document.addEventListener) {
+      var onVis = function () { if (!document.hidden) check(); };
+      document.addEventListener('visibilitychange', onVis, false);
+      listeners.push(function () { document.removeEventListener('visibilitychange', onVis, false); });
+    }
+    if (document.readyState !== 'complete' && window.addEventListener) {
+      var onLoad = function () { check(); };
+      window.addEventListener('load', onLoad, false);
+      listeners.push(function () { window.removeEventListener('load', onLoad, false); });
+    }
+    try {
+      if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(function () { check(); });
+    } catch (e) {}
+    check();
   }
   function setSubDate() {
     var s = document.getElementById('mwSubDate');
@@ -888,6 +1000,7 @@
     var frag = fn();
     if (frag) body.appendChild(frag);
     updateTabsMore();
+    maybeCenter();
   }
   function toast(msg) {
     var w = document.getElementById('mwToast');
@@ -2272,6 +2385,7 @@
     render();
     setTimeout(updateTabsMore, 80);
     setTimeout(updateTabsMore, 500);
+    startTabsWatch();
     var iv = setInterval(tick, 20000);
     timers.push(iv);
     listeners.push(function () { clearInterval(iv); });

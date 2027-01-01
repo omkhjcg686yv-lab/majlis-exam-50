@@ -78,10 +78,15 @@ html[data-theme="night"] .mw-root,
 }
 .mw-tabs::-webkit-scrollbar { display: none; }
 .mw-tabs-wrap { position: relative; }
-.mw-tabs { padding-left: 26px; }
+.mw-tabs { padding-left: 26px; padding-right: 26px; }
 .mw-tabs-wrap.more::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 42px;
   background: linear-gradient(to left, rgba(15, 61, 46, 0), rgba(11, 31, 24, .93));
+  pointer-events: none; z-index: 1;
+}
+.mw-tabs-wrap.back::after {
+  content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 42px;
+  background: linear-gradient(to right, rgba(15, 61, 46, 0), rgba(11, 31, 24, .93));
   pointer-events: none; z-index: 1;
 }
 .mw-tabs-more {
@@ -91,6 +96,7 @@ html[data-theme="night"] .mw-root,
   color: #e3c274; display: none; align-items: center; justify-content: center;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
 }
+.mw-tabs-prev { left: auto; right: 1px; }
 .mw-tab {
   display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
   background: rgba(255, 255, 255, .07); color: #e8e0cb;
@@ -452,6 +458,17 @@ html[data-theme="night"] .mw-sw { background: #2a3129; }
 .legacy .mw-card-h > * + *,
 .legacy .mw-two > * + *,
 .legacy .mw-hero-top > * + *,
+.legacy .mw-tabs-wrap.more::after {
+  background: rgba(11, 31, 24, .9);
+  background: -webkit-gradient(linear, left top, right top, from(rgba(11, 31, 24, .93)), to(rgba(15, 61, 46, 0)));
+  background: -webkit-linear-gradient(left, rgba(11, 31, 24, .93) 0%, rgba(15, 61, 46, 0) 100%);
+}
+.legacy .mw-tabs-wrap.back::after {
+  background: rgba(11, 31, 24, .9);
+  background: -webkit-gradient(linear, right top, left top, from(rgba(11, 31, 24, .93)), to(rgba(15, 61, 46, 0)));
+  background: -webkit-linear-gradient(right, rgba(11, 31, 24, .93) 0%, rgba(15, 61, 46, 0) 100%);
+}
+.legacy .mw-tabs-more { box-shadow: none; }
 .legacy .mw-cal-head > * + *,
 .legacy .mw-dhikr-bar > * + *,
 .legacy .mw-heir > * + * { margin-right: 8px; }
@@ -526,4 +543,4 @@ html[data-theme="night"] .mw-sw { background: #2a3129; }
 .legacy .mw-ring b { position: relative; z-index: 1; }
 
 /* ٥) التبويبات: تدرّج وسهم دائمًا (mask مش مدعوم) */
-.legacy .mw-tabs { padding-left: 26px; }
+.legacy .mw-tabs { padding-left: 26px; padding-right: 26px; }
