@@ -1,5 +1,9 @@
-[
- "quran",
- "worship",
- "ilm"
-]
+{
+ "ids": [
+  "ai",
+  "competitions",
+  "ilm",
+  "quran",
+  "worship"
+ ]
+}

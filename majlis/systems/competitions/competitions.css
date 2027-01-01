@@ -1,0 +1,31 @@
+/* وحدة المسابقات */
+.cp-wrap { padding: 14px 14px 96px; }
+.cp-head h1 { font-size: 22px; margin: 4px 0 6px; }
+.cp-head p { margin: 0 0 14px; font-size: 13px; line-height: 1.75; color: var(--muted); }
+.cp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+.cp-stat {
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 10px 6px; text-align: center; display: flex; flex-direction: column; gap: 2px;
+}
+.cp-stat strong { font-size: 17px; color: var(--gold); }
+.cp-stat small { font-size: 10.5px; color: var(--muted); }
+.cp-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+.cp-q { margin: 0 0 14px; font-size: 16px; line-height: 1.9; }
+.cp-opts { display: flex; flex-direction: column; gap: 8px; }
+.cp-opt {
+  font: inherit; font-size: 14.5px; text-align: right; padding: 12px 14px; border-radius: 13px;
+  border: 1px solid var(--line); background: var(--soft-bg); color: var(--ink); cursor: pointer;
+}
+.cp-opt.right { border-color: #2e7d5b; background: rgba(46,125,91,.14); font-weight: 700; }
+.cp-opt.wrong { border-color: var(--danger); background: rgba(164,52,43,.1); }
+.cp-opt[disabled] { cursor: default; }
+.cp-ref { margin: 12px 2px 0; font-size: 12px; color: var(--muted); }
+.cp-res { margin: 10px 2px 0; font-size: 13.5px; }
+.cp-res.ok { color: #2e7d5b; }
+.cp-res.no { color: var(--danger); }
+.cp-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.cp-badge {
+  font-size: 12px; padding: 7px 12px; border-radius: 999px;
+  background: var(--gold-soft); border: 1px solid var(--gold); color: var(--on-gold);
+}
+.cp-empty { text-align: center; padding: 26px 10px; color: var(--muted); font-size: 14px; }
