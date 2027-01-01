@@ -6,11 +6,11 @@
     "english": 10,
     "physics": 10,
     "chemistry": 10,
-    "history": 5,
+    "history": 7,
     "math": 10,
     "programming": 10
   },
-  "total": 65,
+  "total": 67,
   "subjects": [
     {
       "id": "arabic",
@@ -683,7 +683,7 @@
     {
       "id": "history",
       "name": "التاريخ",
-      "count": 5,
+      "count": 7,
       "exams": [
         {
           "slug": "history-exam-t2",
@@ -758,6 +758,38 @@
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-04-2027-01-01.html",
           "title": "امتحان التاريخ — تانية بكالوريا",
           "level": "مستوى متقدم · أحداث وشخصيات",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "history-exam-06-2027-01-01",
+          "chapter": "الحملة الفرنسية ومحمد علي",
+          "chapter_no": 1,
+          "subject": "history",
+          "file": "history-exam-06-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-06-2027-01-01.html",
+          "title": "امتحان التاريخ — تانية بكالوريا",
+          "level": "مستوى متقدم · الحملة الفرنسية ومحمد علي",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "history-exam-07-2027-01-01",
+          "chapter": "الاحتلال والحركة الوطنية",
+          "chapter_no": 2,
+          "subject": "history",
+          "file": "history-exam-07-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-07-2027-01-01.html",
+          "title": "امتحان التاريخ — تانية بكالوريا",
+          "level": "مستوى متقدم · الاحتلال والحركة الوطنية",
           "questions": 30,
           "minutes": 90,
           "marks": 30,

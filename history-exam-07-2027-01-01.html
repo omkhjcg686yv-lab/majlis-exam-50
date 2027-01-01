@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>امتحان التاريخ — تانية بكالوريا</title>
+<script>
+/* ====== إعدادات سريعة ======
+   عدد الأسئلة = عدد عناصر DATA (الدرجة الكلية والعدادات والخريطة بتتحسب تلقائيًا).
+   الزمن: EXAM_MINUTES بالدقائق.  درجة النجاح: PASS_MARK.
+   مثال: 40 سؤال × 1.5 درجة = 60 درجة و60 دقيقة -> EXAM_MINUTES=60 وPASS_MARK=30.
+   ============================ */
+var EXAM_MINUTES = 90;
+var PASS_MARK = 20;
+</script>
+<style>
+:root{
+  --bg:#05070d; --bg2:#0a0f1c; --navy:#0b1a33; --navy2:#12294d; --navy3:#1b3a68;
+  --gold:#d4af37; --gold2:#f3dd94; --gold-soft:rgba(212,175,55,.14); --gold-line:rgba(212,175,55,.32);
+  --ink:#f4f6fb; --muted:#9aa6bd; --glass:rgba(18,30,54,.62);
+  --ok:#3ddc97; --ok-soft:rgba(61,220,151,.12); --bad:#ff6b6b; --bad-soft:rgba(255,107,107,.12);
+  --flag:#f0b429; --flag-soft:rgba(240,180,41,.14);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans Arabic",-apple-system,"Segoe UI",system-ui,Tahoma,sans-serif;
+  font-size:16.5px;line-height:1.6;-webkit-text-size-adjust:100%}
+body{background:
+  radial-gradient(90% 50% at 50% -10%,rgba(27,58,104,.55),transparent 60%),
+  radial-gradient(70% 40% at 90% 110%,rgba(212,175,55,.10),transparent 60%),
+  linear-gradient(180deg,#05070d,#070c17 45%,#05070d);background-attachment:fixed}
+.en{font-family:Georgia,"Times New Roman",serif;direction:ltr;text-align:left;unicode-bidi:isolate}
+#app{display:flex;flex-direction:column;min-height:100dvh;max-width:560px;margin:0 auto;position:relative;z-index:2}
+#main{flex:1;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scr{display:none;padding:18px 14px 26px}
+.scr.on{display:block;animation:cin .45s cubic-bezier(.2,.7,.3,1)}
+@keyframes cin{from{opacity:0;transform:translateY(14px) scale(.995)}to{opacity:1;transform:none}}
+#scr-map.on{display:flex;flex-direction:column;height:100%;padding:12px 12px 10px;gap:10px;min-height:0;animation:cin .35s ease}
+.hide{display:none!important}
+h1,h2,h3{margin:0;line-height:1.3}
+
+/* العلامة المائية */
+#wm{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;display:none}
+#wm.on{display:block}
+#wm span{position:absolute;white-space:nowrap;font-weight:800;letter-spacing:.5px;
+  color:rgba(243,221,148,.9);text-shadow:0 0 14px rgba(212,175,55,.35);
+  transform:rotate(-24deg);will-change:transform,opacity;user-select:none}
+#wm .a{animation:driftA 26s linear infinite}
+#wm .b{animation:driftB 34s linear infinite}
+#wm .c{animation:driftC 30s linear infinite}
+@keyframes driftA{0%{transform:translate(-12vw,10vh) rotate(-24deg);opacity:.09}
+  50%{transform:translate(28vw,60vh) rotate(-24deg);opacity:.17}
+  100%{transform:translate(-12vw,10vh) rotate(-24deg);opacity:.09}}
+@keyframes driftB{0%{transform:translate(40vw,80vh) rotate(-16deg);opacity:.14}
+  50%{transform:translate(4vw,18vh) rotate(-16deg);opacity:.08}
+  100%{transform:translate(40vw,80vh) rotate(-16deg);opacity:.14}}
+@keyframes driftC{0%{transform:translate(10vw,50vh) rotate(-32deg);opacity:.11}
+  50%{transform:translate(34vw,12vh) rotate(-32deg);opacity:.16}
+  100%{transform:translate(10vw,50vh) rotate(-32deg);opacity:.11}}
+
+/* الهيدر */
+#hdr{position:sticky;top:0;z-index:20;padding:9px 12px 10px;
+  background:linear-gradient(180deg,rgba(5,7,13,.96),rgba(10,16,28,.9));
+  border-bottom:1px solid var(--gold-line);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.hrow{display:flex;align-items:center;gap:8px}
+#mapbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--gold-line);
+  background:var(--gold-soft);color:var(--gold2);font:inherit;font-size:12.5px;font-weight:800;
+  padding:8px 10px;border-radius:11px;min-height:40px}
+.ptext{flex:1;text-align:center;font-size:12.5px;font-weight:800;color:#dfe5f2}
+#timer{direction:ltr;unicode-bidi:isolate;font-weight:900;font-size:15px;letter-spacing:.8px;color:var(--gold2);
+  background:rgba(212,175,55,.12);border:1px solid var(--gold-line);padding:5px 9px;border-radius:10px;min-width:78px;text-align:center}
+#timer.low{color:#ffd7d7;background:rgba(255,107,107,.2);border-color:rgba(255,107,107,.6)}
+.track{height:5px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:9px}
+.track i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .4s cubic-bezier(.2,.7,.3,1);
+  box-shadow:0 0 12px rgba(212,175,55,.55)}
+.hrow2{display:flex;justify-content:space-between;gap:8px;margin-top:7px;font-size:11.5px;color:var(--muted)}
+.hrow2 .warn{color:#ffc9a3}
+
+/* شاشة الدخول */
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+  border:1px solid var(--gold-line);border-radius:22px;backdrop-filter:blur(16px);
+  box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+.hero{padding:26px 18px 22px;text-align:center;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-40% -20% auto;height:70%;
+  background:radial-gradient(50% 100% at 50% 0%,rgba(212,175,55,.18),transparent 70%);pointer-events:none}
+.kicker{font-size:10.5px;letter-spacing:3px;color:var(--gold);font-weight:800;text-transform:uppercase}
+.brand{font-family:Georgia,serif;font-size:26px;line-height:1.15;font-weight:700;margin:10px 0 6px;
+  background:linear-gradient(180deg,#fff8e1,#d4af37 55%,#8f6f1c);-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 2px 18px rgba(212,175,55,.25)}
+.brand small{display:block;font-family:inherit;font-size:12px;letter-spacing:4px;color:#c9b06a;
+  -webkit-text-fill-color:#c9b06a;margin-top:6px}
+.byline{font-size:11.5px;color:var(--muted);margin-top:10px;letter-spacing:.4px}
+.byline b{color:#e8d9a6;font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:16px}
+.stat{background:rgba(11,26,51,.55);border:1px solid rgba(212,175,55,.22);border-radius:14px;padding:10px 6px;
+  transition:transform .25s ease,box-shadow .25s ease}
+.stat:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(0,0,0,.45)}
+.stat b{display:block;font-size:19px;font-weight:900;color:var(--gold2);line-height:1.2}
+.stat span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.difficulty{margin-top:10px;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:900;
+  letter-spacing:1px;color:#ffd9a1;background:rgba(240,180,41,.12);border:1px solid rgba(240,180,41,.4);
+  border-radius:99px;padding:5px 12px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12.5px;font-weight:800;color:#cfd8e8;margin-bottom:6px}
+.field input{width:100%;font:inherit;font-size:16px;padding:13px;border-radius:13px;min-height:50px;
+  border:1.5px solid rgba(255,255,255,.12);background:rgba(8,14,26,.75);color:var(--ink)}
+.field input::placeholder{color:#6c7893}
+.field input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.16)}
+#in-phone{direction:ltr;text-align:right;letter-spacing:.5px}
+.field .err{display:none;font-size:12px;color:#ff9b9b;margin-top:6px;font-weight:700}
+.field.bad input{border-color:var(--bad);background:rgba(60,12,12,.4)}
+.field.bad .err{display:block}
+.primary{display:block;width:100%;font:inherit;font-size:15.5px;font-weight:900;letter-spacing:1px;
+  color:#0a0f1c;background:linear-gradient(180deg,#f3dd94,#d4af37 60%,#a9821f);
+  border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:15px;min-height:54px;cursor:pointer;
+  box-shadow:0 14px 30px rgba(212,175,55,.22),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .15s ease,box-shadow .25s ease}
+.primary:active{transform:translateY(1px) scale(.995)}
+.ghost{display:block;width:100%;font:inherit;font-size:14.5px;font-weight:800;color:#e6ecf8;
+  background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.14);border-radius:14px;
+  padding:13px;min-height:48px;margin-top:10px;cursor:pointer}
+.ghost2{flex:1;font:inherit;font-size:12.5px;font-weight:800;color:#e6ecf8;background:rgba(255,255,255,.05);
+  border:1.5px solid rgba(255,255,255,.14);border-radius:12px;padding:11px;min-height:44px}
+
+/* السؤال */
+.secbar{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:linear-gradient(90deg,rgba(212,175,55,.16),rgba(212,175,55,.03));
+  border-right:4px solid var(--gold);border-radius:12px;padding:9px 12px;margin-bottom:12px}
+.secbar span:first-child{font-size:12.5px;font-weight:900;color:#f0e3b8;line-height:1.4}
+.secbar .m{font-size:11px;font-weight:800;color:#f3dd94;white-space:nowrap;
+  background:rgba(212,175,55,.12);border:1px solid var(--gold-line);border-radius:99px;padding:3px 9px}
+.qcard{padding:16px 14px 16px;border-radius:20px}
+.qmeta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
+.qnum{font-size:11.5px;font-weight:900;letter-spacing:1px;color:#0a0f1c;background:linear-gradient(180deg,#f3dd94,#d4af37);
+  border-radius:8px;padding:4px 10px}
+.mks{font-size:11px;font-weight:800;color:#e9d9a4;background:rgba(212,175,55,.1);
+  border:1px solid var(--gold-line);border-radius:99px;padding:3px 9px}
+.stem{font-size:16px;line-height:1.7;color:#eaf0fb}
+.stem .en{font-size:17.5px;line-height:1.6;margin:2px 0;font-weight:400}
+.stemtext{font-weight:600}
+.pbox{border:1px solid var(--gold-line);background:rgba(10,18,34,.7);border-radius:14px;margin:0 0 12px;overflow:hidden}
+.pbox summary{cursor:pointer;list-style:none;padding:11px 13px;font-size:12.5px;font-weight:800;color:var(--gold2);
+  background:rgba(212,175,55,.1);border-bottom:1px solid transparent;direction:ltr;text-align:left;
+  font-family:Georgia,serif}
+.pbox[open] summary{border-bottom-color:var(--gold-line)}
+.pbox summary::-webkit-details-marker{display:none}
+.pbox summary:after{content:" ▾";font-size:11px}
+.pbox[open] summary:after{content:" ▴"}
+.passage{padding:13px;font-family:Georgia,"Times New Roman",serif;direction:ltr;text-align:left;
+  font-size:15px;line-height:1.62;color:#dbe4f3}
+.passage p{margin:0 0 9px}
+.passage p:last-child{margin-bottom:0}
+.opts{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:right;font:inherit;
+  background:rgba(255,255,255,.03);border:1.5px solid rgba(255,255,255,.11);border-radius:14px;
+  padding:12px;min-height:52px;color:#eaf0fb;cursor:pointer;
+  transition:border-color .16s,background .16s,transform .16s,box-shadow .2s}
+.opt:hover{transform:translateY(-1px);border-color:rgba(212,175,55,.4)}
+.opt.ltr{direction:ltr;text-align:left}
+.opt.ltr .badge{order:-1}
+.opt .badge{flex:0 0 26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-family:Georgia,serif;font-size:13.5px;font-weight:700;background:rgba(255,255,255,.07);color:#c8d3e8;
+  border:1px solid rgba(255,255,255,.14);margin-top:1px}
+.opt .otext{flex:1;font-size:15px;line-height:1.5}
+.opt .otext.ltr{font-family:Georgia,"Times New Roman",serif;direction:ltr;text-align:left;unicode-bidi:isolate;font-size:16px}
+.opt.sel{border-color:var(--gold);background:rgba(212,175,55,.12);box-shadow:0 0 0 3px rgba(212,175,55,.12)}
+.opt.sel .badge{background:linear-gradient(180deg,#f3dd94,#d4af37);border-color:#a9821f;color:#0a0f1c}
+
+/* الخريطة */
+.maphead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.maphead h2{font-size:15px;font-weight:900;letter-spacing:.5px}
+.counts{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:11px;font-weight:800;border-radius:99px;padding:4px 9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--muted)}
+.pill.a{color:var(--ok);border-color:rgba(61,220,151,.4);background:var(--ok-soft)}
+.pill.r{color:#ffc9a3;border-color:rgba(255,201,163,.35);background:rgba(255,201,163,.08)}
+.pill.f{color:var(--flag);border-color:rgba(240,180,41,.4);background:var(--flag-soft)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;overflow-y:auto;padding:2px 0 6px;min-height:0}
+.grid button{aspect-ratio:1/1;font:inherit;font-size:12.5px;font-weight:900;color:#aeb9cd;background:rgba(255,255,255,.04);
+  border:1.5px solid rgba(255,255,255,.12);border-radius:11px;padding:0;transition:transform .15s,box-shadow .2s}
+.grid button.ans{color:#0a1a12;background:linear-gradient(180deg,#6ff0b8,#3ddc97);border-color:#2fbd80}
+.grid button.flg{color:#2a1c02;background:linear-gradient(180deg,#ffd98a,#f0b429);border-color:#d09a12}
+.grid button.cur{outline:2.5px solid var(--gold2);outline-offset:2px;box-shadow:0 0 16px rgba(243,221,148,.45)}
+.grid button:active{transform:scale(.95)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted);margin-top:4px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:11px;height:11px;border-radius:4px;border:1.5px solid rgba(255,255,255,.2);display:inline-block}
+.legend i.a{background:#3ddc97;border-color:#2fbd80}
+.legend i.f{background:#f0b429;border-color:#d09a12}
+.mapbtns{display:flex;gap:8px}
+
+/* التسليم والنتيجة */
+.chk h2{font-size:16px;font-weight:900;margin-bottom:8px}
+.chk p{font-size:13.5px;color:#c3cde0;margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.chips button{font:inherit;font-size:12.5px;font-weight:900;color:#f3dd94;background:var(--gold-soft);
+  border:1px solid var(--gold-line);border-radius:10px;min-width:42px;min-height:42px;padding:6px}
+.scorecard{background:linear-gradient(165deg,rgba(18,41,77,.85),rgba(11,26,51,.9));border-radius:22px;
+  padding:24px 18px;border:1px solid var(--gold-line);box-shadow:0 26px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);text-align:center}
+.big{display:flex;flex-direction:column;align-items:center;gap:2px;direction:rtl}
+.big .got{font-size:60px;font-weight:900;line-height:1;
+  background:linear-gradient(180deg,#fff8e1,#d4af37 60%,#a9821f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big .of{font-size:14px;color:#b9c4d8;font-weight:700}
+.verdict{display:inline-block;margin:14px 0 6px;font-size:13.5px;font-weight:900;border-radius:99px;padding:6px 18px}
+.verdict.ok{background:rgba(61,220,151,.16);color:#8df0c4;border:1px solid rgba(61,220,151,.45)}
+.verdict.bad{background:rgba(255,107,107,.16);color:#ffb3b3;border:1px solid rgba(255,107,107,.45)}
+.subl{font-size:12.5px;color:#b9c4d8;margin-top:4px}
+.pmark{font-size:11.5px;color:#93a0b8;margin-top:8px}
+.send{display:block;width:100%;font:inherit;font-size:13.5px;font-weight:800;border-radius:13px;padding:12px;margin-top:16px;min-height:48px;
+  border:1.5px solid transparent;cursor:default}
+.send.wait{background:rgba(255,255,255,.06);color:#cfd8e8;border-color:rgba(255,255,255,.14)}
+.send.ok{background:rgba(61,220,151,.18);color:#a9f5d1;border-color:rgba(61,220,151,.45)}
+.send.bad{background:rgba(255,107,107,.16);color:#ffc2c2;border-color:rgba(255,107,107,.45);cursor:pointer}
+
+/* تحليل الإجابات */
+.analysis{margin-top:18px}
+.analysis h2{font-size:15px;font-weight:900;letter-spacing:.5px;color:var(--gold2);margin-bottom:4px}
+.analysis .hint{font-size:11.5px;color:var(--muted);margin-bottom:12px}
+.rev{background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+  border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px;margin-top:12px}
+.rev .stem{font-size:14.5px}
+.row{display:flex;gap:10px;border-top:1px dashed rgba(255,255,255,.1);padding:9px 0;font-size:13.5px}
+.row:first-of-type{border-top:none}
+.row .k{flex:0 0 78px;font-size:11px;font-weight:900;color:#8d99b0;padding-top:2px}
+.row .v{flex:1;color:#dfe6f3;line-height:1.6;unicode-bidi:plaintext}
+.tag{font-size:10.5px;font-weight:900;border-radius:99px;padding:3px 9px}
+.tag.ok{background:rgba(61,220,151,.16);color:#8df0c4;border:1px solid rgba(61,220,151,.4)}
+.tag.bad{background:rgba(255,107,107,.16);color:#ffb3b3;border:1px solid rgba(255,107,107,.4)}
+.optline{display:flex;gap:8px;font-size:13px;padding:6px 0;border-top:1px dashed rgba(255,255,255,.07)}
+.optline .l{flex:0 0 18px;font-weight:900;color:#c8d3e8;font-family:Georgia,serif}
+.optline .t{flex:1;line-height:1.5;unicode-bidi:plaintext}
+.optline.good{color:#b6f2d4}
+.optline.good .l{color:#3ddc97}
+.optline.wrong{color:#ffc2c2}
+.optline.wrong .l{color:#ff8f8f}
+.optline .why{display:block;font-size:11.5px;color:#95a2b9;margin-top:2px;unicode-bidi:plaintext}
+.ex{font-size:12.5px;color:#cfd8e8;background:rgba(212,175,55,.07);border:1px solid var(--gold-line);
+  border-radius:10px;padding:8px 10px;margin-top:8px;font-family:Georgia,serif;direction:ltr;text-align:left}
+.focuslog{font-size:12px;color:#c3cde0;margin-top:10px;line-height:1.7}
+.focuslog b{color:#ffc9a3}
+
+/* الفوتر والنوافذ */
+#ftr{position:sticky;bottom:0;z-index:20;display:flex;gap:8px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+  background:rgba(5,7,13,.95);border-top:1px solid var(--gold-line);backdrop-filter:blur(14px)}
+#ftr button{flex:1;font:inherit;font-size:13.5px;font-weight:900;border-radius:13px;padding:13px 8px;min-height:50px;
+  border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#e6ecf8}
+#ftr #nextB{background:linear-gradient(180deg,#f3dd94,#d4af37 70%,#a9821f);color:#0a0f1c;border-color:rgba(255,255,255,.3);flex:1.25}
+#ftr #flagB.on{background:var(--flag-soft);border-color:rgba(240,180,41,.55);color:#ffd98a}
+#ftr button:disabled{opacity:.4}
+.warn{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;
+  background:rgba(3,5,10,.72);backdrop-filter:blur(6px)}
+.warn.on{display:flex}
+.warn .box{width:100%;max-width:380px;background:linear-gradient(165deg,#12294d,#0b1a33);border-radius:20px;padding:20px 18px;
+  border:1px solid var(--gold-line);box-shadow:0 30px 70px rgba(0,0,0,.7)}
+.warn h3{font-size:16px;font-weight:900;margin-bottom:8px;color:var(--gold2)}
+.warn p{font-size:13.5px;color:#cfd8e8;margin:0 0 14px;line-height:1.65}
+.disclaimer{font-size:11px;color:#8d99b0;line-height:1.7;margin-top:12px;
+  border:1px dashed rgba(255,255,255,.14);border-radius:12px;padding:10px 12px}
+
+@media(min-width:768px){
+  #app{max-width:720px}
+  .scr{padding:24px 20px 32px}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .grid{grid-template-columns:repeat(8,1fr);gap:9px}
+  .brand{font-size:32px}
+  .stem .en{font-size:19px}
+  .opt .otext{font-size:16px}
+  #ftr{max-width:720px;margin:0 auto;border-radius:16px 16px 0 0;border:1px solid var(--gold-line);border-bottom:none}
+}
+@media(min-width:1100px){
+  #app{max-width:940px}
+  .scr{padding:30px 28px 40px}
+  .grid{grid-template-columns:repeat(10,1fr)}
+  .qcard{padding:22px 22px 20px}
+  .stem .en{font-size:20px}
+  #ftr{max-width:940px}
+  #hdr{max-width:940px;margin:0 auto;border-radius:0 0 14px 14px;border:1px solid var(--gold-line);border-top:none}
+}
+
+/* Arabic-safe typography: no letter-spacing on Arabic text */
+.kicker,.brand,.brand small,.byline,.qnum,.maphead h2,.analysis h2,#wm span,.primary,.ghost,.ghost2,.secbar,.qmeta .mks,.cnts,.exits{letter-spacing:0!important;text-transform:none!important}
+</style>
+
+<style>
+.f{font-family:Georgia,"Times New Roman",serif;direction:ltr;unicode-bidi:isolate;
+   display:inline-block;padding:0 2px;white-space:nowrap}
+.fx{display:block;direction:ltr;unicode-bidi:isolate;text-align:center;
+   font-family:Georgia,"Times New Roman",serif;margin:6px 0;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="wm" aria-hidden="true"></div>
+<div id="app">
+<header id="hdr" class="hide">
+  <div class="hrow">
+    <button id="mapbtn" type="button"><span class="gi">▦</span> QUESTION MAP</button>
+    <div class="ptext" id="ptext">سؤال ١ من ٣٠</div>
+    <div id="timer">90:00</div>
+  </div>
+  <div class="track"><i id="pfill"></i></div>
+  <div class="hrow2">
+    <div class="cnts" id="cnts">اتجاوب ٠ · الباقي ٣٠</div>
+    <div class="exits" id="exits">الخروج: ٠ من ٣</div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="scr-reg" class="scr">
+    <div class="glass hero">
+      <div class="kicker">البكالوريا المصرية · ٢٠٢٧</div>
+      <h1 class="brand">امتحان التاريخ<small>تانية بكالوريا · البكالوريا المصرية</small></h1>
+      <div class="byline">إعداد وتصميم وتطوير: <b>OMAR AHMED</b> | عمر أحمد</div>
+      <div class="stats">
+        <div class="stat"><b id="st-q">٣٠</b><span>سؤالًا</span></div>
+        <div class="stat"><b id="st-t">١٨٠</b><span>دقيقة</span></div>
+        <div class="stat"><b id="st-m">٣٠</b><span>درجة</span></div>
+        <div class="stat"><b id="st-e">١</b><span>درجة لكل سؤال</span></div>
+      </div>
+      <div class="difficulty">مستوى متقدم · الاحتلال والحركة الوطنية</div>
+    </div>
+
+    <div class="glass" style="padding:16px;margin-top:14px">
+      <div class="field" id="f-name">
+        <label for="in-name">الاسم بالكامل</label>
+        <input id="in-name" type="text" autocomplete="name" placeholder="اكتب اسمك بالكامل">
+        <div class="err">اكتب اسمك بالكامل (٣ حروف على الأقل).</div>
+      </div>
+      <div class="field" id="f-phone">
+        <label for="in-phone">رقم التليفون</label>
+        <input id="in-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01012345678">
+        <div class="err">رقم مصري غير صحيح. اكتب ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.</div>
+      </div>
+      <button id="startB" class="primary" type="button">START EXAM</button>
+      <div id="pendbox" style="display:none;margin-top:12px">
+        <button class="ghost" type="button" style="color:#ffb3b3;border-color:rgba(255,107,107,.45);background:rgba(255,107,107,.1)">لم يتم إرسال درجتك للمدرس بعد، اضغط للإرسال مرة أخرى.</button>
+      </div>
+    </div>
+
+    <div class="glass" style="padding:14px 16px;margin-top:14px">
+      <div style="font-size:12.5px;font-weight:900;color:var(--gold2);margin-bottom:8px">تعليمات الامتحان</div>
+      <ul style="margin:0;padding-inline-start:18px;font-size:12.5px;color:#c3cde0;line-height:1.9">
+        <li>سؤال واحد في الشاشة، وتنقدر ترجع وتغيّر أي إجابة قبل التسليم.</li>
+        <li>المؤقت ما يبدأش غير لما تضغط <bdi style="white-space:nowrap">START EXAM</bdi></li>
+        <li>الامتحان بيتسلّم لوحده لما الوقت يخلص.</li>
+        <li>الخروج من الصفحة أو تغيير التبويب بيتسجّل، ولو خرجت ٣ مرات الامتحان بيتسلّم تلقائيًا</li>
+        <li>إجاباتك محفوظة على جهازك لحد ما تسلّم.</li>
+        <li>شرح كل إجابة بيظهر بعد التسليم بس.</li>
+      </ul>
+    </div>
+
+    <div class="disclaimer">
+      <b>تنبيه:</b> العلامة المائية وتسجيل الخروج وتغيير التبويب أدوات ردع وتوثيق بس. النظام مش بيمنع تصوير الشاشة ومش بيضمن منع الغش، واللي بيتسجّل هو عدد مرات فقدان التركيز ووقتها.
+    </div>
+  </section>
+
+  <section id="scr-exam" class="scr"><div id="qhost"></div></section>
+
+  <section id="scr-map" class="scr">
+    <div class="maphead"><h2>QUESTION MAP</h2><div class="counts" id="counts"></div></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend">
+      <span><i class="a"></i> تمت الإجابة</span>
+      <span><i></i> لم تتم</span>
+      <span><i class="f"></i> محدد للمراجعة</span>
+    </div>
+    <div class="mapbtns">
+      <button id="firstUnB" class="ghost2" type="button">أول سؤال فاضي</button>
+      <button id="backToQ" class="ghost2" type="button">رجوع للسؤال</button>
+    </div>
+    <button id="submitB" class="primary" type="button">SUBMIT EXAM</button>
+  </section>
+
+  <section id="scr-check" class="scr"><div class="chk" id="chkhost"></div></section>
+  <section id="scr-res" class="scr"><div id="reshost"></div></section>
+</main>
+
+<div class="warn" id="exitwarn"><div class="box">
+  <h3>خرجت من صفحة الامتحان</h3>
+  <p id="exitmsg"></p>
+  <button id="exitOk" class="primary" type="button">رجعت — كمّل الامتحان</button>
+</div></div>
+
+<div class="warn" id="warn"><div class="box">
+  <h3>باقي خمس دقائق</h3>
+  <p>الوقت هيخلص بعد خمس دقائق، وبعدها بيتسلّم الامتحان لوحده بالإجابات اللي اخترتها.</p>
+  <button id="warnOk" class="primary" type="button">تمام</button>
+</div></div>
+
+<footer id="ftr" class="hide">
+  <button id="prevB" type="button">PREVIOUS</button>
+  <button id="flagB" type="button">MARK FOR REVIEW</button>
+  <button id="nextB" type="button">NEXT QUESTION</button>
+</footer>
+</div>
+<script>
+var SCORE_ENDPOINT = "https://majlis-al-qurra-production.up.railway.app/api/exam-result";
+var EXAM_LABEL = "history-2027-01-01-07";
+var RELAY_URL = "https://ntfy.sh/om-majlis-q-9x7v4b2n6k1d8s3f/json?poll=1&since=all";
+var resolvedEndpoint = null, resolvePromise = null;
+var PENDING_KEY = "history_exam_07_2027_01_01_pending_v1";
+var STATE_KEY = "history_exam_07_2027_01_01_state_v1";
+var BACKOFF = [1000, 3000, 6000];
+
+function fetchT(url, ms){
+  var ctrl = null, opts = {method:"GET", mode:"cors", credentials:"omit", cache:"no-store"};
+  try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
+  var timer = null;
+  var timeout = new Promise(function(_, rej){
+    timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} rej(new Error("timeout")); }, ms);
+  });
+  var req;
+  try{ req = fetch(url, opts); }catch(e){ req = Promise.reject(e); }
+  return Promise.race([req, timeout]).then(function(r){ clearTimeout(timer); return r; },
+                                           function(e){ clearTimeout(timer); throw e; });
+}
+function endpointFromBase(base){
+  var b = String(base || "").replace(/\/+$/, "");
+  if(/\/api\/exam-result$/.test(b)) return b;
+  return b + "/api/exam-result";
+}
+function healthFromBase(base){
+  var b = String(base || "").replace(/\/+$/, "").replace(/\/api\/exam-result$/, "");
+  return b + "/health";
+}
+function resolveEndpoint(force){
+  if(resolvedEndpoint && !force) return Promise.resolve(resolvedEndpoint);
+  if(resolvePromise && !force) return resolvePromise;
+  resolvePromise = fetchT(RELAY_URL, 4000).then(function(res){
+      if(!res || !res.ok) throw new Error("relay");
+      return res.text();
+    }).then(function(txt){
+      var lines = String(txt || "").split("\n"), found = null;
+      for(var i = lines.length - 1; i >= 0; i--){
+        var ln = lines[i].replace(/^\s+|\s+$/g, "");
+        if(!ln) continue;
+        try{
+          var o = JSON.parse(ln);
+          if(o && typeof o.message === "string"){
+            var m = JSON.parse(o.message);
+            if(m && typeof m.url === "string" && /^https:\/\/[a-z0-9]([a-z0-9.-]*[a-z0-9])?(\/|$)/i.test(m.url)){ found = m.url; break; }
+          }
+        }catch(e){}
+      }
+      if(!found) throw new Error("nourl");
+      return found;
+    }).then(function(base){
+      return fetchT(healthFromBase(base), 4000).then(function(res){
+        if(!res || !res.ok) throw new Error("health");
+        return res.json();
+      }).then(function(j){
+        if(!j || j.ok !== true) throw new Error("healthbad");
+        resolvedEndpoint = endpointFromBase(base);
+        return resolvedEndpoint;
+      });
+    }).catch(function(){ return null; });
+  return resolvePromise;
+}
+function currentEndpoint(){ return resolvedEndpoint || SCORE_ENDPOINT; }
+function storeGet(){ try{ return localStorage.getItem(PENDING_KEY); }catch(e){ return null; } }
+function storeSet(v){ try{ localStorage.setItem(PENDING_KEY, v); }catch(e){} }
+function storeDel(){ try{ localStorage.removeItem(PENDING_KEY); }catch(e){} }
+
+function setSend(state){
+  var box = document.getElementById("sendbox");
+  if(box){
+    box.className = "send " + (state==="ok"||state==="busy" ? "ok" : (state==="fail" ? "bad" : "wait"));
+    if(state==="ok"){ box.textContent = "تم إرسال درجتك للمدرس."; box.disabled = true; }
+    else if(state==="busy"){ box.textContent = "تم استلام درجتك."; box.disabled = true; }
+    else if(state==="fail"){ box.textContent = "لم يتم إرسال درجتك للمدرس بعد، اضغط للإرسال مرة أخرى."; box.disabled = false; }
+    else { box.textContent = "جارٍ إرسال درجتك…"; box.disabled = true; }
+  }
+  var pb = document.getElementById("pendbox");
+  if(pb && (state==="ok" || state==="busy")) pb.style.display = "none";
+  if(pb && state==="fail" && !document.getElementById("sendbox")) pb.style.display = "";
+}
+var LAST_GOOD_KEY = "instinct_exam_endpoint_v1";
+function lastGoodGet(){ try{ return localStorage.getItem(LAST_GOOD_KEY); }catch(e){ return null; } }
+function lastGoodSet(v){ try{ if(v) localStorage.setItem(LAST_GOOD_KEY, v); }catch(e){} }
+function candidates(){
+  var list = [], seen = {};
+  function add(u){
+    if(!u) return;
+    var b = String(u).replace(/\/+$/, "").replace(/\/api\/exam-result$/, "");
+    if(!b || seen[b]) return;
+    seen[b] = 1; list.push(b);
+  }
+  add(SCORE_ENDPOINT);
+  add(resolvedEndpoint);
+  add(lastGoodGet());
+  return list;
+}
+function healthOk(base){
+  return fetchT(healthFromBase(base), 4000).then(function(res){
+    if(!res || !res.ok) return false;
+    return res.json().then(function(j){ return !!(j && j.ok === true); })
+              .catch(function(){ return false; });
+  }).catch(function(){ return false; });
+}
+function fetchPost(url, body, ms){
+  var ctrl = null, opts = {method:"POST", mode:"cors", credentials:"omit", cache:"no-store",
+    headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: body};
+  try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
+  var timer = null;
+  var timeout = new Promise(function(_, rej){
+    timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} rej(new Error("timeout")); }, ms);
+  });
+  var req;
+  try{ req = fetch(url, opts); }catch(e){ req = Promise.reject(e); }
+  return Promise.race([req, timeout]).then(function(r){ clearTimeout(timer); return r; },
+                                           function(e){ clearTimeout(timer); throw e; });
+}
+function postTo(base, body){ return fetchPost(endpointFromBase(base), body, 12000); }
+function attempt(body, done){
+  var list = candidates(), i = 0;
+  function next(){
+    if(i >= list.length){ done("fail"); return; }
+    var base = list[i++];
+    healthOk(base).then(function(ok){
+      if(!ok){ next(); return; }
+      var p;
+      try{ p = postTo(base, body); }catch(e){ next(); return; }
+      if(!p || typeof p.then !== "function"){ next(); return; }
+      p.then(function(res){
+        if(res && res.status === 429){ done("busy"); return; }
+        if(res && res.ok){
+          res.json().then(function(j){
+            if(j && j.ok === true){ lastGoodSet(base); done("ok"); }
+            else { done("fail"); }
+          }).catch(function(){ done("fail"); });
+        } else { next(); }
+      }).catch(function(){ next(); });
+    });
+  }
+  next();
+}
+function sendWithRetry(body, onState){
+  var tries = 0, resolutionRetried = false;
+  function go(){
+    tries++;
+    onState("sending");
+    attempt(body, function(res){
+      if(res === "ok" || res === "busy"){ storeDel(); onState(res); return; }
+      if(tries < 3){
+        if(!resolvedEndpoint && !resolutionRetried){
+          resolutionRetried = true;
+          resolveEndpoint(true).then(function(){ setTimeout(go, BACKOFF[tries-1]); });
+        } else { setTimeout(go, BACKOFF[tries-1]); }
+        return;
+      }
+      onState("fail");
+    });
+  }
+  go();
+}
+function buildBody(score){
+  return JSON.stringify({ name: student.name, phone: student.phone, score: score, total: scoredTotal(), exam: EXAM_LABEL });
+}
+function submitResult(score){
+  var body = buildBody(score);
+  storeSet(body);
+  setSend("wait");
+  sendWithRetry(body, function(st){
+    if(st === "ok") setSend("ok");
+    else if(st === "busy") setSend("busy");
+    else if(st === "fail") setSend("fail");
+    else setSend("wait");
+  });
+}
+function resendPending(){
+  var body = storeGet();
+  if(!body){ setSend("fail"); return; }
+  setSend("wait");
+  sendWithRetry(body, function(st){
+    if(st === "ok") setSend("ok");
+    else if(st === "busy") setSend("busy");
+    else if(st === "fail") setSend("fail");
+    else setSend("wait");
+  });
+}
+</script>
+<script>
+var SEC_A = "القسم الأول · الثورة العرابية والاحتلال";
+var SEC_B = "القسم الثاني · الحركة الوطنية قبل 1919";
+var SEC_C = "القسم الثالث · ثورة 1919 ونتائجها";
+var SEC_D = "القسم الرابع · تحليل وربط";
+var DATA=[{"sec":"القسم الأول · الثورة العرابية والاحتلال","l":"قائد الثورة العرابية","marks":1,"stem":"قائد الثورة العرابية هو:","opts":["أحمد عرابي","سعد زغلول","مصطفى كامل","محمد فريد"],"a":0,"rule":"عرابي قاد الحركة الوطنية في الجيش.","why":"قاد معارضة النفوذ الأجنبي والتدخل في الجيش.","w":["","زعيم ثورة 1919.","زعيم وطني قبل 1919.","من قادة الحزب الوطني."],"ex":"الثورة العرابية 1881-1882."},{"sec":"القسم الأول · الثورة العرابية والاحتلال","l":"شعار الثورة","marks":1,"stem":"من شعارات الثورة العرابية:","opts":["مصر للمصريين","الحرية والاستقلال","الدين لله والوطن للجميع","لا تفاوض مع الاحتلال"],"a":0,"rule":"شعار عرابي ركز على استقلال القرار المصري.","why":"رفض التدخل الأجنبي في شؤون مصر.","w":["","شعار ثورة 1919.","شعار لاحق.","مش شعار عرابي."],"ex":"الشعار ارتبط بمظاهرة عابدين."},{"sec":"القسم الأول · الثورة العرابية والاحتلال","l":"مظاهرة عابدين","marks":1,"stem":"مظاهرة عابدين الكبرى كانت سنة:","opts":["⁦1881⁩","⁦1882⁩","⁦1879⁩","⁦1906⁩"],"a":0,"rule":"مظاهرة عابدين سبتمبر 1881.","why":"طالبت بتأييد الجيش المصري ضد التدخل.","w":["","سنة الاحتلال.","عزل إسماعيل.","حادثة دنشواي."],"ex":"الخديوي توفيق واجه ضغط العرابيين."},{"sec":"القسم الأول · الثورة العرابية والاحتلال","l":"التل الكبير","marks":1,"stem":"معركة التل الكبير سنة 1882 انتهت بـ:","opts":["هزيمة الجيش المصري ودخول البريطانيين","انتصار الجيش المصري","انسحاب البريطانيين","صلح مع بريطانيا"],"a":0,"rule":"التل الكبير مهدت للاحتلال.","why":"بعدها احتلت بريطانيا مصر.","w":["","النتيجة عكسية.","دخلوا القاهرة.","مفيش صلح."],"ex":"الاحتلال بدأ 1882."},{"sec":"القسم الأول · الثورة العرابية والاحتلال","l":"الاحتلال","marks":1,"stem":"بدأ الاحتلال البريطاني لمصر سنة:","opts":["⁦1882⁩","⁦1798⁩","⁦1914⁩","⁦1922⁩"],"a":0,"rule":"الاحتلال العسكري بدأ 1882.","why":"بعد هزيمة الثورة العرابية.","w":["","بداية الحملة الفرنسية.","إعلان الحماية.","إلغاء الحماية."],"ex":"استمر الاحتلال لعقود."},{"sec":"القسم الأول · الثورة العرابية والاحتلال","l":"موقف الخديوي","marks":1,"stem":"موقف الخديوي توفيق من الثورة العرابية كان:","opts":["معارضًا لها","مؤيدًا لها بالكامل","محايدًا تمامًا","قائدًا لها"],"a":0,"rule":"توفيق استعان بالتدخل الأجنبي ضد الثورة.","why":"خاف على سلطته من الحركة الوطنية.","w":["","كان ضدها.","وقف ضدها.","عرابي هو القائد."],"ex":"طلب مساعدة بريطانية."},{"sec":"القسم الأول · الثورة العرابية والاحتلال","l":"الأسباب","marks":1,"stem":"من أسباب فشل الثورة العرابية:","opts":["تفوق القوات البريطانية","قلة عدد الجيش المصري فقط","عدم وجود قيادة","رفض الشعب"],"a":0,"rule":"التفوق العسكري البريطاني حسم المعركة.","why":"القوة النارية والبحرية كانت لصالح بريطانيا.","w":["","السبب أوسع.","كان فيه قيادة.","الشعب كان مؤيدًا."],"ex":"قصف الإسكندرية 1882."},{"sec":"القسم الأول · الثورة العرابية والاحتلال","l":"أثر الاحتلال","marks":1,"stem":"من نتائج الاحتلال البريطاني لمصر:","opts":["إضعاف الجيش المصري","تقوية الجيش المصري","إلغاء الديون","استقلال كامل"],"a":0,"rule":"الاحتلال قلّص الجيش وأضعف السيادة.","why":"أعيد تنظيم الجيش لخدمة مصالح الاحتلال.","w":["","حصل العكس.","مش صحيح.","حصل العكس."],"ex":"تصفية الجيش المصري بعد 1882."},{"sec":"القسم الثاني · الحركة الوطنية قبل 1919","l":"مصطفى كامل","marks":1,"stem":"أسس مصطفى كامل حزبًا باسم:","opts":["الحزب الوطني","حزب الوفد","حزب الأمة","الاتحاد الاشتراكي"],"a":0,"rule":"مصطفى كامل أسس الحزب الوطني 1907.","why":"قاد حركة وطنية مطالبًا بالجلاء.","w":["","أسسه سعد زغلول.","أسسه لطفي السيد.","حزب لاحق."],"ex":"الحزب الوطني استمر بعده بقيادة محمد فريد."},{"sec":"القسم الثاني · الحركة الوطنية قبل 1919","l":"دنشواي","marks":1,"stem":"حادثة دنشواي وقعت سنة:","opts":["⁦1906⁩","⁦1882⁩","⁦1919⁩","⁦1922⁩"],"a":0,"rule":"دنشواي 1906.","why":"أحكامها الجائرة أثارت غضبًا وطنيًا.","w":["","الاحتلال.","ثورة 1919.","تصريح 1922."],"ex":"الحادثة أضعفت صورة الاحتلال."},{"sec":"القسم الثاني · الحركة الوطنية قبل 1919","l":"الجامعة","marks":1,"stem":"أنشئت الجامعة الأهلية (جامعة القاهرة) سنة:","opts":["⁦1908⁩","⁦1882⁩","⁦1919⁩","⁦1952⁩"],"a":0,"rule":"الجامعة الأهلية 1908.","why":"مشروع وطني للتعليم العالي.","w":["","الاحتلال.","الثورة.","ثورة يوليو."],"ex":"تحولت لجامعة القاهرة لاحقًا."},{"sec":"القسم الثاني · الحركة الوطنية قبل 1919","l":"الصحافة","marks":1,"stem":"لعبت الصحافة قبل 1919 دورًا في:","opts":["نشر الوعي الوطني","تأييد الاحتلال","إلغاء التعليم","منع المرأة"],"a":0,"rule":"الصحافة كانت منبر الحركة الوطنية.","why":"المقالات والجرائد نشرت المطالب الوطنية.","w":["","معظمها وطني.","مش ده دورها.","مش صحيح."],"ex":"صحف مثل اللواء والمؤيد."},{"sec":"القسم الثاني · الحركة الوطنية قبل 1919","l":"محمد فريد","marks":1,"stem":"بعد وفاة مصطفى كامل تولى قيادة الحزب الوطني:","opts":["محمد فريد","سعد زغلول","مصطفى النحاس","عبد الخالق ثروت"],"a":0,"rule":"محمد فريد خلف مصطفى كامل.","why":"واصل المطالبة بالجلاء والاستقلال.","w":["","قائد الوفد.","من الوفد.","من السياسيين."],"ex":"محمد فريد من أبرز الزعماء الوطنيين."},{"sec":"القسم الثاني · الحركة الوطنية قبل 1919","l":"الحماية","marks":1,"stem":"أعلنت بريطانيا الحماية على مصر في:","opts":["⁦1914⁩","⁦1882⁩","⁦1922⁩","⁦1936⁩"],"a":0,"rule":"الحماية أُعلنت 1914.","why":"مع اندلاع الحرب العالمية الأولى.","w":["","الاحتلال العسكري.","إلغاء الحماية.","معاهدة 1936."],"ex":"أُلغيت الحماية بتصريح 1922."},{"sec":"القسم الثاني · الحركة الوطنية قبل 1919","l":"الحرب العالمية","marks":1,"stem":"خلال الحرب العالمية الأولى فرضت بريطانيا على مصر:","opts":["الأحكام العرفية وتجنيد العمال","الاستقلال الكامل","إلغاء الحماية","الحياد التام"],"a":0,"rule":"الحرب شددت السيطرة البريطانية.","why":"مصر أصبحت قاعدة عسكرية بريطانية.","w":["","حصل العكس.","أعلنتها.","فرضت التزامات."],"ex":"تجنيد المصريين في فرق العمال."},{"sec":"القسم الثالث · ثورة 1919 ونتائجها","l":"بداية 1919","marks":1,"stem":"بدأت ثورة 1919 بعد:","opts":["اعتقال سعد زغلول ونفيه","معركة التل الكبير","حادثة دنشواي","معاهدة 1936"],"a":0,"rule":"نفي الزعماء أشعل الثورة.","why":"اعتقال سعد زغلول ورفاقه في مارس 1919.","w":["","حصلت 1882.","حصلت 1906.","حصلت بعدها."],"ex":"الثورة عمت المدن والقرى."},{"sec":"القسم الثالث · ثورة 1919 ونتائجها","l":"الوفد","marks":1,"stem":"تأسس الوفد المصري سنة:","opts":["⁦1918⁩","⁦1907⁩","⁦1922⁩","⁦1936⁩"],"a":0,"rule":"الوفد تأسس 1918 للمطالبة بالاستقلال.","why":"سافر لباريس لعرض القضية المصرية.","w":["","الحزب الوطني.","تصريح 1922.","معاهدة 1936."],"ex":"الوفد أصبح حزبًا بعد 1922."},{"sec":"القسم الثالث · ثورة 1919 ونتائجها","l":"زعيم الأمة","marks":1,"stem":"لُقّب سعد زغلول بـ:","opts":["زعيم الأمة","أمير الشعراء","أبو الثورة العرابية","شيخ الصحافة"],"a":0,"rule":"سعد زغلول زعيم الأمة.","why":"قاد الحركة الوطنية في 1919.","w":["","لقب أحمد شوقي.","لقب مرتبط بعرابي.","مش لقبه."],"ex":"ترأس الوفد ثم الوزارة."},{"sec":"القسم الثالث · ثورة 1919 ونتائجها","l":"الوحدة الوطنية","marks":1,"stem":"من أبرز سمات ثورة 1919:","opts":["الوحدة الوطنية بين المسلمين والأقباط","الصراع الطائفي","اقتصارها على القاهرة","مقاطعة التعليم"],"a":0,"rule":"الوحدة الوطنية سمة أساسية للثورة.","why":"شعارات الثورة جمعت أبناء الوطن.","w":["","الثورة كانت موحدة.","عمت البلاد.","مش من سماتها."],"ex":"شعار «الدين لله والوطن للجميع»."},{"sec":"القسم الثالث · ثورة 1919 ونتائجها","l":"مشاركة المرأة","marks":1,"stem":"برز دور المرأة المصرية في ثورة 1919 بقيادة:","opts":["هدى شعراوي","صفية زغلول فقط","ملك حفني ناصف","عائشة تيمور"],"a":0,"rule":"المرأة شاركت في المظاهرات.","why":"هدى شعراوي قادت مظاهرات النساء.","w":["","كانت من الرائدات لكن مش الوحيدة.","توفيت 1918.","من جيل أسبق."],"ex":"مظاهرة النساء 1919."},{"sec":"القسم الثالث · ثورة 1919 ونتائجها","l":"لجنة ملنر","marks":1,"stem":"لجنة ملنر جاءت إلى مصر سنة:","opts":["⁦1919⁩","⁦1882⁩","⁦1936⁩","⁦1952⁩"],"a":0,"rule":"لجنة ملنر 1919-1920.","why":"جاءت لتقصي الحقائق بعد الثورة.","w":["","الاحتلال.","المعاهدة.","ثورة يوليو."],"ex":"قوبلت بمقاطعة وطنية."},{"sec":"القسم الثالث · ثورة 1919 ونتائجها","l":"تصريح 1922","marks":1,"stem":"صدر تصريح 28 فبراير سنة:","opts":["⁦1922⁩","⁦1919⁩","⁦1923⁩","⁦1936⁩"],"a":0,"rule":"التصريح صدر 1922.","why":"ألغى الحماية وأعلن مصر دولة مستقلة بتحفظات.","w":["","الثورة.","الدستور.","المعاهدة."],"ex":"تبع التصريح دستور 1923."},{"sec":"القسم الثالث · ثورة 1919 ونتائجها","l":"دستور 1923","marks":1,"stem":"دستور 1923 أقرّ نظامًا:","opts":["نيابيًا ملكيًا","جمهوريًا","اشتراكيًا","عسكريًا"],"a":0,"rule":"دستور 1923 أسس حياة نيابية.","why":"مجلس نيابي ومجلس شيوخ وملك.","w":["","مصر كانت مملكة.","مش ده.","مش ده."],"ex":"أول برلمان 1924."},{"sec":"القسم الثالث · ثورة 1919 ونتائجها","l":"التحفظات","marks":1,"stem":"تصريح 1922 ترك لبريطانيا حق:","opts":["الدفاع عن مصر وقناة السويس","إلغاء الجيش المصري","تعيين الملك","إدارة الأزهر"],"a":0,"rule":"التصريح تضمن تحفظات أربعة.","why":"منها أمن المواصلات وحماية الأجانب والدفاع.","w":["","مش ده نص التصريح.","الملك مصري.","مش ده."],"ex":"التحفظات أضعفت الاستقلال."},{"sec":"القسم الرابع · تحليل وربط","l":"التحليل","marks":1,"stem":"أهم ما يميز ثورة 1919 عن الثورة العرابية:","opts":["اتساعها الشعبي وشمولها لكل الطبقات","اعتمادها على الجيش فقط","قلة مطالبها","عدم مشاركة المرأة"],"a":0,"rule":"ثورة 1919 كانت ثورة شعبية شاملة.","why":"شاركت فيها كل فئات الشعب.","w":["","الثورة العرابية اعتمدت على الجيش.","مطالبها كانت أوسع.","المرأة شاركت في 1919."],"ex":"مظاهرات في المدن والقرى."},{"sec":"القسم الرابع · تحليل وربط","l":"الربط","marks":1,"stem":"العلاقة بين ثورة 1919 وتصريح 1922:","opts":["الثورة أدت إلى إلغاء الحماية وإصدار التصريح","التصريح أدى للثورة","لا علاقة بينهما","الثورة ألغت التصريح"],"a":0,"rule":"الضغط الشعبي دفع لتغيير الوضع السياسي.","why":"بريطانيا أصدرت التصريح لتهدئة الموقف.","w":["","الترتيب معاكس.","فيه علاقة مباشرة.","مش صحيح."],"ex":"من الحماية إلى تصريح 1922."},{"sec":"القسم الرابع · تحليل وربط","l":"الاستنتاج","marks":1,"stem":"دلالة استمرار التحفظات في تصريح 1922:","opts":["الاستقلال كان منقوصًا","الاستقلال كان كاملًا","مصر أصبحت مستعمرة بريطانية رسميًا","انتهى الاحتلال العسكري"],"a":0,"rule":"التحفظات قيدت السيادة.","why":"بقيت بريطانيا صاحبة نفوذ عسكري.","w":["","مش كامل.","مش ده.","القوات فضلت."],"ex":"معاهدة 1936 حاولت تنظيم الوجود."},{"sec":"القسم الرابع · تحليل وربط","l":"المقارنة","marks":1,"stem":"الوفد والحزب الوطني اتفقا في:","opts":["المطالبة بالاستقلال والجلاء","قبول الحماية","تأييد الاحتلال","إلغاء التعليم"],"a":0,"rule":"القاسم المشترك هو المطلب الوطني.","why":"الاتنين طالبوا بالاستقلال.","w":["","رفضوها.","رفضوه.","مش مطلبهم."],"ex":"اختلفا في الوسائل والتنظيم."},{"sec":"القسم الرابع · تحليل وربط","l":"التحليل","marks":1,"stem":"أثر ثورة 1919 على الحياة السياسية في مصر:","opts":["قيام حياة حزبية وبرلمانية","إلغاء الأحزاب","إلغاء الدستور","إلغاء الانتخابات"],"a":0,"rule":"الثورة مهّدت للحياة النيابية.","why":"دستور 1923 وانتخابات 1924.","w":["","الأحزاب قامت بعدها.","الدستور صدر 1923.","الانتخابات بدأت بعدها."],"ex":"أول برلمان مصري 1924."},{"sec":"القسم الرابع · تحليل وربط","l":"الشخصيات","marks":1,"stem":"أي شخصية ارتبط اسمها بمطلب الجلاء في عشرينيات القرن الماضي؟","opts":["سعد زغلول","أحمد عرابي","محمد علي","دي لسيبس"],"a":0,"rule":"سعد زغلول قاد مطلب الجلاء.","why":"ترأس الوفد وطالب بالاستقلال التام.","w":["","قائد الثورة العرابية.","حاكم مصر الأسبق.","صاحب مشروع القناة."],"ex":"مفاوضات ما بعد 1919."}]
+</script>
+
+<script>
+/* توزيع الإجابات الصحيحة على A/B/C/D بشكل متوازن */
+(function(){
+  var T=[2,0,1,3,0,3,1,0,1,1,3,2,3,1,3,3,2,0,2,3,2,1,0,2,0,0,2,1,0,1];
+  DATA.forEach(function(q,i){
+    var t=T[i%T.length]; if(q.a===t) return;
+    var correct=q.opts[q.a], cw=(q.w&&q.w[q.a])||"";
+    var rest=[],restw=[];
+    for(var k=0;k<q.opts.length;k++){ if(k!==q.a){ rest.push(q.opts[k]); restw.push((q.w&&q.w[k])||""); } }
+    var no=[],nw=[],ri=0;
+    for(var pos=0;pos<q.opts.length;pos++){
+      if(pos===t){ no.push(correct); nw.push(cw); }
+      else { no.push(rest[ri]); nw.push(restw[ri]); ri++; }
+    }
+    q.opts=no; q.w=nw; q.a=t;
+  });
+})();
+</script>
+<script>
+var LETTERS=["أ","ب","ج","د"];
+var answers=new Array(DATA.length).fill(null);
+var flags=new Array(DATA.length).fill(false);
+var idx=0,student={name:"",phone:""};
+var startedAt=0,timerId=null,warned=false,finished=false,lastScore=0,sentOK=false;
+var curScr="reg",exits=0,EXIT_LIMIT=3,awayCounted=false,autoReason="",focusLog=[];
+
+function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];});}
+function arNum(v){return String(v).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];});}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function $(id){return document.getElementById(id);}
+function scoredTotal(){var t=0;DATA.forEach(function(q){t+=(q.marks||1);});return t;}
+function calcScore(){var s=0;DATA.forEach(function(q,i){if(answers[i]===q.a)s+=(q.marks||1);});return s;}
+function needLtr(s,q){ return isLatin(s) || !!(q&&q.m); }
+function isLatin(s){return /[A-Za-z]/.test(s)&&!/[\u0600-\u06FF]/.test(s);}
+function rich(str){
+  return String(str==null?"":str).replace(/\(([^()]*[A-Za-z][^()]*)\)/g,function(_,inner){
+    var nw=inner.length<=28?'white-space:nowrap;':'';
+    return '<bdi dir="ltr" style="unicode-bidi:isolate;'+nw+'">('+inner+')</bdi>';
+  });
+}
+function optReason(q,k){
+  var w=(q.w&&q.w[k])?String(q.w[k]):"";
+  if(k===q.a)return "الإجابة الصحيحة.";
+  return w||"الاختيار ده مش مطابق للقاعدة في سياق الجملة.";
+}
+function countTxt(n){if(n===1)return "سؤال واحد";if(n===2)return "سؤالان";if(n>=3&&n<=10)return ar(n)+" أسئلة";return ar(n)+" سؤالًا";}
+function timeStr(ts){
+  var d=new Date(ts),p=function(v){return ("0"+v).slice(-2);};
+  return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+}
+function saveState(){
+  try{localStorage.setItem(STATE_KEY,JSON.stringify({n:student.name,p:student.phone,i:idx,
+    a:answers,f:flags,s:startedAt,fin:finished,sc:lastScore,sent:sentOK,ex:exits,fl:focusLog}));}catch(e){}
+}
+function loadState(){try{var r=localStorage.getItem(STATE_KEY);return r?JSON.parse(r):null;}catch(e){return null;}}
+function show(name){
+  curScr=name;
+  ["reg","exam","map","check","res"].forEach(function(s){$("scr-"+s).classList.toggle("on",s===name);});
+  var on=(name==="exam"||name==="map"||name==="check");
+  $("hdr").classList.toggle("hide",!on);
+  $("ftr").classList.toggle("hide",name!=="exam");
+  $("main").scrollTop=0;
+  paintWatermark();
+  if(name==="map"){var g=$("grid");if(g)g.scrollTop=0;}
+}
+function answeredCount(){var c=0;answers.forEach(function(a){if(a!==null)c++;});return c;}
+function updateChrome(){
+  var a=answeredCount();
+  $("ptext").textContent="سؤال "+ar(idx+1)+" من "+ar(DATA.length);
+  $("pfill").style.width=(a/DATA.length*100)+"%";
+  $("cnts").textContent="اتجاوب "+ar(a)+" · الباقي "+ar(DATA.length-a);
+  $("prevB").disabled=(idx===0);
+  $("nextB").textContent=(idx===DATA.length-1)?"SUBMIT":"NEXT QUESTION";
+  var f=$("flagB");f.classList.toggle("on",!!flags[idx]);
+  f.textContent=flags[idx]?"MARKED":"MARK FOR REVIEW";
+}
+function fmt(ms){
+  var s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=s%60;
+  function p2(v){return ("0"+v).slice(-2);}
+  return (h>0)?(h+":"+p2(m)+":"+p2(ss)):(p2(m)+":"+p2(ss));
+}
+function tick(){
+  if(finished)return;
+  var r=startedAt+EXAM_MINUTES*60000-Date.now(),t=$("timer");
+  t.textContent=fmt(r);
+  t.classList.toggle("low",r<=300000);
+  if(r<=0){autoSubmit();return;}
+  if(r<=300000&&!warned){warned=true;$("warn").classList.add("on");}
+}
+function startTimer(){if(timerId)clearInterval(timerId);tick();timerId=setInterval(tick,1000);}
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+function autoSubmit(){if(finished)return;$("warn").classList.remove("on");finishExam();}
+function finishExam(){
+  if(finished)return;
+  finished=true;stopTimer();$("warn").classList.remove("on");hideExitWarn();
+  renderResult(false);show("res");saveState();
+}
+
+/* ===== العلامة المائية ===== */
+var WM_POS=[[6,12],[62,8],[28,34],[70,44],[10,62],[52,74],[34,88]];
+function paintWatermark(){
+  var box=$("wm");if(!box)return;
+  if(!student.name&&curScr==="reg"){box.classList.remove("on");box.innerHTML="";return;}
+  box.classList.add("on");
+  var name=(student.name||"STUDENT");
+  if(box.getAttribute("data-sig")===name+"|"+WM_POS.length)return;
+  box.setAttribute("data-sig",name+"|"+WM_POS.length);
+  box.innerHTML="";
+  var cls=["a","b","c"];
+  WM_POS.forEach(function(pos,i){
+    var s=el("span",cls[i%3],(i%2===0?name:"عمر أحمد | امتحان رسمي"));
+    s.style.top=pos[1]+"%";s.style.left=pos[0]+"%";
+    s.style.fontSize=(i%2===0?11:9)+"px";
+    s.style.animationDelay=(-(i*3.7))+"s";
+    box.appendChild(s);
+  });
+}
+
+/* ===== منع الغش / التوثيق ===== */
+function examLive(){return !finished&&(curScr==="exam"||curScr==="map"||curScr==="check");}
+function updateExits(){
+  var e=$("exits");if(!e)return;
+  e.textContent="الخروج: "+ar(exits)+" من "+ar(EXIT_LIMIT);
+  e.classList.toggle("warn",exits>0);
+}
+function showExitWarn(){
+  var m=$("exitmsg");
+  if(m)m.innerHTML="الخروج من صفحة الامتحان بيتسجّل مع وقته. لو خرجت "+ar(EXIT_LIMIT)+" مرات، الامتحان بيتسلّم لوحده بالإجابات اللي اخترتها.<br><b>خرجت "+ar(exits)+" من "+ar(EXIT_LIMIT)+".</b>";
+  var w=$("exitwarn");if(w)w.classList.add("on");
+}
+function hideExitWarn(){var w=$("exitwarn");if(w)w.classList.remove("on");}
+function countExit(){
+  if(!examLive()||awayCounted)return;
+  awayCounted=true;exits++;
+  focusLog.push(Date.now());
+  updateExits();saveState();
+  if(exits>=EXIT_LIMIT){autoReason="exit";hideExitWarn();finishExam();return;}
+  showExitWarn();
+}
+function focusList(){
+  if(!focusLog.length)return "مفيش مرات خروج مسجّلة.";
+  return focusLog.map(function(t){return timeStr(t);}).join(" · ");
+}
+function stemHtml(q,open){
+  var o=open?" open":"";
+  var h="";
+  if(q.passage)h+='<details class="pbox"'+o+'><summary>READ THE PASSAGE</summary><div class="passage">'+q.passage+'</div></details>';
+  if(q.stem){
+    var plain=String(q.stem).replace(/<[^>]*>/g,"");
+    var wrapEn=isLatin(plain)&&!/class="en"/.test(q.stem);
+    h+=(wrapEn?'<div class="en">':'<div class="stemtext">')+q.stem+'</div>';
+  }
+  return h;
+}
+function renderQuestion(){
+  var q=DATA[idx],host=$("qhost");host.innerHTML="";
+  var prev=idx>0?DATA[idx-1]:null;
+  if(q.sec&&(!prev||prev.sec!==q.sec)){
+    var sb=el("div","secbar");
+    sb.appendChild(el("span",null,q.sec));
+    var sm=0,sc=0;DATA.forEach(function(x){if(x.sec===q.sec){sm+=(x.marks||1);sc++;}});
+    sb.appendChild(el("span","m",countTxt(sc)+" · "+ar(sm)+" درجة"));
+    host.appendChild(sb);
+  }
+  var card=el("div","glass qcard");
+  var meta=el("div","qmeta");
+  meta.appendChild(el("span","qnum","Q"+ar(idx+1)));
+  meta.appendChild(el("span","mks",ar(q.marks||1)+" درجة · "+q.l));
+  card.appendChild(meta);
+  var stem=el("div","stem");
+  stem.innerHTML=stemHtml(q,(idx===0)||!prev||prev.sec!==q.sec);
+  card.appendChild(stem);
+  var opts=el("div","opts");
+  for(var i=0;i<q.opts.length;i++){
+    (function(i){
+      var b=el("button","opt"+(answers[idx]===i?" sel":"")+(needLtr(q.opts[i],q)?" ltr":""));
+      b.type="button";
+      b.setAttribute("aria-pressed",answers[idx]===i?"true":"false");
+      b.appendChild(el("span","badge",LETTERS[i]));
+      b.appendChild(el("span","otext"+(needLtr(q.opts[i],q)?" ltr":""),q.opts[i]));
+      b.onclick=function(){answers[idx]=i;renderQuestion();saveState();};
+      opts.appendChild(b);
+    })(i);
+  }
+  card.appendChild(opts);
+  host.appendChild(card);
+  updateChrome();
+}
+function renderMap(){
+  var g=$("grid");g.innerHTML="";
+  DATA.forEach(function(q,i){
+    var b=el("button",null,ar(i+1));b.type="button";
+    if(answers[i]!==null)b.classList.add("ans");
+    if(flags[i])b.classList.add("flg");
+    if(i===idx)b.classList.add("cur");
+    b.setAttribute("aria-label","سؤال "+ar(i+1)+(answers[i]!==null?" تمت الإجابة":" لم تتم")+(flags[i]?" محدد للمراجعة":""));
+    b.onclick=function(){idx=i;renderQuestion();saveState();show("exam");};
+    g.appendChild(b);
+  });
+  var a=answeredCount(),c=$("counts");c.innerHTML="";
+  c.appendChild(el("span","pill a","تمت: "+ar(a)));
+  c.appendChild(el("span","pill r","لم تتم: "+ar(DATA.length-a)));
+  var fl=flags.filter(Boolean).length;
+  if(fl)c.appendChild(el("span","pill f","مراجعة: "+ar(fl)));
+}
+function renderCheck(){
+  var h=$("chkhost");h.innerHTML="";
+  var un=[];answers.forEach(function(a,i){if(a===null)un.push(i);});
+  h.appendChild(el("h2",null,"قبل التسليم"));
+  if(!un.length){h.appendChild(el("p",null,"كل الأسئلة اتجاوبت. تقدر تسلّم الامتحان."));}
+  else{
+    h.appendChild(el("p",null,"فيه "+ar(un.length)+" سؤال من غير إجابة. دوس على الرقم يوديك للسؤال:"));
+    var g=el("div","chips");
+    un.forEach(function(i){
+      var b=el("button",null,ar(i+1));b.type="button";
+      b.onclick=function(){idx=i;renderQuestion();saveState();show("exam");};
+      g.appendChild(b);
+    });
+    h.appendChild(g);
+  }
+  var b1=el("button","primary","SUBMIT EXAM");b1.type="button";b1.onclick=finishExam;h.appendChild(b1);
+  var b2=el("button","ghost","رجوع للأسئلة");b2.type="button";b2.onclick=function(){show("exam");};h.appendChild(b2);
+}
+function renderResult(restore){
+  var score=calcScore(),tot=scoredTotal();
+  lastScore=score;
+  var host=$("reshost");host.innerHTML="";
+  var card=el("div","scorecard");
+  var big=el("div","big");
+  big.appendChild(el("span","got",ar(score)));
+  big.appendChild(el("span","of","من "+ar(tot)));
+  card.appendChild(big);
+  var passed=score>=PASS_MARK;
+  card.appendChild(el("div","verdict "+(passed?"ok":"bad"),passed?"PASSED · ناجح":"FAILED · لم ينجح"));
+  card.appendChild(el("div","subl","النسبة "+ar(Math.round(score/Math.max(1,tot)*100))+"% — حصلت على "+ar(score)+" من "+ar(tot)));
+  card.appendChild(el("div","pmark","درجة النجاح "+ar(PASS_MARK)+" من "+ar(tot)));
+  if(autoReason==="exit")card.appendChild(el("div","pmark","تم تسليم الامتحان تلقائيًا بعد "+ar(EXIT_LIMIT)+" مرات خروج من صفحة الامتحان."));
+  var fl=el("div","focuslog");
+  fl.innerHTML="<b>سجل التركيز:</b> "+ar(focusLog.length)+" مرة خروج — "+focusList();
+  card.appendChild(fl);
+  var sb=el("button","send wait","جارٍ إرسال درجتك…");sb.id="sendbox";sb.type="button";sb.disabled=true;
+  sb.onclick=function(){if(sb.className.indexOf("bad")>=0)resendPending();};
+  card.appendChild(sb);host.appendChild(card);
+
+  var nb=el("button","ghost","ابدأ الامتحان من الأول");nb.type="button";
+  nb.onclick=function(){
+    try{localStorage.removeItem(STATE_KEY);localStorage.removeItem(PENDING_KEY);}catch(e){}
+    finished=false;startedAt=0;lastScore=0;autoReason="";exits=0;awayCounted=false;sentOK=false;warned=false;focusLog=[];
+    answers=new Array(DATA.length).fill(null);flags=new Array(DATA.length).fill(false);idx=0;
+    $("in-name").value="";$("in-phone").value="";updateExits();paintWatermark();show("reg");
+  };
+  host.appendChild(nb);
+
+  var sec=el("div","analysis");
+  sec.appendChild(el("h2",null,"DETAILED ANSWER ANALYSIS"));
+  var right=0;DATA.forEach(function(q,i){if(answers[i]===q.a)right++;});
+  sec.appendChild(el("div","hint","إجابات صحيحة: "+ar(right)+" من "+ar(DATA.length)+" · كل سؤال مع القاعدة وسبب صحة الإجابة وسبب خطأ كل اختيار."));
+  host.appendChild(sec);
+  buildReview(sec);
+
+  if(restore){
+    if(sentOK){sb.className="send ok";sb.textContent="تم إرسال درجتك للمدرس.";sb.disabled=true;}
+    else if(storeGet()){resendPending();}
+    else{sb.className="send bad";sb.textContent="لم يتم إرسال درجتك للمدرس بعد، اضغط للإرسال مرة أخرى.";sb.disabled=false;}
+    return;
+  }
+  submitResult(score);
+}
+function buildReview(host){
+  DATA.forEach(function(q,i){
+    var ok=answers[i]===q.a;
+    var card=el("div","rev");
+    var h=el("div","qmeta");
+    h.appendChild(el("span","qnum","Q"+ar(i+1)));
+    h.appendChild(el("span","tag "+(ok?"ok":"bad"),answers[i]===null?"لم تُجب":(ok?"صحيحة":"خطأ")));
+    card.appendChild(h);
+    var stem=el("div","stem");stem.innerHTML=stemHtml(q,false);card.appendChild(stem);
+    var r1=el("div","row");
+    r1.appendChild(el("div","k","إجابتك"));
+    var v1=el("div","v");
+    v1.textContent=(answers[i]===null)?"لم تُجب":(LETTERS[answers[i]]+" — "+q.opts[answers[i]]);
+    r1.appendChild(v1);card.appendChild(r1);
+    var r2=el("div","row");
+    r2.appendChild(el("div","k","الإجابة الصحيحة"));
+    var v2=el("div","v");v2.textContent=LETTERS[q.a]+" — "+q.opts[q.a];
+    r2.appendChild(v2);card.appendChild(r2);
+    if(q.rule){
+      var r3=el("div","row");
+      r3.appendChild(el("div","k","القاعدة"));
+      var v3=el("div","v");v3.innerHTML=rich(q.rule);
+      r3.appendChild(v3);card.appendChild(r3);
+    }
+    if(q.why){
+      var r4=el("div","row");
+      r4.appendChild(el("div","k","ليه صح"));
+      var v4=el("div","v");v4.innerHTML=rich(q.why);
+      r4.appendChild(v4);card.appendChild(r4);
+    }
+    var box=el("div","optsbox");
+    q.opts.forEach(function(o,k){
+      var line=el("div","optline "+(k===q.a?"good":"wrong")+(needLtr(o,q)?" ltr":""));
+      if(needLtr(o,q))line.style.direction="ltr";
+      line.appendChild(el("span","l",LETTERS[k]));
+      var t=el("span","t");
+      t.appendChild(document.createTextNode(o));
+      var w=el("span","why");w.innerHTML=rich(optReason(q,k));t.appendChild(w);
+      line.appendChild(t);
+      box.appendChild(line);
+    });
+    card.appendChild(box);
+    if(q.ex){card.appendChild(el("div","ex","مثال: "+q.ex));}
+    host.appendChild(card);
+  });
+}
+function normPhone(v){
+  var s=String(v||"").replace(/[\s\-()]/g,"");
+  if(s.indexOf("+20")===0)s="0"+s.slice(3);
+  else if(s.indexOf("0020")===0)s="0"+s.slice(4);
+  else if(s.indexOf("20")===0&&s.length===12)s="0"+s.slice(2);
+  return s;
+}
+function validPhone(v){return /^01[0125][0-9]{8}$/.test(normPhone(v));}
+function bind(){
+  $("mapbtn").onclick=function(){renderMap();show("map");};
+  $("backToQ").onclick=function(){show("exam");};
+  $("firstUnB").onclick=function(){var i=answers.indexOf(null);if(i<0)i=0;idx=i;renderQuestion();saveState();show("exam");};
+  $("submitB").onclick=function(){renderCheck();show("check");};
+  $("prevB").onclick=function(){if(idx>0){idx--;renderQuestion();saveState();}};
+  $("nextB").onclick=function(){
+    if(idx===DATA.length-1){renderCheck();show("check");return;}
+    idx++;renderQuestion();saveState();
+  };
+  $("flagB").onclick=function(){flags[idx]=!flags[idx];updateChrome();saveState();};
+  $("warnOk").onclick=function(){$("warn").classList.remove("on");};
+  $("exitOk").onclick=hideExitWarn;
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden){countExit();}
+    else{awayCounted=false;if(!finished)tick();}
+  });
+  window.addEventListener("blur",function(){countExit();});
+  window.addEventListener("focus",function(){awayCounted=false;if(!finished)tick();});
+  ["copy","cut","paste","contextmenu"].forEach(function(t){
+    document.addEventListener(t,function(e){if(examLive())e.preventDefault();},true);
+  });
+  $("startB").onclick=function(){
+    var i1=$("in-name"),i2=$("in-phone");
+    var nm=i1.value.trim().replace(/\s+/g," ");
+    var okName=nm.length>=3,okPhone=validPhone(i2.value);
+    $("f-name").classList.toggle("bad",!okName);
+    $("f-phone").classList.toggle("bad",!okPhone);
+    if(!okName){i1.focus();return;}
+    if(!okPhone){i2.focus();return;}
+    student.name=nm;student.phone=normPhone(i2.value);
+    exits=0;awayCounted=false;autoReason="";warned=false;focusLog=[];updateExits();
+    idx=0;answers=new Array(DATA.length).fill(null);flags=new Array(DATA.length).fill(false);
+    startedAt=Date.now();finished=false;sentOK=false;
+    paintWatermark();
+    renderQuestion();show("exam");startTimer();saveState();
+  };
+  $("in-phone").addEventListener("keydown",function(e){if(e.key==="Enter")$("startB").click();});
+  var pb=$("pendbox");
+  if(storeGet())pb.style.display="";
+  pb.querySelector("button").onclick=function(){resendPending();};
+}
+var _setSend=setSend;
+setSend=function(state){
+  _setSend(state);
+  if(state==="ok"||state==="busy"){sentOK=true;saveState();}
+};
+bind();
+updateExits();
+(function(){
+  var q=$("st-q"),t=$("st-t"),m=$("st-m"),e=$("st-e");
+  if(q)q.textContent=ar(DATA.length);
+  if(t)t.textContent=ar(EXAM_MINUTES);
+  if(m)m.textContent=ar(scoredTotal());
+  if(e){var first=DATA[0]?(DATA[0].marks||1):1;e.textContent=ar(first);}
+})();
+var _st=loadState();
+if(_st&&_st.a&&_st.a.length===DATA.length){
+  student.name=_st.n||"";student.phone=_st.p||"";
+  answers=_st.a;flags=_st.f||flags;startedAt=_st.s||0;finished=!!_st.fin;
+  lastScore=_st.sc||0;sentOK=!!_st.sent;exits=_st.ex||0;focusLog=_st.fl||[];
+  updateExits();
+  if(finished){renderResult(true);show("res");}
+  else{
+    idx=Math.min(_st.i||0,DATA.length-1);
+    if(!startedAt)startedAt=Date.now();
+    renderQuestion();show("exam");startTimer();
+  }
+}else{
+  show("reg");
+}
+resolveEndpoint();
+window.addEventListener("online",function(){if(storeGet())resendPending();});
+(function(){
+  var p=storeGet();
+  if(!p)return;
+  sendWithRetry(p,function(st){if(st==="ok"||st==="busy"){var pb=$("pendbox");if(pb)pb.style.display="none";}});
+})();
+</script>
+</body>
+</html>
+
