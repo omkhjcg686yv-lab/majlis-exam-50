@@ -24,6 +24,7 @@
 
   /* الغرفة: رسايل بتتسحب بالـpolling، ومؤشر (آخر id) يمنع التكرار */
   var POLL_MS = 4000;
+  var TIMEOUT_MS = 12000;   /* بعد كده نعتبر الطلب فشل بدل ما الشاشة تفضل «بيحمّل» */
   var rooms = null, roomsErr = null;
   var room = null, msgs = [], msgCursor = 0, msgErr = null, msgLoading = false;
   var pollTimer = null, seenMsg = {};
@@ -112,12 +113,38 @@
     if (code === 'invalid_avatar') return 'الصورة دي مش مقبولة. جرّب صورة تانية.';
     if (code === 'invalid_name') return 'اكتب اسم من حرفين على الأقل.';
     if (code === 'empty') return 'اكتب حاجة الأول.';
+    if (code === 'timeout') return 'السيرفر اتأخر في الرد. اتأكد من النت وجرّب تاني.';
     if (code === 'own_post') return 'ده منشورك إنت — متقدرش تبلّغ عنه.';
     if (code === 'not_found') return 'الحاجة دي مش موجودة — يمكن اتمسحت.';
     return 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.';
   }
 
   // ── الاتصال بالسيرفر ───────────────────────────────────────────────
+
+  /* مهلة للطلب: لو السيرفر اتعلّق، الشاشة تطلع حالة خطأ بدل «بيحمّل» للأبد */
+  function withTimeout(promise, ms) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        var err = new Error('timeout');
+        err.code = 'timeout';
+        reject(err);
+      }, ms);
+      promise.then(function (value) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(value);
+      }, function (err) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        reject(err);
+      });
+    });
+  }
 
   function api(path, opts) {
     opts = opts || {};
@@ -126,7 +153,7 @@
     if (token) headers['Authorization'] = 'Bearer ' + token;
     var init = { method: opts.method || 'GET', headers: headers, cache: 'no-store' };
     if (opts.body !== undefined) init.body = JSON.stringify(opts.body);
-    return fetch(API + path, init).then(function (res) {
+    return withTimeout(fetch(API + path, init), TIMEOUT_MS).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (res.status === 401 && token) { forgetAccount(); }
         if (!res.ok || !data || data.ok !== true) {
