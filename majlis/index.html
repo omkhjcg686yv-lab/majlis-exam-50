@@ -70,6 +70,12 @@
     <h2 class="home-title">الأقسام</h2>
     <div class="home-grid" id="homeGrid"></div>
 
+    <div class="notif-row" id="notifRow" hidden>
+      <span class="notif-ico">🔔</span>
+      <span class="notif-text">فعّل الإشعارات عشان تعرف بالجديد (امتحان، رسالة في المجلس، تذكير)</span>
+      <button class="btn small gold" id="notifBtn" type="button">تفعيل</button>
+    </div>
+
     <div class="install-card" id="installCard" hidden>
       <div class="install-text">
         <strong id="installTitle">ثبّت المنصة كتطبيق</strong>
@@ -184,7 +190,14 @@
     </div>
 
     <div class="chat-name" id="chatNameBox" hidden>
-      <input id="chatNameInput" type="text" maxlength="24" placeholder="اكتب اسمك" autocomplete="off">
+      <div class="prof-row">
+        <button class="prof-avatar" id="profAvatarBtn" type="button" aria-label="اختار صورة">
+          <img id="profAvatarImg" alt="" hidden>
+          <span id="profAvatarIco">☺</span>
+        </button>
+        <input id="profFile" type="file" accept="image/*" hidden>
+        <input id="chatNameInput" type="text" maxlength="24" placeholder="اسمك" autocomplete="off">
+      </div>
       <button class="btn small gold" id="chatNameSave" type="button">حفظ</button>
     </div>
 
