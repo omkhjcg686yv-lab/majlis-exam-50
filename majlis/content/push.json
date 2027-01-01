@@ -1,7 +1,8 @@
 {
- "enabled": false,
+ "enabled": true,
  "vapid": "",
+ "keyApi": "https://majlis-al-qurra-production.up.railway.app/api/push/public-key",
  "subscribe": "https://majlis-al-qurra-production.up.railway.app/api/push/subscribe",
  "unsubscribe": "https://majlis-al-qurra-production.up.railway.app/api/push/unsubscribe",
- "note": "لتفعيل الإشعارات الخارجية: حط المفتاح العام (publicKey) من web-push هنا، وخلي enabled=true"
+ "note": "المفتاح العام بييجي من /api/push/public-key وقت التشغيل. vapid هنا احتياطي بس لو الـAPI وقع."
 }
