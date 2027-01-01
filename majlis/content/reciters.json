@@ -519,7 +519,7 @@
   },
   {
    "id": "r62",
-   "name": "مشاري العفاسي (3)",
+   "name": "مشاري العفاسي",
    "reciter": "مشاري العفاسي",
    "rewaya": "حفص عن عاصم - مرتل",
    "server": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/",
@@ -528,7 +528,7 @@
   },
   {
    "id": "r63",
-   "name": "ماهر المعيقلي (3)",
+   "name": "ماهر المعيقلي",
    "reciter": "ماهر المعيقلي",
    "rewaya": "حفص عن عاصم - المصحف المجود",
    "server": "https://cdn.mp3quran.net/audio/maher-muaiqly/r3/",
@@ -545,7 +545,7 @@
   },
   {
    "id": "r65",
-   "name": "سعود الشريم (2)",
+   "name": "سعود الشريم",
    "reciter": "سعود الشريم",
    "rewaya": "حفص عن عاصم - مرتل",
    "server": "https://cdn.mp3quran.net/audio/saud-shuraim/r1/",
@@ -555,7 +555,7 @@
   },
   {
    "id": "r66",
-   "name": "فارس عباد (2)",
+   "name": "فارس عباد",
    "reciter": "فارس عباد",
    "rewaya": "حفص عن عاصم - مرتل",
    "server": "https://cdn.mp3quran.net/audio/fares-abbad/r1/",
@@ -564,7 +564,7 @@
   },
   {
    "id": "r67",
-   "name": "ياسر الدوسري (2)",
+   "name": "ياسر الدوسري",
    "reciter": "ياسر الدوسري",
    "rewaya": "حفص عن عاصم - مرتل",
    "server": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/",
@@ -573,7 +573,7 @@
   },
   {
    "id": "r68",
-   "name": "هاني الرفاعي (2)",
+   "name": "هاني الرفاعي",
    "reciter": "هاني الرفاعي",
    "rewaya": "حفص عن عاصم - مرتل",
    "server": "https://cdn.mp3quran.net/audio/hani-rifai/r1/",
@@ -581,7 +581,7 @@
   },
   {
    "id": "r69",
-   "name": "محمد أيوب (2)",
+   "name": "محمد أيوب",
    "reciter": "محمد أيوب",
    "rewaya": "حفص عن عاصم - تلاوة مميزة",
    "server": "https://cdn.mp3quran.net/audio/muhammad-ayyub/r2/",
@@ -607,7 +607,7 @@
   },
   {
    "id": "r72",
-   "name": "ناصر القطامي (2)",
+   "name": "ناصر القطامي",
    "reciter": "ناصر القطامي",
    "rewaya": "حفص عن عاصم - مرتل",
    "server": "https://cdn.mp3quran.net/audio/nasser-qatami/r1/",
@@ -831,7 +831,7 @@
   },
   {
    "id": "r96",
-   "name": "رشيد بلعالية (2)",
+   "name": "رشيد بلعالية",
    "reciter": "رشيد بلعالية",
    "rewaya": "ورش عن نافع - مرتل",
    "server": "https://cdn.mp3quran.net/audio/rachid-belalia/r1/",
@@ -954,7 +954,7 @@
   },
   {
    "id": "r109",
-   "name": "صلاح الهاشم (2)",
+   "name": "صلاح الهاشم",
    "reciter": "صلاح الهاشم",
    "rewaya": "حفص عن عاصم - مرتل",
    "server": "https://cdn.mp3quran.net/audio/salah-hashim/r1/",
@@ -998,7 +998,7 @@
   },
   {
    "id": "r114",
-   "name": "عبدالباسط عبدالصمد (2)",
+   "name": "عبدالباسط عبدالصمد",
    "reciter": "عبدالباسط عبدالصمد",
    "rewaya": "حفص عن عاصم - مرتل",
    "server": "https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/",
@@ -1342,7 +1342,7 @@
   },
   {
    "id": "r155",
-   "name": "مفتاح السلطني (5)",
+   "name": "مفتاح السلطني",
    "reciter": "مفتاح السلطني",
    "rewaya": "رويس عن يعقوب الحضرمي - مرتل",
    "server": "https://cdn.mp3quran.net/audio/muftah-saltani/r10/",
@@ -1518,7 +1518,7 @@
   },
   {
    "id": "r176",
-   "name": "إبراهيم الدوسري (2)",
+   "name": "إبراهيم الدوسري",
    "reciter": "إبراهيم الدوسري",
    "rewaya": "حفص عن عاصم - مرتل",
    "server": "https://cdn.mp3quran.net/audio/ibrahim-dosari/r2/",
@@ -1640,7 +1640,7 @@
   },
   {
    "id": "r190",
-   "name": "أحمد الطرابلسي (2)",
+   "name": "أحمد الطرابلسي",
    "reciter": "أحمد الطرابلسي",
    "rewaya": "حفص عن عاصم - مرتل",
    "server": "https://cdn.mp3quran.net/audio/ahmad-tarabulsi/r2/",
@@ -1843,7 +1843,7 @@
   },
   {
    "id": "r214",
-   "name": "عبدالله الموسى (2)",
+   "name": "عبدالله الموسى",
    "reciter": "عبدالله الموسى",
    "rewaya": "حفص عن عاصم - مرتل",
    "server": "https://cdn.mp3quran.net/audio/abdullah-mousa/r1/",
@@ -1993,7 +1993,7 @@
   },
   {
    "id": "r232",
-   "name": "أحمد ديبان (13)",
+   "name": "أحمد ديبان",
    "reciter": "أحمد ديبان",
    "rewaya": "ورش عن نافع من طريق الأزرق - مرتل",
    "server": "https://cdn.mp3quran.net/audio/ahmad-deeban/r7/",
@@ -2025,7 +2025,7 @@
   },
   {
    "id": "r236",
-   "name": "عكاشة كميني (2)",
+   "name": "عكاشة كميني",
    "reciter": "عكاشة كميني",
    "rewaya": "البزي عن ابن كثير - مرتل",
    "server": "https://cdn.mp3quran.net/audio/okasha-kameny/r2/",
