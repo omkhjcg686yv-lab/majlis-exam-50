@@ -302,6 +302,38 @@
     searchIndex = idx;
   }
 
+  /* ---------------- تحميل تدريجي للقوائم الطويلة ---------------- */
+  var ioList = [];
+
+  function lazyChunk(cfg) {
+    var made = 0;
+    var io = null;
+    var done = false;
+    function fill() {
+      if (done) return;
+      var end = Math.min(made + cfg.chunk, cfg.total);
+      for (var i = made; i < end; i++) cfg.container.appendChild(cfg.make(i));
+      made = end;
+      if (made >= cfg.total) {
+        done = true;
+        if (cfg.moreBtn && cfg.moreBtn.parentNode) cfg.moreBtn.parentNode.removeChild(cfg.moreBtn);
+        if (cfg.sentinel && cfg.sentinel.parentNode) cfg.sentinel.parentNode.removeChild(cfg.sentinel);
+        if (io) { io.disconnect(); io = null; }
+      }
+    }
+    if (cfg.moreBtn) cfg.moreBtn.onclick = fill;
+    fill();
+    if ('IntersectionObserver' in window && cfg.sentinel) {
+      try {
+        io = new IntersectionObserver(function (entries) {
+          if (entries[0] && entries[0].isIntersecting) fill();
+        }, { root: cfg.root || null, rootMargin: '400px' });
+        io.observe(cfg.sentinel);
+        ioList.push(io);
+      } catch (e) { io = null; }
+    }
+  }
+
   /* ---------------- نافذة سفلية ---------------- */
   var sheetNode = null;
   function closeSheet() {
@@ -369,6 +401,8 @@
   function cleanupAll() {
     for (var i = 0; i < leaveHooks.length; i++) { try { leaveHooks[i](); } catch (e) {} }
     leaveHooks = [];
+    for (var j = 0; j < ioList.length; j++) { try { ioList[j].disconnect(); } catch (e) {} }
+    ioList = [];
     closeSheet();
     if (root && root.parentNode) root.parentNode.removeChild(root);
     root = null; bodyEl = null; playerEl = null;
@@ -489,11 +523,19 @@
     hd.innerHTML = icon('book') + '<span>السور — ' + ar(114) + '</span>';
     listCard.appendChild(hd);
     var grid = el('div', 'qw-grid');
-    for (var i = 0; i < 114; i++) {
-      grid.appendChild(surahTile(i + 1));
-    }
-    listCard.appendChild(grid);
+    var gridWrap = el('div');
+    gridWrap.appendChild(grid);
+    var sentinel = el('div');
+    gridWrap.appendChild(sentinel);
+    var moreSurahs = el('button', 'qw-btn ghost sm block', 'عرض المزيد من السور');
+    moreSurahs.style.marginTop = '10px';
+    gridWrap.appendChild(moreSurahs);
+    listCard.appendChild(gridWrap);
     frag.appendChild(listCard);
+    lazyChunk({
+      container: grid, total: 114, chunk: 24, sentinel: sentinel, moreBtn: moreSurahs,
+      make: function (i) { return surahTile(i + 1); }
+    });
 
     var wrap = el('div');
     wrap.appendChild(frag);
@@ -531,15 +573,42 @@
 
   function openNumberSheet(title, count, unit, cb) {
     openSheet(title, function (inner, close) {
+      var jumpRow = el('div', 'qw-inline');
+      jumpRow.style.marginBottom = '10px';
+      var inp = document.createElement('input');
+      inp.type = 'number';
+      inp.min = '1';
+      inp.max = String(count);
+      inp.placeholder = 'انتقل إلى ' + unit + ' رقم…';
+      inp.style.cssText = 'flex:1;padding:10px 12px;border-radius:12px;border:1px solid rgba(15,58,44,.18);' +
+        'font-family:inherit;font-size:13px;background:transparent;color:inherit';
+      var goBtn = el('button', 'qw-btn gold sm', 'انتقال');
+      goBtn.onclick = function () {
+        var n = parseInt(inp.value, 10);
+        if (n >= 1 && n <= count) { close(); cb(n); }
+        else toast('اكتب رقم بين ١ و' + ar(count));
+      };
+      jumpRow.appendChild(inp);
+      jumpRow.appendChild(goBtn);
+      inner.appendChild(jumpRow);
+
       var grid = el('div', 'qw-numgrid');
-      for (var i = 1; i <= count; i++) {
-        (function (n) {
+      var sentinel = el('div');
+      var moreBtn = el('button', 'qw-btn ghost sm block', 'عرض المزيد');
+      moreBtn.style.marginTop = '10px';
+      inner.appendChild(grid);
+      inner.appendChild(sentinel);
+      inner.appendChild(moreBtn);
+      lazyChunk({
+        container: grid, total: count, chunk: 60, sentinel: sentinel, moreBtn: moreBtn,
+        root: inner.closest('.qw-sheet-card') || null,
+        make: function (i) {
+          var n = i + 1;
           var b = el('button', '', ar(n));
           b.onclick = function () { close(); cb(n); };
-          grid.appendChild(b);
-        })(i);
-      }
-      inner.appendChild(grid);
+          return b;
+        }
+      });
     });
   }
 
@@ -985,7 +1054,7 @@
 
     var listCard = el('div', 'qw-card');
     var hd = el('div', 'qw-card-title');
-    hd.innerHTML = icon('mic') + '<span>القراء — ' + ar(RECITERS.length) + '</span>';
+    hd.innerHTML = icon('mic') + '<span>' + ar(RECITERS.length) + ' قارئًا متاحًا</span>';
     listCard.appendChild(hd);
     var list = el('div', 'qw-list');
     listCard.appendChild(list);
@@ -1012,7 +1081,7 @@
     input.oninput = function () { S.reciterQuery = input.value; paint(); };
     paint();
 
-    wrap.appendChild(el('div', 'qw-hint', 'التلاوات من مكتبات EveryAyah و mp3quran المفتوحة.'));
+    wrap.appendChild(el('div', 'qw-hint', 'العدد ده هو القراء اللي صوتهم متحقَّق وشغال هنا (تلاوة آية بآية أو سورة كاملة)، من مكتبتي EveryAyah و mp3quran المفتوحتين.'));
 
     var plCard = el('div', 'qw-card');
     var plHd = el('div', 'qw-card-title');
@@ -1048,8 +1117,16 @@
     wrap.appendChild(hd);
 
     var list = el('div', 'qw-list');
-    for (var s = 1; s <= 114; s++) {
-      (function (n) {
+    var sentinel = el('div');
+    var moreBtn = el('button', 'qw-btn ghost sm block', 'عرض المزيد من السور');
+    moreBtn.style.marginTop = '10px';
+    wrap.appendChild(list);
+    wrap.appendChild(sentinel);
+    wrap.appendChild(moreBtn);
+    lazyChunk({
+      container: list, total: 114, chunk: 20, sentinel: sentinel, moreBtn: moreBtn,
+      make: function (i) {
+        var n = i + 1;
         var m = surahMeta(n);
         var row = el('button', 'qw-row');
         row.appendChild(el('div', 'qw-surah-num', ar(n)));
@@ -1062,10 +1139,9 @@
         pb.onclick = function (e) { e.stopPropagation(); playSurah(r.id, n, 1); };
         row.appendChild(pb);
         row.onclick = function () { playSurah(r.id, n, 1); };
-        list.appendChild(row);
-      })(s);
-    }
-    wrap.appendChild(list);
+        return row;
+      }
+    });
     return wrap;
   }
 
