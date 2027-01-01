@@ -4,12 +4,13 @@
   "counts": {
     "arabic": 5,
     "english": 5,
-    "physics": 5,
+    "physics": 10,
     "chemistry": 5,
     "history": 5,
-    "math": 6
+    "math": 6,
+    "programming": 5
   },
-  "total": 31,
+  "total": 41,
   "subjects": [
     {
       "id": "arabic",
@@ -18,6 +19,8 @@
       "exams": [
         {
           "slug": "arabic-exam-daily",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "arabic",
           "file": "arabic-exam-daily.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-daily.html",
@@ -32,6 +35,8 @@
         },
         {
           "slug": "arabic-exam-t2",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "arabic",
           "file": "arabic-exam-t2.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-t2.html",
@@ -46,6 +51,8 @@
         },
         {
           "slug": "arabic-exam-01-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "arabic",
           "file": "arabic-exam-01-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-01-2027-01-01.html",
@@ -60,6 +67,8 @@
         },
         {
           "slug": "arabic-exam-02-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "arabic",
           "file": "arabic-exam-02-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-02-2027-01-01.html",
@@ -74,6 +83,8 @@
         },
         {
           "slug": "arabic-exam-03-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "arabic",
           "file": "arabic-exam-03-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-03-2027-01-01.html",
@@ -95,6 +106,8 @@
       "exams": [
         {
           "slug": "english-exam-daily",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "english",
           "file": "english-exam-daily.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/english-exam-daily.html",
@@ -109,6 +122,8 @@
         },
         {
           "slug": "ultimate-english-exam",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "english",
           "file": "ultimate-english-exam.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/ultimate-english-exam.html",
@@ -123,6 +138,8 @@
         },
         {
           "slug": "english-exam-01-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "english",
           "file": "english-exam-01-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/english-exam-01-2027-01-01.html",
@@ -137,6 +154,8 @@
         },
         {
           "slug": "english-exam-02-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "english",
           "file": "english-exam-02-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/english-exam-02-2027-01-01.html",
@@ -151,6 +170,8 @@
         },
         {
           "slug": "english-exam-03-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "english",
           "file": "english-exam-03-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/english-exam-03-2027-01-01.html",
@@ -168,10 +189,12 @@
     {
       "id": "physics",
       "name": "الفيزياء",
-      "count": 5,
+      "count": 10,
       "exams": [
         {
           "slug": "physics-ch1-hard",
+          "chapter": "الفصل الأول",
+          "chapter_no": 1,
           "subject": "physics",
           "file": "physics-ch1-hard.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-ch1-hard.html",
@@ -186,6 +209,8 @@
         },
         {
           "slug": "physics-exam-daily",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "physics",
           "file": "physics-exam-daily.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-exam-daily.html",
@@ -199,7 +224,89 @@
           "date": null
         },
         {
+          "slug": "physics-ch1-exam-01-2027-01-01",
+          "chapter": "الفصل الأول",
+          "chapter_no": 1,
+          "subject": "physics",
+          "file": "physics-ch1-exam-01-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-ch1-exam-01-2027-01-01.html",
+          "title": "امتحان الفيزياء · الفصل الأول — تانية بكالوريا",
+          "level": "الفصل الأول · النسخة 1 · متجهات وحركة ومقذوفات",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "physics-ch1-exam-02-2027-01-01",
+          "chapter": "الفصل الأول",
+          "chapter_no": 1,
+          "subject": "physics",
+          "file": "physics-ch1-exam-02-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-ch1-exam-02-2027-01-01.html",
+          "title": "امتحان الفيزياء · الفصل الأول — تانية بكالوريا",
+          "level": "الفصل الأول · النسخة 2 · متجهات وحركة ومقذوفات",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "physics-ch1-exam-03-2027-01-01",
+          "chapter": "الفصل الأول",
+          "chapter_no": 1,
+          "subject": "physics",
+          "file": "physics-ch1-exam-03-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-ch1-exam-03-2027-01-01.html",
+          "title": "امتحان الفيزياء · الفصل الأول — تانية بكالوريا",
+          "level": "الفصل الأول · النسخة 3 · متجهات وحركة ومقذوفات",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "physics-ch1-exam-04-2027-01-01",
+          "chapter": "الفصل الأول",
+          "chapter_no": 1,
+          "subject": "physics",
+          "file": "physics-ch1-exam-04-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-ch1-exam-04-2027-01-01.html",
+          "title": "امتحان الفيزياء · الفصل الأول — تانية بكالوريا",
+          "level": "الفصل الأول · النسخة 4 · متجهات وحركة ومقذوفات",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "physics-ch1-exam-05-2027-01-01",
+          "chapter": "الفصل الأول",
+          "chapter_no": 1,
+          "subject": "physics",
+          "file": "physics-ch1-exam-05-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-ch1-exam-05-2027-01-01.html",
+          "title": "امتحان الفيزياء · الفصل الأول — تانية بكالوريا",
+          "level": "الفصل الأول · النسخة 5 · متجهات وحركة ومقذوفات",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
           "slug": "physics-exam-01-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "physics",
           "file": "physics-exam-01-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-exam-01-2027-01-01.html",
@@ -214,6 +321,8 @@
         },
         {
           "slug": "physics-exam-02-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "physics",
           "file": "physics-exam-02-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-exam-02-2027-01-01.html",
@@ -228,6 +337,8 @@
         },
         {
           "slug": "physics-exam-03-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "physics",
           "file": "physics-exam-03-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-exam-03-2027-01-01.html",
@@ -249,6 +360,8 @@
       "exams": [
         {
           "slug": "chemistry-exam-01-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "chemistry",
           "file": "chemistry-exam-01-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-01-2027-01-01.html",
@@ -263,6 +376,8 @@
         },
         {
           "slug": "chemistry-exam-02-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "chemistry",
           "file": "chemistry-exam-02-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-02-2027-01-01.html",
@@ -277,6 +392,8 @@
         },
         {
           "slug": "chemistry-exam-03-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "chemistry",
           "file": "chemistry-exam-03-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-03-2027-01-01.html",
@@ -291,6 +408,8 @@
         },
         {
           "slug": "chemistry-exam-04-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "chemistry",
           "file": "chemistry-exam-04-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-04-2027-01-01.html",
@@ -305,6 +424,8 @@
         },
         {
           "slug": "chemistry-exam-05-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "chemistry",
           "file": "chemistry-exam-05-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-05-2027-01-01.html",
@@ -326,6 +447,8 @@
       "exams": [
         {
           "slug": "history-exam-t2",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "history",
           "file": "history-exam-t2.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-t2.html",
@@ -340,6 +463,8 @@
         },
         {
           "slug": "history-exam-01-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "history",
           "file": "history-exam-01-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-01-2027-01-01.html",
@@ -354,6 +479,8 @@
         },
         {
           "slug": "history-exam-02-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "history",
           "file": "history-exam-02-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-02-2027-01-01.html",
@@ -368,6 +495,8 @@
         },
         {
           "slug": "history-exam-03-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "history",
           "file": "history-exam-03-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-03-2027-01-01.html",
@@ -382,6 +511,8 @@
         },
         {
           "slug": "history-exam-04-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "history",
           "file": "history-exam-04-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-04-2027-01-01.html",
@@ -403,6 +534,8 @@
       "exams": [
         {
           "slug": "exam-hard",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "math",
           "file": "exam-hard.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/exam-hard.html",
@@ -417,6 +550,8 @@
         },
         {
           "slug": "math-exam-01-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "math",
           "file": "math-exam-01-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-01-2027-01-01.html",
@@ -431,6 +566,8 @@
         },
         {
           "slug": "math-exam-02-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "math",
           "file": "math-exam-02-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-02-2027-01-01.html",
@@ -445,6 +582,8 @@
         },
         {
           "slug": "math-exam-03-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "math",
           "file": "math-exam-03-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-03-2027-01-01.html",
@@ -459,6 +598,8 @@
         },
         {
           "slug": "math-exam-04-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "math",
           "file": "math-exam-04-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-04-2027-01-01.html",
@@ -473,11 +614,100 @@
         },
         {
           "slug": "math-exam-05-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
           "subject": "math",
           "file": "math-exam-05-2027-01-01.html",
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-05-2027-01-01.html",
           "title": "امتحان الرياضيات — تانية بكالوريا",
           "level": "مستوى متقدم · تطبيقات وحساب",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        }
+      ]
+    },
+    {
+      "id": "programming",
+      "name": "البرمجة (بايثون)",
+      "count": 5,
+      "exams": [
+        {
+          "slug": "programming-exam-01-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
+          "subject": "programming",
+          "file": "programming-exam-01-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/programming-exam-01-2027-01-01.html",
+          "title": "امتحان البرمجة (بايثون) — تانية بكالوريا",
+          "level": "مستوى مبتدئ · أساسيات بايثون",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "programming-exam-02-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
+          "subject": "programming",
+          "file": "programming-exam-02-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/programming-exam-02-2027-01-01.html",
+          "title": "امتحان البرمجة (بايثون) — تانية بكالوريا",
+          "level": "مستوى مبتدئ · نصوص وشروط",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "programming-exam-03-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
+          "subject": "programming",
+          "file": "programming-exam-03-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/programming-exam-03-2027-01-01.html",
+          "title": "امتحان البرمجة (بايثون) — تانية بكالوريا",
+          "level": "مستوى مبتدئ · عمليات وقراءة كود",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "programming-exam-04-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
+          "subject": "programming",
+          "file": "programming-exam-04-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/programming-exam-04-2027-01-01.html",
+          "title": "امتحان البرمجة (بايثون) — تانية بكالوريا",
+          "level": "مستوى متوسط · قراءة كود وأخطاء",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "programming-exam-05-2027-01-01",
+          "chapter": null,
+          "chapter_no": null,
+          "subject": "programming",
+          "file": "programming-exam-05-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/programming-exam-05-2027-01-01.html",
+          "title": "امتحان البرمجة (بايثون) — تانية بكالوريا",
+          "level": "مستوى متوسط · مراجعة شاملة",
           "questions": 30,
           "minutes": 90,
           "marks": 30,
