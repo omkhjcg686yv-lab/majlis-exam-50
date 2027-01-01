@@ -29,6 +29,10 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
     </span>
   </div>
   <div class="top-actions">
+    <button class="icon-btn av-btn" id="topAvatar" type="button" title="حسابي" aria-label="حسابي" hidden>
+      <img id="topAvatarImg" alt="" hidden>
+      <span id="topAvatarIco" aria-hidden="true">☺</span>
+    </button>
     <button class="icon-btn bell-btn" id="bellBtn" type="button" title="الإشعارات" aria-label="الإشعارات">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M10.5 20a2 2 0 0 0 3 0"/></svg>
       <span class="bell-dot" id="bellDot" hidden>٠</span>
@@ -155,9 +159,16 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
           <img id="accPickImg" alt="" hidden><span id="accPickIco">☺</span>
         </button>
         <input id="accFile" type="file" accept="image/*" hidden>
+        <input id="accCam" type="file" accept="image/*" capture="user" hidden>
         <input id="accNameInput" type="text" maxlength="24" placeholder="اسمك" autocomplete="off">
         <button class="btn small gold" id="accSave" type="button">حفظ</button>
       </div>
+      <div class="prof-actions">
+        <button class="btn small ghost" id="accCamBtn" type="button">صورة من الكاميرا</button>
+        <button class="btn small ghost" id="accFileBtn" type="button">من المعرض</button>
+        <button class="btn small ghost" id="accAvatarClear" type="button">شيل الصورة</button>
+      </div>
+      <small class="prof-hint" id="profHint">الصورة بتتصغّر على جهازك (١٢٨ بكسل) وبتتحفظ هنا بس — مش بتترفع لأي سيرفر.</small>
     </div>
     <div class="set-list">
       <button class="set-row" type="button" data-set="theme">الوضع الليلي <span id="setTheme">—</span></button>
