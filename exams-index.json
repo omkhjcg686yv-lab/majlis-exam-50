@@ -1,0 +1,261 @@
+{
+ "name": "مكتبة امتحانات تانية بكالوريا",
+ "updated": "2027-01-01",
+ "base_url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/",
+ "format": {
+  "questions": 30,
+  "marks": 30,
+  "minutes": 90,
+  "pass_mark": 20
+ },
+ "subjects": {
+  "arabic": {
+   "name_ar": "اللغة العربية",
+   "exams": [
+    "arabic-exam-01-2027-01-01",
+    "arabic-exam-02-2027-01-01",
+    "arabic-exam-03-2027-01-01"
+   ]
+  },
+  "chemistry": {
+   "name_ar": "الكيمياء",
+   "exams": [
+    "chemistry-exam-01-2027-01-01",
+    "chemistry-exam-02-2027-01-01",
+    "chemistry-exam-03-2027-01-01"
+   ]
+  },
+  "english": {
+   "name_ar": "اللغة الإنجليزية",
+   "exams": [
+    "english-exam-01-2027-01-01",
+    "english-exam-02-2027-01-01",
+    "english-exam-03-2027-01-01"
+   ]
+  },
+  "history": {
+   "name_ar": "التاريخ",
+   "exams": [
+    "history-exam-01-2027-01-01",
+    "history-exam-02-2027-01-01",
+    "history-exam-03-2027-01-01"
+   ]
+  },
+  "math": {
+   "name_ar": "الرياضيات",
+   "exams": [
+    "math-exam-01-2027-01-01",
+    "math-exam-02-2027-01-01",
+    "math-exam-03-2027-01-01"
+   ]
+  },
+  "physics": {
+   "name_ar": "الفيزياء",
+   "exams": [
+    "physics-exam-01-2027-01-01",
+    "physics-exam-02-2027-01-01",
+    "physics-exam-03-2027-01-01"
+   ]
+  }
+ },
+ "exams": [
+  {
+   "slug": "arabic-exam-01-2027-01-01",
+   "subject": "arabic",
+   "subject_ar": "اللغة العربية",
+   "title": "امتحان اللغة العربية — نسخة 01",
+   "label": "arabic-2027-01-01-01",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-01-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  },
+  {
+   "slug": "arabic-exam-02-2027-01-01",
+   "subject": "arabic",
+   "subject_ar": "اللغة العربية",
+   "title": "امتحان اللغة العربية — نسخة 02",
+   "label": "arabic-2027-01-01-02",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-02-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  },
+  {
+   "slug": "arabic-exam-03-2027-01-01",
+   "subject": "arabic",
+   "subject_ar": "اللغة العربية",
+   "title": "امتحان اللغة العربية — نسخة 03",
+   "label": "arabic-2027-01-01-03",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-03-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  },
+  {
+   "slug": "chemistry-exam-01-2027-01-01",
+   "subject": "chemistry",
+   "subject_ar": "الكيمياء",
+   "title": "امتحان الكيمياء — نسخة 01",
+   "label": "chemistry-2027-01-01-01",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-01-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  },
+  {
+   "slug": "chemistry-exam-02-2027-01-01",
+   "subject": "chemistry",
+   "subject_ar": "الكيمياء",
+   "title": "امتحان الكيمياء — نسخة 02",
+   "label": "chemistry-2027-01-01-02",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-02-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  },
+  {
+   "slug": "chemistry-exam-03-2027-01-01",
+   "subject": "chemistry",
+   "subject_ar": "الكيمياء",
+   "title": "امتحان الكيمياء — نسخة 03",
+   "label": "chemistry-2027-01-01-03",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-03-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  },
+  {
+   "slug": "english-exam-01-2027-01-01",
+   "subject": "english",
+   "subject_ar": "اللغة الإنجليزية",
+   "title": "امتحان اللغة الإنجليزية — نسخة 01",
+   "label": "english-2027-01-01-01",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/english-exam-01-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  },
+  {
+   "slug": "english-exam-02-2027-01-01",
+   "subject": "english",
+   "subject_ar": "اللغة الإنجليزية",
+   "title": "امتحان اللغة الإنجليزية — نسخة 02",
+   "label": "english-2027-01-01-02",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/english-exam-02-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  },
+  {
+   "slug": "english-exam-03-2027-01-01",
+   "subject": "english",
+   "subject_ar": "اللغة الإنجليزية",
+   "title": "امتحان اللغة الإنجليزية — نسخة 03",
+   "label": "english-2027-01-01-03",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/english-exam-03-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  },
+  {
+   "slug": "history-exam-01-2027-01-01",
+   "subject": "history",
+   "subject_ar": "التاريخ",
+   "title": "امتحان التاريخ — نسخة 01",
+   "label": "history-2027-01-01-01",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-01-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  },
+  {
+   "slug": "history-exam-02-2027-01-01",
+   "subject": "history",
+   "subject_ar": "التاريخ",
+   "title": "امتحان التاريخ — نسخة 02",
+   "label": "history-2027-01-01-02",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-02-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  },
+  {
+   "slug": "history-exam-03-2027-01-01",
+   "subject": "history",
+   "subject_ar": "التاريخ",
+   "title": "امتحان التاريخ — نسخة 03",
+   "label": "history-2027-01-01-03",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-03-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  },
+  {
+   "slug": "math-exam-01-2027-01-01",
+   "subject": "math",
+   "subject_ar": "الرياضيات",
+   "title": "امتحان الرياضيات — نسخة 01",
+   "label": "math-2027-01-01-01",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-01-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  },
+  {
+   "slug": "math-exam-02-2027-01-01",
+   "subject": "math",
+   "subject_ar": "الرياضيات",
+   "title": "امتحان الرياضيات — نسخة 02",
+   "label": "math-2027-01-01-02",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-02-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  },
+  {
+   "slug": "math-exam-03-2027-01-01",
+   "subject": "math",
+   "subject_ar": "الرياضيات",
+   "title": "امتحان الرياضيات — نسخة 03",
+   "label": "math-2027-01-01-03",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-03-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  },
+  {
+   "slug": "physics-exam-01-2027-01-01",
+   "subject": "physics",
+   "subject_ar": "الفيزياء",
+   "title": "امتحان الفيزياء — نسخة 01",
+   "label": "physics-2027-01-01-01",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-exam-01-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  },
+  {
+   "slug": "physics-exam-02-2027-01-01",
+   "subject": "physics",
+   "subject_ar": "الفيزياء",
+   "title": "امتحان الفيزياء — نسخة 02",
+   "label": "physics-2027-01-01-02",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-exam-02-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  },
+  {
+   "slug": "physics-exam-03-2027-01-01",
+   "subject": "physics",
+   "subject_ar": "الفيزياء",
+   "title": "امتحان الفيزياء — نسخة 03",
+   "label": "physics-2027-01-01-03",
+   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-exam-03-2027-01-01.html",
+   "questions": 30,
+   "marks": 30,
+   "minutes": 90
+  }
+ ]
+}
