@@ -48,7 +48,16 @@ self.addEventListener('fetch', function (e) {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { c.put(req, copy); });
         return res;
-      }).catch(function () { return caches.match(req, { ignoreSearch: true }); })
+      }).catch(function () {
+        return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+          if (!hit) return hit;
+          return hit.blob().then(function (body) {
+            var h = new Headers(hit.headers);
+            h.set('X-Majlis-Cache', '1');
+            return new Response(body, { status: 200, statusText: 'OK', headers: h });
+          });
+        });
+      })
     );
     return;
   }
