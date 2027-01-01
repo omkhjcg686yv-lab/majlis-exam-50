@@ -1,6 +1,6 @@
 /* مجلس القراء — service worker
    بيخلي التطبيق يفتح من غير نت، وبيحدّث الملفات الأساسية في الخلفية */
-var CACHE = 'majlis-v1';
+var CACHE = 'majlis-v1_6-202701011951';
 var SHELL = ['./', './index.html', './app.js', './style.css', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -57,6 +57,20 @@ self.addEventListener('fetch', function (e) {
             return new Response(body, { status: 200, statusText: 'OK', headers: h });
           });
         });
+      })
+    );
+    return;
+  }
+
+  // ملفات الكود: شبكة أولًا (عشان أي تحديث يوصل من أول فتحة) والكاش احتياطي
+  if (/\/(app\.js|style\.css|index\.html)$/.test(url.pathname) || url.pathname.slice(-1) === '/') {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        return res;
+      }).catch(function () {
+        return caches.match(req, { ignoreSearch: true });
       })
     );
     return;
