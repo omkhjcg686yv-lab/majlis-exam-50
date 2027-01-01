@@ -421,7 +421,7 @@ function setSend(state){
   }
   var pb = document.getElementById("pendbox");
   if(pb && (state==="ok" || state==="busy")) pb.style.display = "none";
-  if(pb && state==="fail" && !document.getElementById("sendbox")) pb.style.display = "";
+  if(pb && state==="fail" && !document.getElementById("sendbox") && storeGet()) pb.style.display = "";
 }
 
 var LAST_GOOD_KEY = "instinct_exam_endpoint_v1";
@@ -521,7 +521,7 @@ function submitResult(score){
 }
 function resendPending(){
   var body = storeGet();
-  if(!body){ setSend("fail"); return; }
+  if(!body){ var pbx=document.getElementById("pendbox"); if(pbx)pbx.style.display="none"; return; }
   setSend("wait");
   sendWithRetry(body, function(st){
     if(st === "ok") setSend("ok");
@@ -815,7 +815,7 @@ function bind(){
   };
   $("in-phone").addEventListener("keydown",function(e){if(e.key==="Enter")$("startB").click();});
   var pb=$("pendbox");
-  if(storeGet())pb.style.display="";
+  if(pb)pb.style.display="none";
   pb.querySelector("button").onclick=function(){resendPending();};
 }
 function normPhone(v){
