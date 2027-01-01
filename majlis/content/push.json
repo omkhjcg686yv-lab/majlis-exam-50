@@ -1,0 +1,7 @@
+{
+ "enabled": false,
+ "vapid": "",
+ "subscribe": "https://majlis-al-qurra-production.up.railway.app/api/push/subscribe",
+ "unsubscribe": "https://majlis-al-qurra-production.up.railway.app/api/push/unsubscribe",
+ "note": "لتفعيل الإشعارات الخارجية: حط المفتاح العام (publicKey) من web-push هنا، وخلي enabled=true"
+}
