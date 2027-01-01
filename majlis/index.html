@@ -8,6 +8,12 @@
 <title>مجلس القراء — القرآن والأذكار ومواقيت الصلاة</title>
 <meta name="description" content="منصة مجلس القراء: المصحف كامل مع التلاوات، أذكار الصباح والمساء، ومواقيت الصلاة. تعمل من أي موبايل بدون تحميل وبدون تسجيل.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3d2e'/%3E%3Cpath d='M32 12l4.6 12.4L49 29l-12.4 4.6L32 46l-4.6-12.4L15 29l12.4-4.6z' fill='%23e8d9a8'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مجلس القراء">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -63,6 +69,14 @@
 
     <h2 class="home-title">الأقسام</h2>
     <div class="home-grid" id="homeGrid"></div>
+
+    <div class="install-card" id="installCard" hidden>
+      <div class="install-text">
+        <strong id="installTitle">ثبّت المنصة كتطبيق</strong>
+        <small id="installNote">أيقونة على شاشة موبايلك، وتفتح على طول من غير متصفح.</small>
+      </div>
+      <button class="btn small gold" id="installBtn" type="button">ثبّت التطبيق</button>
+    </div>
   </section>
 
   <!-- القرآن -->

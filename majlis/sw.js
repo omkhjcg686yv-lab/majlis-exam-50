@@ -1,0 +1,67 @@
+/* مجلس القراء — service worker
+   بيخلي التطبيق يفتح من غير نت، وبيحدّث الملفات الأساسية في الخلفية */
+var CACHE = 'majlis-v1';
+var SHELL = ['./', './index.html', './app.js', './style.css', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(
+    caches.open(CACHE).then(function (c) {
+      return Promise.all(SHELL.map(function (u) {
+        return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
+      }));
+    }).then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // البث والتلاوات والـAPI بتروح للشبكة على طول
+
+  // طلبات فتح الصفحة: شبكة أولًا، ولو مفيش نت افتح النسخة المحفوظة
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+        return res;
+      }).catch(function () {
+        return caches.match('./index.html').then(function (hit) { return hit || caches.match('./'); });
+      })
+    );
+    return;
+  }
+
+  // محتوى JSON: شبكة أولًا (عشان التحديثات توصل)، ولو فشلت النسخة المحفوظة
+  if (url.pathname.indexOf('/content/') !== -1) {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        return res;
+      }).catch(function () { return caches.match(req, { ignoreSearch: true }); })
+    );
+    return;
+  }
+
+  // باقي ملفات الموقع: من الكاش على طول مع تحديث في الخلفية
+  e.respondWith(
+    caches.match(req, { ignoreSearch: true }).then(function (hit) {
+      var net = fetch(req).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        return res;
+      }).catch(function () { return hit; });
+      return hit || net;
+    })
+  );
+});
