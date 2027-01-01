@@ -88,3 +88,36 @@ self.addEventListener('fetch', function (e) {
     })
   );
 });
+
+// ===== إشعارات خارجية (Web Push): بتوصل حتى والتطبيق مقفول =====
+self.addEventListener('push', function (e) {
+  var data = {};
+  try { data = e.data ? e.data.json() : {}; }
+  catch (err) { try { data = { body: e.data.text() }; } catch (e2) { data = {}; } }
+  var title = data.title || 'مجلس القراء';
+  var opts = {
+    body: data.body || '',
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    dir: 'rtl',
+    lang: 'ar',
+    tag: data.tag || ('majlis-' + Date.now()),
+    data: { url: data.url || './' }
+  };
+  e.waitUntil(self.registration.showNotification(title, opts));
+});
+
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (c.url && c.url.indexOf(self.registration.scope) === 0) {
+        try { c.focus(); c.postMessage({ type: 'notif-open', url: url }); } catch (err) {}
+        return;
+      }
+    }
+    if (clients.openWindow) return clients.openWindow(url);
+  }));
+});
