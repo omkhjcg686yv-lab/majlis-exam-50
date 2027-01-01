@@ -29,6 +29,17 @@
     return v;
   }
 
+  // الردود بتيجي أحيانًا فيها نجوم ماركداون — بنشيلها عشان تطلع نص نضيف
+  function cleanAnswer(t) {
+    return String(t)
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/\*([^*\n]+)\*/g, '$1')
+      .replace(/^#{1,6}\s*/gm, '')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/^\s*[-*]\s+/gm, '• ')
+      .trim();
+  }
+
   function addMsg(who, text) {
     var wrap = document.createElement('div');
     wrap.className = 'ai-msg ' + who;
@@ -75,7 +86,7 @@
       if (res.code === 429) { addMsg('bot', 'في طلبات كتير في وقت واحد — استنى دقيقة وجرّب تاني.'); return; }
       if (res.code === 400) { addMsg('bot', 'السؤال مش مقبول من السيرفر. جرّب تصيغه تاني.'); return; }
       if (!res.d || res.d.ok !== true || !a) { addMsg('bot', 'مش قادر أجاوب دلوقتي. جرّب تاني بعد شوية.'); return; }
-      addMsg('bot', String(a));
+      addMsg('bot', cleanAnswer(String(a)));
     }).catch(function () {
       pending.remove();
       log.pop();
@@ -93,7 +104,7 @@
     root = document.createElement('div');
     root.className = 'ai-wrap';
     root.innerHTML =
-      '<div class="ai-head">' +
+      '<div class="sys-head">' +
         '<h1>عالم الذكاء</h1>' +
         '<p>اسأل في القرآن والحديث والفقه العام — الإجابات استرشادية، وارجع لأهل العلم في الفتوى.</p>' +
       '</div>' +
