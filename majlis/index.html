@@ -85,6 +85,36 @@
     </div>
   </section>
 
+  <!-- حسابي -->
+  <section class="view" id="view-account" hidden>
+    <div class="acc-card">
+      <div class="acc-av" id="accAvatar"><img id="accAvatarImg" alt="" hidden><span id="accAvatarIco">☺</span></div>
+      <div class="acc-id">
+        <strong id="accName">زائر</strong>
+        <small id="accSub">سجّل اسمك وصورتك</small>
+      </div>
+    </div>
+    <div class="acc-edit">
+      <div class="prof-row">
+        <button class="prof-avatar" id="accAvatarBtn" type="button" aria-label="اختار صورة">
+          <img id="accPickImg" alt="" hidden><span id="accPickIco">☺</span>
+        </button>
+        <input id="accFile" type="file" accept="image/*" hidden>
+        <input id="accNameInput" type="text" maxlength="24" placeholder="اسمك" autocomplete="off">
+        <button class="btn small gold" id="accSave" type="button">حفظ</button>
+      </div>
+    </div>
+    <div class="set-list">
+      <button class="set-row" type="button" data-set="theme">الوضع الليلي <span id="setTheme">—</span></button>
+      <button class="set-row" type="button" data-set="notif">الإشعارات <span id="setNotif">—</span></button>
+      <button class="set-row" type="button" data-set="install">تثبيت التطبيق <span id="setInstall">—</span></button>
+      <button class="set-row" type="button" data-set="about">عن المنصة <span>›</span></button>
+    </div>
+  </section>
+
+  <!-- حاوية الوحدات (systems/<id>/<id>.js) -->
+  <section class="view" id="view-system" hidden></section>
+
   <!-- القرآن -->
   <section class="view" id="view-quran">
     <div class="resume" id="resumeCard" hidden>
