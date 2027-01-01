@@ -40,6 +40,31 @@
 
 <main id="app">
 
+  <!-- الواجهة -->
+  <section class="view" id="view-home" hidden>
+    <div class="hero">
+      <div class="hero-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5V20.5"/><path d="M8 7.5h7"/><path d="M8 11h7"/></svg></div>
+      <h1 id="heroName">مجلس القراء</h1>
+      <p id="heroTag">رفيقك في القرآن والذكر والعلم</p>
+      <p class="hero-date" id="heroDate"></p>
+      <div class="hero-stats">
+        <span>١١٤ سورة</span><span>٢٨١ قارئ</span><span>٣٦١٠٤ حديث</span><span>٢٤ مجموعة أذكار</span>
+      </div>
+      <button class="btn gold hero-start" id="heroStart" type="button">ابدأ القراءة</button>
+    </div>
+
+    <div class="resume" id="homeResume" hidden>
+      <div class="resume-text">
+        <small>كمّل من حيث وقفت</small>
+        <strong id="homeResumeLabel">—</strong>
+      </div>
+      <button class="btn small" id="homeResumeBtn" type="button">افتح</button>
+    </div>
+
+    <h2 class="home-title">الأقسام</h2>
+    <div class="home-grid" id="homeGrid"></div>
+  </section>
+
   <!-- القرآن -->
   <section class="view" id="view-quran">
     <div class="resume" id="resumeCard" hidden>
@@ -111,6 +136,7 @@
           <div class="pl-bar" id="plBar" role="slider" aria-label="موضع التلاوة"><span class="pl-fill" id="plFill"></span></div>
           <div class="pl-time"><span id="plCur">٠:٠٠</span><span class="pl-sep">/</span><span id="plDur">٠:٠٠</span></div>
         </div>
+        <button class="pl-rate" id="plRate" type="button" aria-label="سرعة التلاوة">١×</button>
         <audio id="audio" preload="none" playsinline></audio>
       </div>
       <p class="hint" id="syncNote" hidden></p>
@@ -180,6 +206,7 @@
   <section class="view" id="view-radio" hidden>
     <div class="radio-now" id="radioNow" hidden>
       <span id="radioNowName">—</span>
+      <button class="btn small ghost" id="radioPlay" type="button" aria-label="تشغيل/إيقاف">❚❚</button>
       <button class="btn small" id="radioStop" type="button">إيقاف</button>
     </div>
     <input id="radioSearch" type="search" placeholder="دوّر على قارئ في الإذاعة" autocomplete="off">
