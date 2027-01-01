@@ -6,11 +6,11 @@
     "english": 10,
     "physics": 10,
     "chemistry": 10,
-    "history": 7,
+    "history": 10,
     "math": 10,
     "programming": 10
   },
-  "total": 67,
+  "total": 70,
   "subjects": [
     {
       "id": "arabic",
@@ -683,7 +683,7 @@
     {
       "id": "history",
       "name": "التاريخ",
-      "count": 7,
+      "count": 10,
       "exams": [
         {
           "slug": "history-exam-t2",
@@ -790,6 +790,54 @@
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-07-2027-01-01.html",
           "title": "امتحان التاريخ — تانية بكالوريا",
           "level": "مستوى متقدم · الاحتلال والحركة الوطنية",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "history-exam-08-2027-01-01",
+          "chapter": "مصر بعد 1952",
+          "chapter_no": 3,
+          "subject": "history",
+          "file": "history-exam-08-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-08-2027-01-01.html",
+          "title": "امتحان التاريخ — تانية بكالوريا",
+          "level": "مستوى متقدم · مصر بعد 1952",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "history-exam-09-2027-01-01",
+          "chapter": "الدولة والمجتمع",
+          "chapter_no": 4,
+          "subject": "history",
+          "file": "history-exam-09-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-09-2027-01-01.html",
+          "title": "امتحان التاريخ — تانية بكالوريا",
+          "level": "مستوى متقدم · الدولة والمجتمع في مصر الحديثة",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "history-exam-10-2027-01-01",
+          "chapter": "مراجعة شاملة",
+          "chapter_no": 5,
+          "subject": "history",
+          "file": "history-exam-10-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-10-2027-01-01.html",
+          "title": "امتحان التاريخ — تانية بكالوريا",
+          "level": "مستوى متقدم · مراجعة شاملة",
           "questions": 30,
           "minutes": 90,
           "marks": 30,
