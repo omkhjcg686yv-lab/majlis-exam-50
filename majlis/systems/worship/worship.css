@@ -317,6 +317,18 @@ html[data-theme="night"] .mw-tasbih-ring b { color: #e3c274; color: var(--mw-gol
 .mw-chip-b { border: 1px solid #e7ddc6; border: 1px solid var(--mw-line); background: #fbf6ea; background: var(--mw-card-2); border-radius: 999px; padding: 7px 12px; font-size: .78rem; }
 .mw-chip-b.on { background: #0f3d2e; background: var(--mw-green); color: #f4efdd; border-color: #0f3d2e; border-color: var(--mw-green); }
 .mw-chip-b.sm { min-width: 52px; text-align: center; }
+.mw-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mw-quick-b {
+  border: 1px solid #e7ddc6; border: 1px solid var(--mw-line);
+  background: #fbf6ea; background: var(--mw-card-2);
+  color: #1b2a22; color: var(--mw-ink);
+  border-radius: 999px; padding: 7px 12px; font-size: .78rem;
+  font-family: inherit; line-height: 1.6; cursor: pointer;
+}
+.mw-quick-b.hot {
+  background: #0f3d2e; background: var(--mw-green);
+  color: #f4efdd; border-color: #0f3d2e; border-color: var(--mw-green); font-weight: 700;
+}
 
 /* ====== الحاسبات ====== */
 .mw-result { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e7ddc6; border-top: 1px solid var(--mw-line); }
@@ -455,9 +467,7 @@ html[data-theme="night"] .mw-sw { background: #2a3129; }
 .legacy .mw-seg > * + *,
 .legacy .mw-set-h > * + * { margin-right: 6px; }
 .legacy .mw-occ-inline > * + * { margin-right: 7px; }
-.legacy .mw-card-h > * + *,
-.legacy .mw-two > * + *,
-.legacy .mw-hero-top > * + *,
+/* تدرّج الشريط (قاعدة مستقلة، مالها علاقة بقواعد المسافات) */
 .legacy .mw-tabs-wrap.more::after {
   background: rgba(11, 31, 24, .9);
   background: -webkit-gradient(linear, left top, right top, from(rgba(11, 31, 24, .93)), to(rgba(15, 61, 46, 0)));
@@ -469,6 +479,12 @@ html[data-theme="night"] .mw-sw { background: #2a3129; }
   background: -webkit-linear-gradient(right, rgba(11, 31, 24, .93) 0%, rgba(15, 61, 46, 0) 100%);
 }
 .legacy .mw-tabs-more { box-shadow: none; }
+.legacy .mw-quick { display: flex; display: -webkit-flex; flex-wrap: wrap; }
+.legacy .mw-quick > * + * { margin-right: 6px; margin-bottom: 6px; }
+/* مسافات فقط، من غير أي خلفية */
+.legacy .mw-card-h > * + *,
+.legacy .mw-two > * + *,
+.legacy .mw-hero-top > * + *,
 .legacy .mw-cal-head > * + *,
 .legacy .mw-dhikr-bar > * + *,
 .legacy .mw-heir > * + * { margin-right: 8px; }
