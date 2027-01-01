@@ -288,13 +288,14 @@ h1,h2,h3{margin:0;line-height:1.3}
 .fx{display:block;direction:ltr;unicode-bidi:isolate;text-align:center;
    font-family:Georgia,"Times New Roman",serif;margin:6px 0;white-space:nowrap}
 </style>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230d1b33'/><path d='M14 20h14a6 6 0 016 6v20a6 6 0 00-6-6H14z' fill='%23f0b429'/><path d='M50 20H36a6 6 0 00-6 6v20a6 6 0 016-6h14z' fill='%23f7d97a'/></svg>">
 </head>
 <body>
 <div id="wm" aria-hidden="true"></div>
 <div id="app">
 <header id="hdr" class="hide">
   <div class="hrow">
-    <button id="mapbtn" type="button"><span class="gi">▦</span> QUESTION MAP</button>
+    <button id="mapbtn" type="button"><span class="gi">▦</span> خريطة الأسئلة</button>
     <div class="ptext" id="ptext">سؤال ١ من ٣٠</div>
     <div id="timer">90:00</div>
   </div>
@@ -331,7 +332,7 @@ h1,h2,h3{margin:0;line-height:1.3}
         <input id="in-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01012345678">
         <div class="err">رقم مصري غير صحيح. اكتب ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.</div>
       </div>
-      <button id="startB" class="primary" type="button">START EXAM</button>
+      <button id="startB" class="primary" type="button">ابدأ الامتحان</button>
       <div id="pendbox" style="display:none;margin-top:12px">
         <button class="ghost" type="button" style="color:#ffb3b3;border-color:rgba(255,107,107,.45);background:rgba(255,107,107,.1)">لم يتم إرسال درجتك للمدرس بعد، اضغط للإرسال مرة أخرى.</button>
       </div>
@@ -341,7 +342,7 @@ h1,h2,h3{margin:0;line-height:1.3}
       <div style="font-size:12.5px;font-weight:900;color:var(--gold2);margin-bottom:8px">تعليمات الامتحان</div>
       <ul style="margin:0;padding-inline-start:18px;font-size:12.5px;color:#c3cde0;line-height:1.9">
         <li>سؤال واحد في الشاشة، وتنقدر ترجع وتغيّر أي إجابة قبل التسليم.</li>
-        <li>المؤقت ما يبدأش غير لما تضغط <bdi style="white-space:nowrap">START EXAM</bdi></li>
+        <li>المؤقت ما يبدأش غير لما تضغط <bdi style="white-space:nowrap">ابدأ الامتحان</bdi></li>
         <li>الامتحان بيتسلّم لوحده لما الوقت يخلص.</li>
         <li>الخروج من الصفحة أو تغيير التبويب بيتسجّل، ولو خرجت ٣ مرات الامتحان بيتسلّم تلقائيًا</li>
         <li>إجاباتك محفوظة على جهازك لحد ما تسلّم.</li>
@@ -357,7 +358,7 @@ h1,h2,h3{margin:0;line-height:1.3}
   <section id="scr-exam" class="scr"><div id="qhost"></div></section>
 
   <section id="scr-map" class="scr">
-    <div class="maphead"><h2>QUESTION MAP</h2><div class="counts" id="counts"></div></div>
+    <div class="maphead"><h2>خريطة الأسئلة</h2><div class="counts" id="counts"></div></div>
     <div class="grid" id="grid"></div>
     <div class="legend">
       <span><i class="a"></i> تمت الإجابة</span>
@@ -368,7 +369,7 @@ h1,h2,h3{margin:0;line-height:1.3}
       <button id="firstUnB" class="ghost2" type="button">أول سؤال فاضي</button>
       <button id="backToQ" class="ghost2" type="button">رجوع للسؤال</button>
     </div>
-    <button id="submitB" class="primary" type="button">SUBMIT EXAM</button>
+    <button id="submitB" class="primary" type="button">تسليم الامتحان</button>
   </section>
 
   <section id="scr-check" class="scr"><div class="chk" id="chkhost"></div></section>
@@ -388,9 +389,9 @@ h1,h2,h3{margin:0;line-height:1.3}
 </div></div>
 
 <footer id="ftr" class="hide">
-  <button id="prevB" type="button">PREVIOUS</button>
-  <button id="flagB" type="button">MARK FOR REVIEW</button>
-  <button id="nextB" type="button">NEXT QUESTION</button>
+  <button id="prevB" type="button">السابق</button>
+  <button id="flagB" type="button">علّم للمراجعة</button>
+  <button id="nextB" type="button">السؤال التالي</button>
 </footer>
 </div>
 <script>
@@ -657,9 +658,9 @@ function updateChrome(){
   $("pfill").style.width=(a/DATA.length*100)+"%";
   $("cnts").textContent="اتجاوب "+ar(a)+" · الباقي "+ar(DATA.length-a);
   $("prevB").disabled=(idx===0);
-  $("nextB").textContent=(idx===DATA.length-1)?"SUBMIT":"NEXT QUESTION";
+  $("nextB").textContent=(idx===DATA.length-1)?"تسليم":"السؤال التالي";
   var f=$("flagB");f.classList.toggle("on",!!flags[idx]);
-  f.textContent=flags[idx]?"MARKED":"MARK FOR REVIEW";
+  f.textContent=flags[idx]?"معلَّم":"علّم للمراجعة";
 }
 function fmt(ms){
   var s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=s%60;
@@ -689,7 +690,7 @@ function paintWatermark(){
   var box=$("wm");if(!box)return;
   if(!student.name&&curScr==="reg"){box.classList.remove("on");box.innerHTML="";return;}
   box.classList.add("on");
-  var name=(student.name||"STUDENT");
+  var name=(student.name||"طالب");
   if(box.getAttribute("data-sig")===name+"|"+WM_POS.length)return;
   box.setAttribute("data-sig",name+"|"+WM_POS.length);
   box.innerHTML="";
@@ -731,7 +732,7 @@ function focusList(){
 function stemHtml(q,open){
   var o=open?" open":"";
   var h="";
-  if(q.passage)h+='<details class="pbox"'+o+'><summary>READ THE PASSAGE</summary><div class="passage">'+q.passage+'</div></details>';
+  if(q.passage)h+='<details class="pbox"'+o+'><summary>اقرأ القطعة</summary><div class="passage">'+q.passage+'</div></details>';
   if(q.stem){
     var plain=String(q.stem).replace(/<[^>]*>/g,"");
     var wrapEn=isLatin(plain)&&!/class="en"/.test(q.stem);
@@ -751,7 +752,7 @@ function renderQuestion(){
   }
   var card=el("div","glass qcard");
   var meta=el("div","qmeta");
-  meta.appendChild(el("span","qnum","Q"+ar(idx+1)));
+  meta.appendChild(el("span","qnum","س"+ar(idx+1)));
   meta.appendChild(el("span","mks",ar(q.marks||1)+" درجة · "+q.l));
   card.appendChild(meta);
   var stem=el("div","stem");
@@ -805,7 +806,7 @@ function renderCheck(){
     });
     h.appendChild(g);
   }
-  var b1=el("button","primary","SUBMIT EXAM");b1.type="button";b1.onclick=finishExam;h.appendChild(b1);
+  var b1=el("button","primary","تسليم الامتحان");b1.type="button";b1.onclick=finishExam;h.appendChild(b1);
   var b2=el("button","ghost","رجوع للأسئلة");b2.type="button";b2.onclick=function(){show("exam");};h.appendChild(b2);
 }
 function renderResult(restore){
@@ -818,7 +819,7 @@ function renderResult(restore){
   big.appendChild(el("span","of","من "+ar(tot)));
   card.appendChild(big);
   var passed=score>=PASS_MARK;
-  card.appendChild(el("div","verdict "+(passed?"ok":"bad"),passed?"PASSED · ناجح":"FAILED · لم ينجح"));
+  card.appendChild(el("div","verdict "+(passed?"ok":"bad"),passed?"ناجح":"لم ينجح"));
   card.appendChild(el("div","subl","النسبة "+ar(Math.round(score/Math.max(1,tot)*100))+"% — حصلت على "+ar(score)+" من "+ar(tot)));
   card.appendChild(el("div","pmark","درجة النجاح "+ar(PASS_MARK)+" من "+ar(tot)));
   if(autoReason==="exit")card.appendChild(el("div","pmark","تم تسليم الامتحان تلقائيًا بعد "+ar(EXIT_LIMIT)+" مرات خروج من صفحة الامتحان."));
@@ -839,7 +840,7 @@ function renderResult(restore){
   host.appendChild(nb);
 
   var sec=el("div","analysis");
-  sec.appendChild(el("h2",null,"DETAILED ANSWER ANALYSIS"));
+  sec.appendChild(el("h2",null,"تحليل الإجابات بالتفصيل"));
   var right=0;DATA.forEach(function(q,i){if(answers[i]===q.a)right++;});
   sec.appendChild(el("div","hint","إجابات صحيحة: "+ar(right)+" من "+ar(DATA.length)+" · كل سؤال مع القاعدة وسبب صحة الإجابة وسبب خطأ كل اختيار."));
   host.appendChild(sec);
@@ -858,7 +859,7 @@ function buildReview(host){
     var ok=answers[i]===q.a;
     var card=el("div","rev");
     var h=el("div","qmeta");
-    h.appendChild(el("span","qnum","Q"+ar(i+1)));
+    h.appendChild(el("span","qnum","س"+ar(i+1)));
     h.appendChild(el("span","tag "+(ok?"ok":"bad"),answers[i]===null?"لم تُجب":(ok?"صحيحة":"خطأ")));
     card.appendChild(h);
     var stem=el("div","stem");stem.innerHTML=stemHtml(q,false);card.appendChild(stem);
