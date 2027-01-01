@@ -477,9 +477,26 @@
         perFraction: per ? fText(per) : '',
         pct: (fNum(fDiv(f, sumAll)) * 100),
         amount: totalEstate * fNum(fDiv(f, sumAll)),
-        perAmount: per ? totalEstate * fNum(fDiv(per, sumAll)) : 0
+        perAmount: 0
       });
     });
+
+    /* ضبط الكسور: تقريب القروش مع تصحيح الفرق على أكبر نصيب حتى يساوي المجموع التركة بالضبط */
+    if (totalEstate > 0 && rows.length) {
+      var rounded = [], sumR = 0, bigI = 0, bigV = -1;
+      rows.forEach(function (r, i) {
+        var v = Math.round(r.amount * 100) / 100;
+        rounded.push(v);
+        sumR += v;
+        if (v > bigV) { bigV = v; bigI = i; }
+      });
+      var diff = Math.round((totalEstate - sumR) * 100) / 100;
+      if (diff !== 0) rounded[bigI] = Math.round((rounded[bigI] + diff) * 100) / 100;
+      rows.forEach(function (r, i) {
+        r.amount = rounded[i];
+        r.perAmount = r.count > 1 ? Math.round(r.amount / r.count * 100) / 100 : 0;
+      });
+    }
 
     var blockedOut = [];
     var seen = {};
@@ -549,6 +566,19 @@
     remind: { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false, morning: false, evening: false, wird: false },
     fired: {}
   };
+  function xhrJSON(url, ok, fail) {
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', url, true);
+      x.onreadystatechange = function () {
+        if (x.readyState !== 4) return;
+        if (x.status >= 200 && x.status < 300) {
+          try { ok(JSON.parse(x.responseText)); } catch (e) { fail(e); }
+        } else fail(new Error('HTTP ' + x.status));
+      };
+      x.send();
+    } catch (e) { fail(e); }
+  }
   function makeApi(ctx) {
     ctx = ctx || {};
     var memory = {};
@@ -581,21 +611,26 @@
           if (api.onToast) return api.onToast(msg);
         } catch (e) {}
       },
-      load: function (file) {
-        if (dataCache[file]) return Promise.resolve(dataCache[file]);
+      load: function (file, ok, fail) {
+        if (dataCache[file]) { if (ok) ok(dataCache[file]); return; }
         var url = BASE + 'data/' + file;
-        var p;
-        if (ctx.fetchJSON) p = Promise.resolve().then(function () { return ctx.fetchJSON(url); });
-        else p = Promise.reject(new Error('no ctx'));
-        return p.catch(function () {
-          return fetch(url).then(function (r) {
+        function done(json) { dataCache[file] = json; if (ok) ok(json); }
+        function bad(e) { if (fail) fail(e); }
+        function viaXhr() { xhrJSON(url, done, bad); }
+        try {
+          if (ctx.fetchJSON) {
+            var p = ctx.fetchJSON(url);
+            if (p && typeof p.then === 'function') { p.then(done, viaXhr); return; }
+          }
+        } catch (e) {}
+        if (typeof fetch === 'function' && typeof Promise !== 'undefined') {
+          fetch(url).then(function (r) {
             if (!r.ok) throw new Error('HTTP ' + r.status);
             return r.json();
-          });
-        }).then(function (json) {
-          dataCache[file] = json;
-          return json;
-        });
+          }).then(done, viaXhr);
+          return;
+        }
+        viaXhr();
       }
     };
   }
@@ -766,6 +801,8 @@
     top.appendChild(placeBtn);
     head.appendChild(top);
 
+    var navWrap = el('div', 'mw-tabs-wrap');
+    navWrap.id = 'mwTabsWrap';
     var nav = el('nav', 'mw-tabs');
     nav.id = 'mwTabs';
     TABS.forEach(function (t) {
@@ -782,7 +819,21 @@
       });
       nav.appendChild(b);
     });
-    head.appendChild(nav);
+    navWrap.appendChild(nav);
+    var more = el('button', 'mw-tabs-more');
+    more.type = 'button';
+    more.id = 'mwTabsMore';
+    more.setAttribute('aria-label', 'باقي الأقسام');
+    more.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+    more.addEventListener('click', function () { scrollTabs(nav, -1); });
+    navWrap.appendChild(more);
+    nav.addEventListener('scroll', updateTabsMore, false);
+    if (window.addEventListener) {
+      var onResize = function () { updateTabsMore(); };
+      window.addEventListener('resize', onResize, false);
+      listeners.push(function () { window.removeEventListener('resize', onResize, false); });
+    }
+    head.appendChild(navWrap);
     root.appendChild(head);
     var body = el('div', 'mw-body');
     body.id = 'mwBody';
@@ -791,6 +842,25 @@
     var toastWrap = el('div', 'mw-toast');
     toastWrap.id = 'mwToast';
     root.appendChild(toastWrap);
+  }
+  function scrollTabs(nav, dir) {
+    var before = nav.scrollLeft || 0;
+    var step = 150;
+    nav.scrollLeft = before + dir * step;
+    if ((nav.scrollLeft || 0) === before) nav.scrollLeft = before - dir * step;
+    updateTabsMore();
+  }
+  function updateTabsMore() {
+    var nav = document.getElementById('mwTabs');
+    var wrap = document.getElementById('mwTabsWrap');
+    var btn = document.getElementById('mwTabsMore');
+    if (!nav || !btn || !wrap) return;
+    var max = nav.scrollWidth - nav.clientWidth;
+    var pos = Math.abs(nav.scrollLeft || 0);
+    var show = max > 8 && pos < max - 8;
+    btn.style.display = show ? 'flex' : 'none';
+    if (show) wrap.className = 'mw-tabs-wrap more';
+    else wrap.className = 'mw-tabs-wrap';
   }
   function setSubDate() {
     var s = document.getElementById('mwSubDate');
@@ -817,6 +887,7 @@
     }[state.tab] || renderToday;
     var frag = fn();
     if (frag) body.appendChild(frag);
+    updateTabsMore();
   }
   function toast(msg) {
     var w = document.getElementById('mwToast');
@@ -1051,7 +1122,7 @@
     var dial = el('div', 'mw-dial');
     dial.id = 'mwDial';
     var svgNS = 'http://www.w3.org/2000/svg';
-    dial.innerHTML = '<svg viewBox="0 0 200 200" class="mw-dial-svg">' +
+    dial.innerHTML = '<svg viewBox="0 0 200 200" width="260" height="260" class="mw-dial-svg">' +
       '<circle cx="100" cy="100" r="94" class="mw-dial-ring"/>' +
       '<circle cx="100" cy="100" r="72" class="mw-dial-inner"/>' +
       '<g id="mwDialRose">' +
@@ -1139,10 +1210,15 @@
       toast('البوصلة اشتغلت — حرّك الموبايل على شكل ٨ لو الرقم مش ثابت');
     };
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-      DeviceOrientationEvent.requestPermission().then(function (r) {
-        if (r === 'granted') attach();
-        else toast('محتاج إذن الحساسات من إعدادات المتصفح');
-      }).catch(function () { toast('مش قادر أطلب إذن الحساسات'); });
+      try {
+        var pr = DeviceOrientationEvent.requestPermission();
+        if (pr && typeof pr.then === 'function') {
+          pr.then(function (r) {
+            if (r === 'granted') attach();
+            else toast('محتاج إذن الحساسات من إعدادات المتصفح');
+          }, function () { toast('مش قادر أطلب إذن الحساسات'); });
+        } else attach();
+      } catch (e) { toast('مش قادر أطلب إذن الحساسات'); }
     } else if (typeof DeviceOrientationEvent !== 'undefined') {
       attach();
     } else {
@@ -1210,8 +1286,8 @@
       var loadCard = card('الأذكار', 'book');
       loadCard.appendChild(el('p', 'mw-note', 'بنجهّز الأذكار…'));
       f.appendChild(loadCard);
-      api.load('adhkar.json').then(function () { if (state.tab === 'adhkar') render(); })
-        .catch(function () { toast('مقدرناش نحمّل الأذكار — اتأكد من النت'); });
+      api.load('adhkar.json', function () { if (state.tab === 'adhkar') render(); },
+        function () { toast('مقدرناش نحمّل الأذكار — اتأكد من النت'); });
       return f;
     }
     if (state.ui && state.ui.set) return renderSet(state.ui.set);
@@ -1251,8 +1327,7 @@
     setsCard.appendChild(grid);
     if (!dataCache['duas.json']) {
       var more = btn('هات الأدعية المصنفة', 'ghost full', function () {
-        api.load('duas.json').then(function () { render(); })
-          .catch(function () { toast('مقدرناش نحمّل الأدعية'); });
+        api.load('duas.json', function () { render(); }, function () { toast('مقدرناش نحمّل الأدعية'); });
       });
       setsCard.appendChild(more);
     }
@@ -2092,9 +2167,7 @@
     permText();
     rc.appendChild(permNote);
     if (('Notification' in window) && Notification.permission === 'default') {
-      rc.appendChild(btn('اسمح بالإشعارات', 'gold full', function () {
-        Notification.requestPermission().then(function () { permText(); });
-      }));
+      rc.appendChild(btn('اسمح بالإشعارات', 'gold full', function () { askNotify(permText); }));
     }
     var rgrid = el('div', 'mw-rem-list');
     PRAYER_ORDER.filter(function (x) { return x !== 'sunrise'; }).forEach(function (id) {
@@ -2144,6 +2217,14 @@
     } catch (e) {}
     toast(title + (body ? ' — ' + body : ''));
   }
+  function askNotify(cb) {
+    try {
+      if (!('Notification' in window)) return;
+      var p = Notification.requestPermission(function () { if (cb) cb(); });
+      if (p && typeof p.then === 'function') p.then(function () { if (cb) cb(); });
+      else if (cb) setTimeout(cb, 300);
+    } catch (e) { if (cb) cb(); }
+  }
   function checkReminders() {
     var now = new Date();
     var k = today();
@@ -2189,6 +2270,8 @@
     container.appendChild(root);
     buildShell();
     render();
+    setTimeout(updateTabsMore, 80);
+    setTimeout(updateTabsMore, 500);
     var iv = setInterval(tick, 20000);
     timers.push(iv);
     listeners.push(function () { clearInterval(iv); });
