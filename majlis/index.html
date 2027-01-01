@@ -124,7 +124,7 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
         <span class="dc-ico" id="dcIcoComp"></span>
         <span class="dc-body">
           <strong>المسابقات</strong>
-          <small>سؤال كل يوم — نقاط وسلسلة وإنجازات على جهازك</small>
+          <small>٨٤ امتحان في ٧ مواد + سؤال كل يوم</small>
         </span>
       </button>
     </div>
@@ -177,6 +177,25 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
       <button class="set-row" type="button" data-set="about">عن المنصة <span>›</span></button>
       <div class="set-row static" id="verRow">إصدار المنصة <span id="verNum">v2.1</span></div>
     </div>
+  </section>
+
+  <!-- امتحانات البكالوريا -->
+  <section class="view" id="view-exams" hidden>
+    <div class="page-head">
+      <button class="icon-btn back" id="examsBack" type="button" aria-label="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <h2>امتحانات البكالوريا</h2>
+      <button class="btn small ghost" id="examsReload" type="button">تحديث</button>
+    </div>
+    <p class="exams-sub" id="examsSub">بنجيب قائمة الامتحانات…</p>
+    <div class="subj-grid" id="examsSubjects"></div>
+    <div class="exams-list" id="examsList"></div>
+    <div class="exams-fail" id="examsFail" hidden>
+      <p class="empty" id="examsFailText">مش قادر أجيب قائمة الامتحانات.</p>
+      <button class="btn small gold" id="examsRetry" type="button">جرّب تاني</button>
+    </div>
+
+    <h3 class="sec-title">سؤال كل يوم</h3>
+    <div id="dailyQuizHost"></div>
   </section>
 
   <!-- الإشعارات -->
