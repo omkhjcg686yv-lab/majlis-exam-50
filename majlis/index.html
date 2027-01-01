@@ -67,8 +67,47 @@
       <button class="btn small" id="homeResumeBtn" type="button">افتح</button>
     </div>
 
-    <h2 class="home-title">الأقسام</h2>
+    <div class="dash-row" id="dashPrayer">
+      <button class="dash-card" id="prayerCard" type="button">
+        <span class="dc-ico" id="dcIcoPrayer"></span>
+        <span class="dc-body">
+          <strong id="dcPrayerName">مواقيت الصلاة</strong>
+          <small id="dcPrayerSub">اضغط تشوف المواقيت كاملة</small>
+        </span>
+      </button>
+      <button class="dash-card" id="wirdCard" type="button">
+        <span class="dc-ico">✦</span>
+        <span class="dc-body">
+          <strong>ورد اليوم</strong>
+          <small id="dcWird">٠ من ٢٠ آية</small>
+        </span>
+      </button>
+    </div>
+
+    <h2 class="home-title">العوالم</h2>
     <div class="home-grid" id="homeGrid"></div>
+
+    <h2 class="home-title">آية اليوم</h2>
+    <article class="daily-card" id="dailyAyah">
+      <p class="daily-text" id="dailyAyahText">—</p>
+      <div class="daily-foot"><small id="dailyAyahSrc">—</small><button class="btn small ghost" id="dailyAyahOpen" type="button">افتح في المصحف</button></div>
+    </article>
+
+    <h2 class="home-title">حديث اليوم</h2>
+    <article class="daily-card" id="dailyHadith">
+      <p class="daily-text hadith" id="dailyHadithText">—</p>
+      <div class="daily-foot"><small id="dailyHadithSrc">—</small><button class="btn small ghost" id="dailyHadithOpen" type="button">افتح في الحديث</button></div>
+    </article>
+
+    <div class="dash-row">
+      <button class="dash-card wide" id="majlisCard" type="button">
+        <span class="dc-ico" id="dcIcoMajlis"></span>
+        <span class="dc-body">
+          <strong>مجلس المنصة</strong>
+          <small>المجالس — اتكلم مع اللي فاتح المنصة دلوقتي</small>
+        </span>
+      </button>
+    </div>
 
     <div class="notif-row" id="notifRow" hidden>
       <span class="notif-ico">🔔</span>
@@ -213,8 +252,8 @@
   <section class="view" id="view-chat" hidden>
     <div class="chat-head">
       <div class="chat-head-text">
-        <strong>مجلس القراء</strong>
-        <small>غرفة واحدة للمنصة — اللي بتكتبه بيوصل لكل اللي فاتحها دلوقتي</small>
+        <strong>المجالس</strong>
+        <small>مجلس واحد للمنصة — اللي بتكتبه بيوصل لكل اللي فاتحها دلوقتي</small>
       </div>
       <button class="btn small ghost" id="chatNameBtn" type="button">اسمي</button>
     </div>
