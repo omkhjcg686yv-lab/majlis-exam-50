@@ -1,261 +1,491 @@
 {
- "name": "مكتبة امتحانات تانية بكالوريا",
- "updated": "2027-01-01",
- "base_url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/",
- "format": {
-  "questions": 30,
-  "marks": 30,
-  "minutes": 90,
-  "pass_mark": 20
- },
- "subjects": {
-  "arabic": {
-   "name_ar": "اللغة العربية",
-   "exams": [
-    "arabic-exam-01-2027-01-01",
-    "arabic-exam-02-2027-01-01",
-    "arabic-exam-03-2027-01-01"
-   ]
+  "updated": "2027-01-01",
+  "site": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/",
+  "counts": {
+    "arabic": 5,
+    "english": 5,
+    "physics": 5,
+    "chemistry": 5,
+    "history": 5,
+    "math": 6
   },
-  "chemistry": {
-   "name_ar": "الكيمياء",
-   "exams": [
-    "chemistry-exam-01-2027-01-01",
-    "chemistry-exam-02-2027-01-01",
-    "chemistry-exam-03-2027-01-01"
-   ]
-  },
-  "english": {
-   "name_ar": "اللغة الإنجليزية",
-   "exams": [
-    "english-exam-01-2027-01-01",
-    "english-exam-02-2027-01-01",
-    "english-exam-03-2027-01-01"
-   ]
-  },
-  "history": {
-   "name_ar": "التاريخ",
-   "exams": [
-    "history-exam-01-2027-01-01",
-    "history-exam-02-2027-01-01",
-    "history-exam-03-2027-01-01"
-   ]
-  },
-  "math": {
-   "name_ar": "الرياضيات",
-   "exams": [
-    "math-exam-01-2027-01-01",
-    "math-exam-02-2027-01-01",
-    "math-exam-03-2027-01-01"
-   ]
-  },
-  "physics": {
-   "name_ar": "الفيزياء",
-   "exams": [
-    "physics-exam-01-2027-01-01",
-    "physics-exam-02-2027-01-01",
-    "physics-exam-03-2027-01-01"
-   ]
-  }
- },
- "exams": [
-  {
-   "slug": "arabic-exam-01-2027-01-01",
-   "subject": "arabic",
-   "subject_ar": "اللغة العربية",
-   "title": "امتحان اللغة العربية — نسخة 01",
-   "label": "arabic-2027-01-01-01",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-01-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  },
-  {
-   "slug": "arabic-exam-02-2027-01-01",
-   "subject": "arabic",
-   "subject_ar": "اللغة العربية",
-   "title": "امتحان اللغة العربية — نسخة 02",
-   "label": "arabic-2027-01-01-02",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-02-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  },
-  {
-   "slug": "arabic-exam-03-2027-01-01",
-   "subject": "arabic",
-   "subject_ar": "اللغة العربية",
-   "title": "امتحان اللغة العربية — نسخة 03",
-   "label": "arabic-2027-01-01-03",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-03-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  },
-  {
-   "slug": "chemistry-exam-01-2027-01-01",
-   "subject": "chemistry",
-   "subject_ar": "الكيمياء",
-   "title": "امتحان الكيمياء — نسخة 01",
-   "label": "chemistry-2027-01-01-01",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-01-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  },
-  {
-   "slug": "chemistry-exam-02-2027-01-01",
-   "subject": "chemistry",
-   "subject_ar": "الكيمياء",
-   "title": "امتحان الكيمياء — نسخة 02",
-   "label": "chemistry-2027-01-01-02",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-02-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  },
-  {
-   "slug": "chemistry-exam-03-2027-01-01",
-   "subject": "chemistry",
-   "subject_ar": "الكيمياء",
-   "title": "امتحان الكيمياء — نسخة 03",
-   "label": "chemistry-2027-01-01-03",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-03-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  },
-  {
-   "slug": "english-exam-01-2027-01-01",
-   "subject": "english",
-   "subject_ar": "اللغة الإنجليزية",
-   "title": "امتحان اللغة الإنجليزية — نسخة 01",
-   "label": "english-2027-01-01-01",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/english-exam-01-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  },
-  {
-   "slug": "english-exam-02-2027-01-01",
-   "subject": "english",
-   "subject_ar": "اللغة الإنجليزية",
-   "title": "امتحان اللغة الإنجليزية — نسخة 02",
-   "label": "english-2027-01-01-02",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/english-exam-02-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  },
-  {
-   "slug": "english-exam-03-2027-01-01",
-   "subject": "english",
-   "subject_ar": "اللغة الإنجليزية",
-   "title": "امتحان اللغة الإنجليزية — نسخة 03",
-   "label": "english-2027-01-01-03",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/english-exam-03-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  },
-  {
-   "slug": "history-exam-01-2027-01-01",
-   "subject": "history",
-   "subject_ar": "التاريخ",
-   "title": "امتحان التاريخ — نسخة 01",
-   "label": "history-2027-01-01-01",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-01-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  },
-  {
-   "slug": "history-exam-02-2027-01-01",
-   "subject": "history",
-   "subject_ar": "التاريخ",
-   "title": "امتحان التاريخ — نسخة 02",
-   "label": "history-2027-01-01-02",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-02-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  },
-  {
-   "slug": "history-exam-03-2027-01-01",
-   "subject": "history",
-   "subject_ar": "التاريخ",
-   "title": "امتحان التاريخ — نسخة 03",
-   "label": "history-2027-01-01-03",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-03-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  },
-  {
-   "slug": "math-exam-01-2027-01-01",
-   "subject": "math",
-   "subject_ar": "الرياضيات",
-   "title": "امتحان الرياضيات — نسخة 01",
-   "label": "math-2027-01-01-01",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-01-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  },
-  {
-   "slug": "math-exam-02-2027-01-01",
-   "subject": "math",
-   "subject_ar": "الرياضيات",
-   "title": "امتحان الرياضيات — نسخة 02",
-   "label": "math-2027-01-01-02",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-02-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  },
-  {
-   "slug": "math-exam-03-2027-01-01",
-   "subject": "math",
-   "subject_ar": "الرياضيات",
-   "title": "امتحان الرياضيات — نسخة 03",
-   "label": "math-2027-01-01-03",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-03-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  },
-  {
-   "slug": "physics-exam-01-2027-01-01",
-   "subject": "physics",
-   "subject_ar": "الفيزياء",
-   "title": "امتحان الفيزياء — نسخة 01",
-   "label": "physics-2027-01-01-01",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-exam-01-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  },
-  {
-   "slug": "physics-exam-02-2027-01-01",
-   "subject": "physics",
-   "subject_ar": "الفيزياء",
-   "title": "امتحان الفيزياء — نسخة 02",
-   "label": "physics-2027-01-01-02",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-exam-02-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  },
-  {
-   "slug": "physics-exam-03-2027-01-01",
-   "subject": "physics",
-   "subject_ar": "الفيزياء",
-   "title": "امتحان الفيزياء — نسخة 03",
-   "label": "physics-2027-01-01-03",
-   "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-exam-03-2027-01-01.html",
-   "questions": 30,
-   "marks": 30,
-   "minutes": 90
-  }
- ]
+  "total": 31,
+  "subjects": [
+    {
+      "id": "arabic",
+      "name": "اللغة العربية",
+      "count": 5,
+      "exams": [
+        {
+          "slug": "arabic-exam-daily",
+          "subject": "arabic",
+          "file": "arabic-exam-daily.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-daily.html",
+          "title": "امتحان اللغة العربية — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": null
+        },
+        {
+          "slug": "arabic-exam-t2",
+          "subject": "arabic",
+          "file": "arabic-exam-t2.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-t2.html",
+          "title": "امتحان اللغة العربية — تانية بكالوريا",
+          "level": null,
+          "questions": 40,
+          "minutes": 180,
+          "marks": 60,
+          "pass_mark": 30,
+          "engine": "majlis-exam",
+          "date": null
+        },
+        {
+          "slug": "arabic-exam-01-2027-01-01",
+          "subject": "arabic",
+          "file": "arabic-exam-01-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-01-2027-01-01.html",
+          "title": "امتحان اللغة العربية — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "arabic-exam-02-2027-01-01",
+          "subject": "arabic",
+          "file": "arabic-exam-02-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-02-2027-01-01.html",
+          "title": "امتحان اللغة العربية — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "arabic-exam-03-2027-01-01",
+          "subject": "arabic",
+          "file": "arabic-exam-03-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-03-2027-01-01.html",
+          "title": "امتحان اللغة العربية — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        }
+      ]
+    },
+    {
+      "id": "english",
+      "name": "اللغة الإنجليزية",
+      "count": 5,
+      "exams": [
+        {
+          "slug": "english-exam-daily",
+          "subject": "english",
+          "file": "english-exam-daily.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/english-exam-daily.html",
+          "title": "امتحان اللغة الإنجليزية — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": null
+        },
+        {
+          "slug": "ultimate-english-exam",
+          "subject": "english",
+          "file": "ultimate-english-exam.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/ultimate-english-exam.html",
+          "title": "ULTIMATE ENGLISH EXAM — ADVANCED EDITION 2027",
+          "level": "EXPERT · ULTRA ADVANCED",
+          "questions": 30,
+          "minutes": 180,
+          "marks": 30,
+          "pass_mark": 15,
+          "engine": "majlis-exam",
+          "date": null
+        },
+        {
+          "slug": "english-exam-01-2027-01-01",
+          "subject": "english",
+          "file": "english-exam-01-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/english-exam-01-2027-01-01.html",
+          "title": "امتحان اللغة الإنجليزية — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "english-exam-02-2027-01-01",
+          "subject": "english",
+          "file": "english-exam-02-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/english-exam-02-2027-01-01.html",
+          "title": "امتحان اللغة الإنجليزية — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "english-exam-03-2027-01-01",
+          "subject": "english",
+          "file": "english-exam-03-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/english-exam-03-2027-01-01.html",
+          "title": "امتحان اللغة الإنجليزية — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        }
+      ]
+    },
+    {
+      "id": "physics",
+      "name": "الفيزياء",
+      "count": 5,
+      "exams": [
+        {
+          "slug": "physics-ch1-hard",
+          "subject": "physics",
+          "file": "physics-ch1-hard.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-ch1-hard.html",
+          "title": "امتحان الفيزياء — الفصل الأول · مستوى متقدم",
+          "level": "صعب جدًا · مسائل متعددة الخطوات",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": null
+        },
+        {
+          "slug": "physics-exam-daily",
+          "subject": "physics",
+          "file": "physics-exam-daily.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-exam-daily.html",
+          "title": "امتحان الفيزياء — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": null
+        },
+        {
+          "slug": "physics-exam-01-2027-01-01",
+          "subject": "physics",
+          "file": "physics-exam-01-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-exam-01-2027-01-01.html",
+          "title": "امتحان الفيزياء — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "physics-exam-02-2027-01-01",
+          "subject": "physics",
+          "file": "physics-exam-02-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-exam-02-2027-01-01.html",
+          "title": "امتحان الفيزياء — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "physics-exam-03-2027-01-01",
+          "subject": "physics",
+          "file": "physics-exam-03-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-exam-03-2027-01-01.html",
+          "title": "امتحان الفيزياء — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        }
+      ]
+    },
+    {
+      "id": "chemistry",
+      "name": "الكيمياء",
+      "count": 5,
+      "exams": [
+        {
+          "slug": "chemistry-exam-01-2027-01-01",
+          "subject": "chemistry",
+          "file": "chemistry-exam-01-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-01-2027-01-01.html",
+          "title": "امتحان الكيمياء — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "chemistry-exam-02-2027-01-01",
+          "subject": "chemistry",
+          "file": "chemistry-exam-02-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-02-2027-01-01.html",
+          "title": "امتحان الكيمياء — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "chemistry-exam-03-2027-01-01",
+          "subject": "chemistry",
+          "file": "chemistry-exam-03-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-03-2027-01-01.html",
+          "title": "امتحان الكيمياء — تانية بكالوريا",
+          "level": "مستوى متوسط · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "chemistry-exam-04-2027-01-01",
+          "subject": "chemistry",
+          "file": "chemistry-exam-04-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-04-2027-01-01.html",
+          "title": "امتحان الكيمياء — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "chemistry-exam-05-2027-01-01",
+          "subject": "chemistry",
+          "file": "chemistry-exam-05-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-05-2027-01-01.html",
+          "title": "امتحان الكيمياء — تانية بكالوريا",
+          "level": "مستوى متقدم · مراجعة شاملة",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "name": "التاريخ",
+      "count": 5,
+      "exams": [
+        {
+          "slug": "history-exam-t2",
+          "subject": "history",
+          "file": "history-exam-t2.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-t2.html",
+          "title": "امتحان التاريخ — تانية بكالوريا",
+          "level": null,
+          "questions": 44,
+          "minutes": 180,
+          "marks": 72,
+          "pass_mark": 30,
+          "engine": "majlis-exam",
+          "date": null
+        },
+        {
+          "slug": "history-exam-01-2027-01-01",
+          "subject": "history",
+          "file": "history-exam-01-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-01-2027-01-01.html",
+          "title": "امتحان التاريخ — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "history-exam-02-2027-01-01",
+          "subject": "history",
+          "file": "history-exam-02-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-02-2027-01-01.html",
+          "title": "امتحان التاريخ — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "history-exam-03-2027-01-01",
+          "subject": "history",
+          "file": "history-exam-03-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-03-2027-01-01.html",
+          "title": "امتحان التاريخ — تانية بكالوريا",
+          "level": "مستوى متوسط · تحليل وربط",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "history-exam-04-2027-01-01",
+          "subject": "history",
+          "file": "history-exam-04-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-04-2027-01-01.html",
+          "title": "امتحان التاريخ — تانية بكالوريا",
+          "level": "مستوى متقدم · أحداث وشخصيات",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        }
+      ]
+    },
+    {
+      "id": "math",
+      "name": "الرياضيات",
+      "count": 6,
+      "exams": [
+        {
+          "slug": "exam-hard",
+          "subject": "math",
+          "file": "exam-hard.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/exam-hard.html",
+          "title": "امتحان المستوى الثاني — جبر وهندسة",
+          "level": null,
+          "questions": 50,
+          "minutes": 90,
+          "marks": 50,
+          "pass_mark": 25,
+          "engine": "majlis-exam",
+          "date": null
+        },
+        {
+          "slug": "math-exam-01-2027-01-01",
+          "subject": "math",
+          "file": "math-exam-01-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-01-2027-01-01.html",
+          "title": "امتحان الرياضيات — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "math-exam-02-2027-01-01",
+          "subject": "math",
+          "file": "math-exam-02-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-02-2027-01-01.html",
+          "title": "امتحان الرياضيات — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "math-exam-03-2027-01-01",
+          "subject": "math",
+          "file": "math-exam-03-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-03-2027-01-01.html",
+          "title": "امتحان الرياضيات — تانية بكالوريا",
+          "level": "مستوى متقدم · الترم الأول كامل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "math-exam-04-2027-01-01",
+          "subject": "math",
+          "file": "math-exam-04-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-04-2027-01-01.html",
+          "title": "امتحان الرياضيات — تانية بكالوريا",
+          "level": "مستوى متقدم · جبر وهندسة وتفاضل",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "math-exam-05-2027-01-01",
+          "subject": "math",
+          "file": "math-exam-05-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-05-2027-01-01.html",
+          "title": "امتحان الرياضيات — تانية بكالوريا",
+          "level": "مستوى متقدم · تطبيقات وحساب",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        }
+      ]
+    }
+  ]
 }

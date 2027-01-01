@@ -13,13 +13,13 @@
 
 <header class="topbar">
   <div class="brand">
-    <span class="brand-mark" aria-hidden="true">﷽</span>
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5V20.5"/><path d="M8 7.5h7"/><path d="M8 11h7"/></svg></span>
     <span class="brand-text">
       <strong id="siteName">مجلس القراء</strong>
       <small id="siteTag">رفيقك في القرآن والذكر والعلم</small>
     </span>
   </div>
-  <button class="icon-btn" id="fontBtn" type="button" title="حجم الخط" aria-label="تغيير حجم الخط">أ+</button>
+  <button class="icon-btn font-btn" id="fontBtn" type="button" title="حجم خط المصحف" aria-label="تغيير حجم خط المصحف">خط</button>
 </header>
 
 <div id="banner" class="banner" hidden>
@@ -123,7 +123,11 @@
 
   <!-- الأذكار -->
   <section class="view" id="view-adhkar" hidden>
-    <div class="chips wrap" id="adhkarSets"></div>
+    <div class="pick-row">
+      <label for="adhkarSelect">المجموعة</label>
+      <select id="adhkarSelect" aria-label="اختيار مجموعة الأذكار"></select>
+    </div>
+    <div class="chips wrap" id="adhkarSets" hidden></div>
     <div id="adhkarBody"></div>
   </section>
 
@@ -174,8 +178,12 @@
   <!-- الحديث -->
   <section class="view" id="view-hadith" hidden>
     <div class="hadith-controls">
+      <div class="pick-row">
+        <label for="hadithBookSelect">الكتاب</label>
+        <select id="hadithBookSelect" aria-label="اختيار كتاب الحديث"></select>
+      </div>
       <input id="hadithSearch" type="search" inputmode="search" placeholder="دوّر في نص الحديث" autocomplete="off">
-      <div class="chips wrap" id="hadithBooks"></div>
+      <div class="chips wrap" id="hadithBooks" hidden></div>
     </div>
     <p class="hadith-count" id="hadithCount"></p>
     <div id="hadithList"></div>
@@ -184,7 +192,8 @@
 
   <!-- المكتبة -->
   <section class="view" id="view-library" hidden>
-    <h3 class="sec-title">أدوات</h3>
+    <details class="acc" open>
+    <summary>أدوات <small>مسبحة · قبلة · تاريخ</small></summary>
     <div class="tools-grid" id="toolsGrid">
       <button class="tool-card" type="button" data-tool="tasbih">
         <span class="tool-ico">◎</span><strong>المسبحة</strong><small>عدّ التسبيح</small>
@@ -197,7 +206,12 @@
       </button>
     </div>
 
-    <h3 class="sec-title">مكتبتي</h3>
+    </details>
+
+    <div class="tool-panel" id="toolPanel" hidden></div>
+
+    <details class="acc" open>
+    <summary>مكتبتي <small>العلامات والمفضلة وخطة الختمة</small></summary>
     <div class="tools-grid">
       <button class="tool-card" type="button" data-tool="marks">
         <span class="tool-ico">⚑</span><strong>العلامات</strong><small>مواضعك المحفوظة</small>
@@ -213,14 +227,18 @@
       </button>
     </div>
 
-    <div class="tool-panel" id="toolPanel" hidden></div>
+    </details>
 
-    <h3 class="sec-title">كتب في المنصة</h3>
+    <details class="acc">
+    <summary>كتب في المنصة <small>القرآن · الحديث · الأذكار · المواقيت</small></summary>
     <div id="libInApp"></div>
+    </details>
 
-    <h3 class="sec-title">كتب للتحميل والقراءة</h3>
+    <details class="acc">
+    <summary>كتب للتحميل والقراءة <small>٦ كتب للتحميل</small></summary>
     <div id="libDownloads"></div>
     <p class="hint" id="libraryNote"></p>
+    </details>
   </section>
 
   <p class="fatal" id="fatal" hidden>مش قادر أحمّل محتوى المنصة. اتأكد من النت وجرّب تحديث الصفحة.</p>
