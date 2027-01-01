@@ -462,6 +462,28 @@
       $('#bismillah').hidden = true;
     });
 
+    var moreBtn = $('#readerMore');
+    var moreMenu = $('#readerMenu');
+    if (moreBtn && moreMenu) {
+      moreMenu.hidden = true;
+      moreBtn.setAttribute('aria-expanded', 'false');
+      moreBtn.onclick = function (ev) {
+        ev.stopPropagation();
+        var open = moreMenu.hidden;
+        moreMenu.hidden = !open;
+        moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      if (!moreBtn.dataset.wired) {
+        moreBtn.dataset.wired = '1';
+        document.addEventListener('click', function (e) {
+          if (!moreMenu.hidden && !moreMenu.contains(e.target) && e.target !== moreBtn) {
+            moreMenu.hidden = true;
+            moreBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+    }
+
     $('#prevSurah').onclick = function () { if (n > 1) location.hash = '#/quran/' + (n - 1); };
     $('#nextSurah').onclick = function () { if (n < 114) location.hash = '#/quran/' + (n + 1); };
   }
@@ -1566,6 +1588,7 @@
     else if (id === 'marks') toolMarks(panel);
     else if (id === 'favs') toolFavs(panel);
     else if (id === 'khatma') toolKhatma(panel);
+    else if (id === 'ai') toolAi(panel);
     try {
       var head = document.querySelector('.topbar');
       var hh = head ? head.getBoundingClientRect().height : 0;
@@ -1609,6 +1632,24 @@
     panel.appendChild(btn);
     panel.appendChild(targets);
     panel.appendChild(reset);
+  }
+
+  /* ---- المساعد الذكي (مكان محجوز، مش مفعّل) ---- */
+  function toolAi(panel) {
+    var box = el('div', 'ai-box');
+    box.appendChild(el('p', 'tool-out', 'المساعد الذكي هيكون هنا: تسأله عن آية أو حديث أو حكم في المنصة وهو يجاوبك من محتواها.'));
+    var ta = document.createElement('textarea');
+    ta.className = 'ai-input';
+    ta.rows = 2;
+    ta.placeholder = 'اكتب سؤالك… (المساعد لسه مش مفعّل)';
+    ta.disabled = true;
+    var send = el('button', 'btn small', 'اسأل');
+    send.type = 'button';
+    send.disabled = true;
+    box.appendChild(ta);
+    box.appendChild(send);
+    box.appendChild(el('p', 'hint', 'الخدمة محتاجة مفتاح تشغيل، ولسه ما وصلش. أول ما يوصل هيتفعّل من غير أي إعداد منك.'));
+    panel.appendChild(box);
   }
 
   /* ---- خطة الختمة ---- */

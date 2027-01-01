@@ -82,9 +82,12 @@
         <strong id="readerName">—</strong>
         <small id="readerMeta">—</small>
       </div>
-      <button class="icon-btn" id="shareBtn" type="button" aria-label="مشاركة السورة">⤴</button>
-      <button class="icon-btn" id="markBtn" type="button" aria-label="حفظ علامة">⚑</button>
       <button class="icon-btn" id="favBtn" type="button" aria-label="أضف للمفضلة">☆</button>
+      <button class="icon-btn" id="readerMore" type="button" aria-haspopup="true" aria-expanded="false" aria-label="خيارات تانية">⋯</button>
+    </div>
+    <div class="reader-menu" id="readerMenu" hidden>
+      <button class="btn ghost small" id="shareBtn" type="button">مشاركة السورة</button>
+      <button class="btn ghost small" id="markBtn" type="button">حفظ علامة هنا</button>
     </div>
 
     <div class="bismillah" id="bismillah" hidden>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
@@ -181,6 +184,7 @@
 
   <!-- المكتبة -->
   <section class="view" id="view-library" hidden>
+    <h3 class="sec-title">أدوات</h3>
     <div class="tools-grid" id="toolsGrid">
       <button class="tool-card" type="button" data-tool="tasbih">
         <span class="tool-ico">◎</span><strong>المسبحة</strong><small>عدّ التسبيح</small>
@@ -191,6 +195,10 @@
       <button class="tool-card" type="button" data-tool="date">
         <span class="tool-ico">⌛</span><strong>التاريخ الهجري</strong><small>تحويل بين التاريخين</small>
       </button>
+    </div>
+
+    <h3 class="sec-title">مكتبتي</h3>
+    <div class="tools-grid">
       <button class="tool-card" type="button" data-tool="marks">
         <span class="tool-ico">⚑</span><strong>العلامات</strong><small>مواضعك المحفوظة</small>
       </button>
@@ -199,6 +207,9 @@
       </button>
       <button class="tool-card" type="button" data-tool="khatma">
         <span class="tool-ico">✦</span><strong>خطة الختمة</strong><small>ورد يومي لحد ما تختم</small>
+      </button>
+      <button class="tool-card soon" type="button" data-tool="ai">
+        <span class="tool-ico">✧</span><strong>المساعد الذكي</strong><small>قريبًا</small>
       </button>
     </div>
 
