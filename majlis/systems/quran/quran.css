@@ -362,7 +362,7 @@ html[data-theme="night"] .qw-row-badge { color: var(--qw-gold-2); }
 .qw-icobtn.on { color: var(--qw-green); border-color: var(--qw-line-2); background: rgba(194, 161, 101, 0.12); }
 .qw-read-ttl { flex: 1; text-align: center; }
 .qw-read-ttl b { font-size: 14px; }
-.qw-read-ttl span { display: block; font-size: 10.5px; color: var(--qw-ink-2); margin-top: 1px; }
+.qw-read-ttl span { display: block; font-size: 10.5px; color: #4a5c53; color: var(--qw-ink-2); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .qw-mushaf {
   background:

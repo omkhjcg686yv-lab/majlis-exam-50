@@ -648,6 +648,16 @@
     fPlus.onclick = function () { setFont(S.fontSize + 2); };
     hd.appendChild(fPlus);
 
+    var playBtn = el('button', 'qw-icobtn on');
+    playBtn.innerHTML = icon('play');
+    playBtn.setAttribute('aria-label', 'استمع للسورة');
+    playBtn.onclick = function () {
+      var r = defaultReciter();
+      if (!r) { toast('اختار قارئ الأول من زرار القارئ'); return; }
+      playSurah(r.id, s, 1);
+    };
+    hd.appendChild(playBtn);
+
     var bm = el('button', 'qw-icobtn');
     bm.innerHTML = icon('bookmark');
     bm.setAttribute('aria-label', 'علامة');
@@ -1232,6 +1242,14 @@
     loading: false
   };
 
+  function playerToast(msg) {
+    toast(msg);
+    if (playerEl && playerEl.classList.contains('on')) {
+      var sub = playerEl.querySelector('.qw-pl-sub');
+      if (sub) sub.textContent = msg;
+    }
+  }
+
   function ensureAudio() {
     if (A.audio) return A.audio;
     var au = document.createElement('audio');
@@ -1261,7 +1279,8 @@
 
   function playSurah(reciterId, s, fromAyah, playlistItems) {
     var r = reciterById(reciterId) || defaultReciter();
-    if (!r) { toast('مفيش قراء متاحين'); return; }
+    if (!r) { playerToast('اختار قارئ الأول من زرار القارئ'); return; }
+    if (!s || !D.v[s]) { playerToast('اختار سورة الأول'); return; }
     storeSet('reciter', r.id);
     s = Math.max(1, Math.min(114, s || 1));
     fromAyah = Math.max(1, Math.min(surahMeta(s).ayahs, fromAyah || 1));
@@ -1275,7 +1294,7 @@
     }
 
     var useAyah = !!r.ayah;
-    if (!useAyah && !r.full) { toast('القارئ ده مش متاح حاليًا'); return; }
+    if (!useAyah && !r.full) { playerToast('القارئ ده مش متاح حاليًا — جرّب قارئ تاني'); return; }
 
     A.current = { reciter: r.id, s: s, from: fromAyah, ayah: fromAyah, mode: useAyah ? 'ayah' : 'full' };
     if (useAyah) {
@@ -1296,15 +1315,17 @@
 
   function playFromVerse(s, a) {
     var r = defaultReciter();
-    playSurah(r ? r.id : null, s, a);
+    if (!r) { playerToast('اختار قارئ الأول من زرار القارئ'); return; }
+    if (!s || !D.v[s]) { playerToast('اختار سورة الأول'); return; }
+    playSurah(r.id, s, a);
   }
 
   function loadQueueItem() {
-    if (!A.queue || A.qi >= A.queue.length) { stopAudio(true); return; }
+    if (!A.queue || A.qi >= A.queue.length) { playerToast('خلصت الآيات المتاحة'); stopAudio(true); return; }
     var it = A.queue[A.qi];
     var r = reciterById(it.reciter);
     var url = reciterAyahUrl(r, it.s, it.a);
-    if (!url) { onAudioError(); return; }
+    if (!url) { playerToast('القارئ ده مالوش تلاوة للآية دي'); onAudioError(); return; }
     if (A.current) { A.current.ayah = it.a; A.current.s = it.s; }
     playUrl(url);
     saveAudioPos(it.reciter, it.s, it.a);
@@ -1315,14 +1336,25 @@
 
   function playUrl(url) {
     var au = ensureAudio();
-    A.loading = true;
+    if (!url) { playerToast('مفيش رابط تلاوة للاختيار ده'); return; }
     try {
       au.src = url;
       au.playbackRate = A.speed;
-      var p = au.play();
-      if (p && p.catch) p.catch(function () { A.loading = false; toast('مش قادر أشغّل الصوت، جرّب تاني'); });
-    } catch (e) { A.loading = false; }
-    A.loading = false;
+    } catch (e) {
+      playerToast('مش قادر أحمّل التلاوة (' + ((e && e.name) || 'خطأ') + ')');
+      return;
+    }
+    var p = null;
+    try { p = au.play(); } catch (e2) {
+      playerToast('التشغيل ما بدأش (' + ((e2 && e2.name) || 'خطأ') + ')');
+      return;
+    }
+    if (p && p.catch) {
+      p.catch(function (err) {
+        var name = (err && err.name) || 'خطأ';
+        playerToast('التشغيل ما بدأش (' + name + ') — دوس تشغيل تاني');
+      });
+    }
     updatePlayerButtons();
   }
 
@@ -1339,33 +1371,72 @@
   function onAudioError() {
     if (A.queue && A.qi < A.queue.length - 1) {
       A.qi++;
+      playerToast('الملف مش راضي يتحمّل — بنجرّب اللي بعده');
       setTimeout(loadQueueItem, 250);
-    } else {
-      toast('حصلت مشكلة في تحميل التلاوة');
-      stopAudio(true);
+      return;
     }
+    playerToast('حصلت مشكلة في تحميل التلاوة — اتأكد من الاتصال وجرّب تاني');
+    stopAudio(true);
   }
 
   function togglePlay() {
+    if (!A.current) {
+      // مفيش تلاوة محمّلة: نكمّل آخر تلاوة، وإلا نوضّح المطلوب
+      var la = S.lastAudio;
+      if (la && reciterById(la.reciter) && la.s && D.v[la.s]) {
+        playSurah(la.reciter, la.s, la.a || 1);
+        return;
+      }
+      var r = defaultReciter();
+      if (!r) { playerToast('اختار قارئ الأول من زرار القارئ'); return; }
+      var lp = S.lastPos;
+      if (!lp || !lp.s) { playerToast('اختار سورة الأول'); return; }
+      playSurah(r.id, lp.s, lp.a || 1);
+      return;
+    }
     var au = ensureAudio();
-    if (!A.current) return;
-    if (au.paused) { au.play().catch(function () {}); } else { au.pause(); }
+    if (au.paused) {
+      var p = null;
+      try { p = au.play(); } catch (e) {
+        playerToast('التشغيل ما بدأش (' + ((e && e.name) || 'خطأ') + ')');
+        return;
+      }
+      if (p && p.catch) {
+        p.catch(function (err) {
+          playerToast('التشغيل ما بدأش (' + ((err && err.name) || 'خطأ') + ') — دوس تاني');
+        });
+      }
+    } else {
+      au.pause();
+    }
   }
 
   function nextAyah() {
-    if (A.queue && A.qi < A.queue.length - 1) { A.qi++; loadQueueItem(); }
-    else if (A.current && A.current.mode === 'full') {
+    if (!A.current) { playerToast('مفيش تلاوة شغالة — اختار قارئ وسورة الأول'); return; }
+    if (A.queue && A.qi < A.queue.length - 1) { A.qi++; loadQueueItem(); return; }
+    if (A.current.mode === 'full') {
       var s = A.current.s;
-      if (s < 114) playSurah(A.current.reciter, s + 1, 1);
+      if (s < 114) { playSurah(A.current.reciter, s + 1, 1); return; }
+      playerToast('دي آخر سورة في المصحف');
+      return;
+    }
+    if (A.queue && A.qi >= A.queue.length - 1) {
+      if (A.current.s < 114) { playSurah(A.current.reciter, A.current.s + 1, 1); return; }
+      playerToast('خلصت المصحف — ما شاء الله');
     }
   }
 
   function prevAyah() {
-    if (A.queue && A.qi > 0) { A.qi--; loadQueueItem(); }
-    else if (A.current && A.current.mode === 'full') {
+    if (!A.current) { playerToast('مفيش تلاوة شغالة — اختار قارئ وسورة الأول'); return; }
+    if (A.queue && A.qi > 0) { A.qi--; loadQueueItem(); return; }
+    if (A.current.mode === 'full') {
       var s = A.current.s;
-      if (s > 1) playSurah(A.current.reciter, s - 1, 1);
-    } else if (A.audio) { A.audio.currentTime = 0; }
+      if (s > 1) { playSurah(A.current.reciter, s - 1, 1); return; }
+      playerToast('دي أول سورة في المصحف');
+      return;
+    }
+    if (A.audio) { A.audio.currentTime = 0; }
+    else { playerToast('مفيش صوت محمّل'); }
   }
 
   function stopAudio(silent) {
