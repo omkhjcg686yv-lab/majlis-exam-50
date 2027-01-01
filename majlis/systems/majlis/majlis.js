@@ -23,12 +23,17 @@
   var commentCountEl = null, commentInput = null;
 
   /* الغرفة: رسايل بتتسحب بالـpolling، ومؤشر (آخر id) يمنع التكرار */
-  var POLL_MS = 4000;
+  /* السحب بيبدأ كل ٤ ثواني، ولو الغرفة هادية بيباعد: ١٥ ثانية بعد ١٠ دقايق
+     من غير تفاعل، و٣٠ ثانية بعد ٢٠ دقيقة — عشان البطارية والبيانات على
+     الأجهزة القديمة. أي كتابة أو بعت أو رجوع للصفحة بيرجّعه ٤ ثواني فورًا. */
+  var POLL_STEPS = [4000, 15000, 30000];
+  var IDLE_MS = 600000;
   var TIMEOUT_MS = 12000;   /* بعد كده نعتبر الطلب فشل بدل ما الشاشة تفضل «بيحمّل» */
   var rooms = null, roomsErr = null;
   var room = null, msgs = [], msgCursor = 0, msgErr = null, msgLoading = false;
   var pollTimer = null, seenMsg = {};
-  var chatWrap = null, chatInput = null;
+  var pollStep = 0, lastActivity = 0, msgBusy = false;
+  var chatWrap = null, chatInput = null, chatHintEl = null;
 
   // ── أدوات ──────────────────────────────────────────────────────────
 
@@ -579,6 +584,7 @@
       chatInput.className = 'mj-input mj-chat-input';
       chatInput.maxLength = 400;
       chatInput.placeholder = 'اكتب رسالة…';
+      chatInput.oninput = function () { noteActivity(); };
       chatInput.onkeydown = function (e) {
         if (e && e.key === 'Enter') {
           e.preventDefault();
@@ -591,7 +597,11 @@
       send.onclick = function () { sendChat(chatInput.value, send); };
       form.appendChild(send);
       body.appendChild(form);
-      body.appendChild(el('p', 'mj-chat-hint', 'الرسايل بتتحدّث لوحدها كل ٤ ثواني.'));
+      chatHintEl = el('button', 'mj-chat-hint mj-chat-hint-btn', '');
+      chatHintEl.type = 'button';
+      chatHintEl.onclick = function () { refreshNow(); };
+      body.appendChild(chatHintEl);
+      updateHint();
     } else {
       var invite = el('div', 'mj-invite');
       invite.appendChild(el('p', 'mj-invite-text', 'عشان تتكلم في الغرفة، اعمل حساب باسم وصورة.'));
@@ -674,30 +684,96 @@
     } catch (e) { /* بعض المتصفحات القديمة بترفض — نتجاهل */ }
   }
 
-  function startPolling() {
+  function hintText() {
+    if (pollStep === 0) return 'الرسايل بتتحدّث لوحدها كل ٤ ثواني — دوس هنا للتحديث فورًا.';
+    return 'الغرفة هادية، بنحدّث كل ' + ar(POLL_STEPS[pollStep] / 1000) + ' ثانية — دوس للتحديث فورًا.';
+  }
+
+  function updateHint() {
+    if (chatHintEl) chatHintEl.textContent = hintText();
+  }
+
+  /* أي تفاعل من المستخدم بيرجّع الفترة لـ٤ ثواني على طول */
+  function noteActivity() {
+    lastActivity = Date.now();
+    if (pollStep !== 0) {
+      pollStep = 0;
+      updateHint();
+      if (screen === 'room' && !document.hidden) schedulePoll();
+    }
+  }
+
+  function schedulePoll() {
     stopPolling();
-    pollTimer = setInterval(function () {
-      if (document.hidden) return;
-      if (screen !== 'room') { stopPolling(); return; }
-      loadRoom(false);
-    }, POLL_MS);
+    if (screen !== 'room' || !room || document.hidden) return;
+    pollTimer = setTimeout(tick, POLL_STEPS[pollStep]);
+  }
+
+  function tick() {
+    pollTimer = null;
+    if (document.hidden || screen !== 'room' || !room) return;
+    if (msgBusy) { schedulePoll(); return; }
+    loadRoom(false, afterPoll);
+  }
+
+  function afterPoll() {
+    if (screen !== 'room' || document.hidden) return;
+    var idle = Date.now() - lastActivity;
+    var next = idle >= IDLE_MS * 2 ? 2 : (idle >= IDLE_MS ? 1 : 0);
+    if (next !== pollStep) { pollStep = next; updateHint(); }
+    schedulePoll();
+  }
+
+  function startPolling() {
+    pollStep = 0;
+    lastActivity = Date.now();
+    updateHint();
+    schedulePoll();
   }
 
   function stopPolling() {
-    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+  }
+
+  /* رجوع الصفحة للظهور: سحب فورًا وبعدها كل ٤ ثواني */
+  function resumePolling() {
+    if (document.hidden || screen !== 'room' || !room) return;
+    pollStep = 0;
+    lastActivity = Date.now();
+    updateHint();
+    if (!msgBusy) loadRoom(false);
+    schedulePoll();
   }
 
   function onVisible() {
-    if (document.hidden) return;
-    if (screen === 'room' && room) loadRoom(false);
+    if (!document.hidden) resumePolling();
   }
 
-  function loadRoom(reset) {
-    if (!room) return;
+  function onPageHide() {
+    stopPolling();
+  }
+
+  function onPageShow() {
+    resumePolling();
+  }
+
+  function refreshNow() {
+    lastActivity = Date.now();
+    pollStep = 0;
+    updateHint();
+    if (msgBusy) { schedulePoll(); return; }
+    loadRoom(false);
+    schedulePoll();
+  }
+
+  function loadRoom(reset, done) {
+    if (!room || msgBusy) { if (done) done(); return; }
+    msgBusy = true;
     if (reset) { msgs = []; seenMsg = {}; msgCursor = 0; msgErr = null; }
     msgLoading = true;
     if (reset) renderRoomMessages();
     var path = '/rooms/' + room.id + '/messages?limit=50' + (reset ? '' : '&after=' + msgCursor);
+    var finish = function () { msgBusy = false; if (done) done(); };
     api(path).then(function (data) {
       msgLoading = false;
       msgErr = null;
@@ -710,16 +786,19 @@
       });
       if (data.cursor && data.cursor > msgCursor) msgCursor = data.cursor;
       if (reset) renderRoomMessages(); else appendBubbles(fresh);
+      finish();
     }).catch(function (err) {
       msgLoading = false;
       msgErr = err;
       if (reset) renderRoomMessages();
+      finish();
     });
   }
 
   function sendChat(text, button) {
     text = String(text || '').trim();
     if (!text) return;
+    noteActivity();
     if (!token) { returnScreen = 'room'; pendingAvatar = ''; open('join'); return; }
     if (button) { button.disabled = true; button.textContent = 'بيبعت…'; }
     api('/rooms/' + room.id + '/messages', { method: 'POST', body: { text: text } }).then(function (data) {
@@ -945,7 +1024,7 @@
   function open(name, data) {
     if (screen === 'room' && name !== 'room') stopPolling();
     screen = name;
-    chatWrap = null; chatInput = null;
+    chatWrap = null; chatInput = null; chatHintEl = null;
     postsWrap = null; cardWrap = null; commentsWrap = null;
     commentCountEl = null; commentInput = null;
     if (data && data.board) board = data.board;
@@ -1084,8 +1163,13 @@
     post = null; comments = []; postErr = null; postLoading = false;
     rooms = null; roomsErr = null; room = null; msgs = []; msgCursor = 0;
     msgErr = null; msgLoading = false; seenMsg = {}; chatWrap = null; chatInput = null;
+    chatHintEl = null; pollStep = 0; lastActivity = 0; msgBusy = false;
     stopPolling();
-    if (document.addEventListener) document.addEventListener('visibilitychange', onVisible);
+    if (document.addEventListener) {
+      document.addEventListener('visibilitychange', onVisible);
+      document.addEventListener('pagehide', onPageHide);
+      document.addEventListener('pageshow', onPageShow);
+    }
     screen = 'boards';
 
     root = document.createElement('div');
@@ -1128,7 +1212,11 @@
 
   function unmount() {
     stopPolling();
-    if (document.removeEventListener) document.removeEventListener('visibilitychange', onVisible);
+    if (document.removeEventListener) {
+      document.removeEventListener('visibilitychange', onVisible);
+      document.removeEventListener('pagehide', onPageHide);
+      document.removeEventListener('pageshow', onPageShow);
+    }
     if (root && root.parentNode) root.parentNode.removeChild(root);
     root = null; ctx = null; body = null; titleEl = null; backBtn = null; refreshBtn = null;
     boards = null; board = null; posts = []; comments = []; post = null;

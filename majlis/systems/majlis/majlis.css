@@ -579,3 +579,21 @@
   text-align: center;
   color: var(--muted, #61736a);
 }
+
+/* سطر حالة الغرفة: زرار تحديث صغير بدل صندوق */
+.mj-chat-hint-btn {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted, #61736a);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+  cursor: pointer;
+}
+.mj-chat-hint-btn:active { background: var(--soft-bg, #e3ede6); }
