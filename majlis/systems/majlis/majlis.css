@@ -677,3 +677,25 @@
 .mj-msg-del:active{transform:translateY(1px)}
 .mj-msg-del:disabled{opacity:.55}
 .mj-msg-del[data-armed="1"]{background:#8a3b2a;border-color:#8a3b2a;color:#fff6ea}
+
+/* شاشة أول مرة */
+.mj-onb{position:fixed;inset:0;z-index:80;background:rgba(11,61,46,.55);display:flex;align-items:flex-end;justify-content:center;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.mj-onb-card{width:100%;max-width:440px;background:var(--card,#fffdf7);border:1px solid rgba(200,162,74,.45);border-radius:20px;padding:18px 18px 14px;box-shadow:0 18px 40px rgba(11,61,46,.28);text-align:center}
+.mj-onb-step{display:block;font-size:.7rem;color:#8a6a24;margin-bottom:8px}
+.mj-onb-title{display:block;font-size:1.12rem;color:#123a2c;margin-bottom:8px}
+.mj-onb-text{margin:0;font-size:.9rem;line-height:1.95;color:#3a4a41}
+.mj-onb-dots{display:flex;gap:6px;justify-content:center;margin:14px 0 12px}
+.mj-onb-dot{width:7px;height:7px;border-radius:50%;background:rgba(11,61,46,.18)}
+.mj-onb-dot.on{background:#b8903a;width:18px;border-radius:4px}
+.mj-onb-actions{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.mj-onb-actions .mj-btn{flex:1 1 auto}
+.mj-onb-actions .mj-btn-ghost{flex:0 0 auto}
+:root[data-theme="night"] .mj-onb-card{background:#101e17;border-color:#2b4436}
+:root[data-theme="night"] .mj-onb-title{color:#f3efe0}
+:root[data-theme="night"] .mj-onb-text{color:#cfd8cf}
+
+/* سطر معاني الختمة */
+.mj-kh-legend{display:block;margin:-4px 0 10px;font-size:.72rem;color:#7b8b81;text-align:center}
+.mj-onb-actions .mj-btn-ghost{border:0;background:none;color:#7b8b81;padding:10px 12px;font-weight:600}
+/* زرار الحساب مايتقسمش سطرين على ٣٦٠ */
+.mj-account .mj-btn{flex:0 0 auto;-webkit-flex:0 0 auto;white-space:nowrap}

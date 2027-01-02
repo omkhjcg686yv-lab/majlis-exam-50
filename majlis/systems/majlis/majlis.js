@@ -27,6 +27,14 @@
     if (token) opt.headers['Authorization'] = 'Bearer ' + token;
     fetch(HOST + '/api/community' + path, opt).then(function (r) {
       if (r.status === 429) { EX.cool = Date.now() + 20000; return null; }
+      /* الحذف: ٤٠٤ معناها «الرسالة مش موجودة» مش «الراوت مش موجود» - فمش بنقفل الزرار */
+      if (r.status === 404 && kind === 'msgdel') {
+        return r.json().catch(function () { return null; }).then(function (j) {
+          if (j && j.error === 'not_found') return { ok: true, already: true };
+          if (kind) EX.off[kind] = true;
+          return null;
+        });
+      }
       if (r.status === 404 || r.status === 405 || r.status === 501) { if (kind) EX.off[kind] = true; return null; }
       return r.json().catch(function () { return null; });
     }).then(function (j) { if (cb) cb(j && j.ok ? j : null); }).catch(function () { if (cb) cb(null); });
@@ -123,7 +131,7 @@
 
   /* التفاعل: واحد لكل مستخدم لكل رسالة — نفس الإيموجي = إزالة، غيره = استبدال */
   function exReact(id, emo) {
-    if (!token) { open('join'); return; }
+    if (!token) { toast('اعمل حساب عشان تتفاعل'); open('join'); return; }
     exCall('reactions', '/messages/' + id + '/react', { emoji: emo }, function (j) {
       if (!j) { toast('التفاعل مش راضي يتبعت'); return; }
       var mid = String(id);
@@ -156,7 +164,7 @@
   }
 
   function exReplyForm(m, host) {
-    if (!token) { open('join'); return; }
+    if (!token) { toast('اعمل حساب عشان تردّ'); open('join'); return; }
     if (host.querySelector('.mj-reply-form')) return;
     var f = el('div', 'mj-reply-form');
     var inp = document.createElement('input');
@@ -510,6 +518,63 @@
     else drawBoards();
   }
 
+  /* ── شاشة أول مرة ── */
+  var ONB_STEPS = [
+    { t: 'أهلًا في المجالس', d: 'مكان تكتب فيه مع اللي فاتح المنصة: رسالة في الغرفة العامة، أو سؤال في مجلس من المجالس.' },
+    { t: 'حساب باسم وصورة', d: 'عشان تكتب أو تردّ، اعمل حساب — اسم وصورة بس، من غير إيميل ولا باسورد، وبيتحفظ على جهازك.' },
+    { t: 'ختمة الشهر', d: '٣٠ جزء على الشهر. خد جزء فاضي، ولما تخلّص علّم عليه. الجزء الواحد لواحد بس.' }
+  ];
+
+  function onboardSeen() {
+    try { return localStorage.getItem('majlis:majalis:onboard') === '1'; } catch (e) { return true; }
+  }
+
+  function markOnboard() {
+    try { localStorage.setItem('majlis:majalis:onboard', '1'); } catch (e) {}
+  }
+
+  function showOnboard() {
+    if (onboardSeen() || document.querySelector('.mj-onb')) return;
+    var i = 0;
+    var wrap = el('div', 'mj-onb');
+    wrap.setAttribute('dir', 'rtl');
+    var card = el('div', 'mj-onb-card');
+    wrap.appendChild(card);
+    function close() {
+      markOnboard();
+      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+    }
+    function paint() {
+      clear(card);
+      card.appendChild(el('small', 'mj-onb-step', 'الخطوة ' + ar(i + 1) + ' من ' + ar(ONB_STEPS.length)));
+      card.appendChild(el('strong', 'mj-onb-title', ONB_STEPS[i].t));
+      card.appendChild(el('p', 'mj-onb-text', ONB_STEPS[i].d));
+      var dots = el('div', 'mj-onb-dots');
+      dots.setAttribute('dir', 'rtl');
+      ONB_STEPS.forEach(function (_, k) {
+        dots.appendChild(el('span', 'mj-onb-dot' + (k === i ? ' on' : '')));
+      });
+      card.appendChild(dots);
+      var row = el('div', 'mj-onb-actions');
+      var skip = el('button', 'mj-btn-ghost mj-btn-sm', 'تخطي');
+      skip.type = 'button';
+      skip.onclick = close;
+      var next = el('button', 'mj-btn mj-btn-gold', i === ONB_STEPS.length - 1 ? 'يلا نبدأ' : 'التالي');
+      next.type = 'button';
+      next.onclick = function () {
+        if (i === ONB_STEPS.length - 1) { close(); return; }
+        i++;
+        paint();
+      };
+      row.appendChild(skip);
+      row.appendChild(next);
+      card.appendChild(row);
+    }
+    wrap.onclick = function (ev) { if (ev.target === wrap) close(); };
+    paint();
+    document.body.appendChild(wrap);
+  }
+
   function drawBoards() {
     body.appendChild(el('p', 'mj-intro',
       'مجالس المنصة: اكتب في المجلس اللي يناسبك، علّق على اللي بيعجبك، واسأل. اللي بتكتبه بيوصل لكل اللي فاتح المنصة.'));
@@ -522,7 +587,6 @@
 
     body.appendChild(roomsCard());
     body.appendChild(khatmaEntry());
-
     var list = el('div', 'mj-boards');
     boards.forEach(function (b) {
       var item = el('button', 'mj-board');
@@ -536,6 +600,7 @@
       list.appendChild(item);
     });
     body.appendChild(list);
+    showOnboard();
   }
 
   /* كارت الغرفة العامة: آخر رسالة وعدد الرسايل */
@@ -574,8 +639,7 @@
     return card;
   }
 
-  function accountRow() {
-    var row = el('div', 'mj-account');
+  function accountRow() {    var row = el('div', 'mj-account');
     if (me) {
       row.appendChild(avatarNode(me, 34));
       var who = el('div', 'mj-account-who');
@@ -892,6 +956,7 @@
     body.appendChild(head);
     body.appendChild(el('p', 'mj-intro',
       'خد جزء من الثلاثين، اقرأه في الشهر، ولما تخلص علّم عليه. الجزء الواحد لواحد بس — اللي بيحجزه بيسيبه لو مش قادر.'));
+    body.appendChild(el('small', 'mj-kh-legend', 'متاح = تقدر تاخده · محجوز = حد أخده · خلصه = اتقرأ'));
 
     if (!token) {
       var inv = el('div', 'mj-invite');
