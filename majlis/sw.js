@@ -1,6 +1,6 @@
 /* مجلس القراء — service worker
    بيخلي التطبيق يفتح من غير نت، وبيحدّث الملفات الأساسية في الخلفية */
-var CACHE = 'majlis-v2_1f-202701020215';
+var CACHE = 'majlis-v2_1g-202701020230';
 var SHELL = ['./', './index.html', './app.js', './app2.js', './style.css', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -42,11 +42,12 @@ self.addEventListener('fetch', function (e) {
   }
 
   // محتوى JSON: شبكة أولًا (عشان التحديثات توصل)، ولو فشلت النسخة المحفوظة
-  if (url.pathname.indexOf('/content/') !== -1) {
+  if (url.pathname.indexOf('/content/') !== -1 || /\.json$/.test(url.pathname)) {
     e.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: 'no-store' }).then(function (res) {
         var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        var key = new Request(url.origin + url.pathname);
+        caches.open(CACHE).then(function (c) { c.put(key, copy); });
         return res;
       }).catch(function () {
         return caches.match(req, { ignoreSearch: true }).then(function (hit) {
@@ -65,7 +66,7 @@ self.addEventListener('fetch', function (e) {
   // ملفات الكود: شبكة أولًا (عشان أي تحديث يوصل من أول فتحة) والكاش احتياطي
   if (/\/(app\.js|style\.css|index\.html)$/.test(url.pathname) || url.pathname.slice(-1) === '/') {
     e.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: 'no-store' }).then(function (res) {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { c.put(req, copy); });
         return res;
