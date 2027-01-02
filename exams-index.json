@@ -2,20 +2,20 @@
   "updated": "2027-01-01",
   "site": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/",
   "counts": {
-    "arabic": 12,
-    "english": 12,
-    "physics": 12,
-    "chemistry": 12,
-    "history": 12,
-    "math": 12,
-    "programming": 12
+    "arabic": 14,
+    "english": 14,
+    "physics": 14,
+    "chemistry": 14,
+    "history": 14,
+    "math": 14,
+    "programming": 14
   },
-  "total": 84,
+  "total": 98,
   "subjects": [
     {
       "id": "arabic",
       "name": "اللغة العربية",
-      "count": 12,
+      "count": 14,
       "exams": [
         {
           "slug": "arabic-exam-10",
@@ -208,13 +208,45 @@
           "pass_mark": 20,
           "engine": "majlis-exam",
           "date": "2027-01-01"
+        },
+        {
+          "slug": "arabic-exam-13-2027-01-01",
+          "chapter": "المنصوبات",
+          "chapter_no": 7,
+          "subject": "arabic",
+          "file": "arabic-exam-13-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-13-2027-01-01.html",
+          "title": "امتحان اللغة العربية — تانية بكالوريا",
+          "level": "مستوى متوسط · المنصوبات",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "arabic-exam-14-2027-01-01",
+          "chapter": "القراءة والنصوص",
+          "chapter_no": 8,
+          "subject": "arabic",
+          "file": "arabic-exam-14-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/arabic-exam-14-2027-01-01.html",
+          "title": "امتحان اللغة العربية — تانية بكالوريا",
+          "level": "مستوى متوسط · القراءة والنصوص",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
         }
       ]
     },
     {
       "id": "english",
       "name": "اللغة الإنجليزية",
-      "count": 12,
+      "count": 14,
       "exams": [
         {
           "slug": "english-exam-daily",
@@ -407,13 +439,45 @@
           "pass_mark": 20,
           "engine": "majlis-exam",
           "date": "2027-01-01"
+        },
+        {
+          "slug": "english-exam-13-2027-01-01",
+          "chapter": "أدوات التعريف وحروف الجر",
+          "chapter_no": 8,
+          "subject": "english",
+          "file": "english-exam-13-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/english-exam-13-2027-01-01.html",
+          "title": "امتحان اللغة الإنجليزية — تانية بكالوريا",
+          "level": "مستوى متوسط · أدوات التعريف وحروف الجر",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "english-exam-14-2027-01-01",
+          "chapter": "التكنولوجيا والإعلام",
+          "chapter_no": 9,
+          "subject": "english",
+          "file": "english-exam-14-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/english-exam-14-2027-01-01.html",
+          "title": "امتحان اللغة الإنجليزية — تانية بكالوريا",
+          "level": "مستوى متوسط · التكنولوجيا والإعلام",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
         }
       ]
     },
     {
       "id": "physics",
       "name": "الفيزياء",
-      "count": 12,
+      "count": 14,
       "exams": [
         {
           "slug": "physics-ch1-hard",
@@ -606,13 +670,45 @@
           "pass_mark": 20,
           "engine": "majlis-exam",
           "date": "2027-01-01"
+        },
+        {
+          "slug": "physics-exam-08-2027-01-01",
+          "chapter": "الشغل والطاقة",
+          "chapter_no": 8,
+          "subject": "physics",
+          "file": "physics-exam-08-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-exam-08-2027-01-01.html",
+          "title": "امتحان الفيزياء — تانية بكالوريا",
+          "level": "مستوى متوسط · الشغل والطاقة",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "physics-exam-09-2027-01-01",
+          "chapter": "الموجات والصوت",
+          "chapter_no": 9,
+          "subject": "physics",
+          "file": "physics-exam-09-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/physics-exam-09-2027-01-01.html",
+          "title": "امتحان الفيزياء — تانية بكالوريا",
+          "level": "مستوى متوسط · الموجات والصوت",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
         }
       ]
     },
     {
       "id": "chemistry",
       "name": "الكيمياء",
-      "count": 12,
+      "count": 14,
       "exams": [
         {
           "slug": "chemistry-exam-01-2027-01-01",
@@ -805,13 +901,45 @@
           "pass_mark": 20,
           "engine": "majlis-exam",
           "date": "2027-01-01"
+        },
+        {
+          "slug": "chemistry-exam-13-2027-01-01",
+          "chapter": "أنواع التفاعلات",
+          "chapter_no": 8,
+          "subject": "chemistry",
+          "file": "chemistry-exam-13-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-13-2027-01-01.html",
+          "title": "امتحان الكيمياء — تانية بكالوريا",
+          "level": "مستوى متوسط · أنواع التفاعلات",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "chemistry-exam-14-2027-01-01",
+          "chapter": "الكيمياء العضوية",
+          "chapter_no": 9,
+          "subject": "chemistry",
+          "file": "chemistry-exam-14-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/chemistry-exam-14-2027-01-01.html",
+          "title": "امتحان الكيمياء — تانية بكالوريا",
+          "level": "مستوى متوسط · الكيمياء العضوية",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
         }
       ]
     },
     {
       "id": "history",
       "name": "التاريخ",
-      "count": 12,
+      "count": 14,
       "exams": [
         {
           "slug": "history-exam-t2",
@@ -1004,13 +1132,45 @@
           "pass_mark": 20,
           "engine": "majlis-exam",
           "date": "2027-01-01"
+        },
+        {
+          "slug": "history-exam-13-2027-01-01",
+          "chapter": "مصر في عهد السادات",
+          "chapter_no": 8,
+          "subject": "history",
+          "file": "history-exam-13-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-13-2027-01-01.html",
+          "title": "امتحان التاريخ — تانية بكالوريا",
+          "level": "مستوى متوسط · مصر في عهد السادات",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "history-exam-14-2027-01-01",
+          "chapter": "مصر 1981-2011",
+          "chapter_no": 9,
+          "subject": "history",
+          "file": "history-exam-14-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/history-exam-14-2027-01-01.html",
+          "title": "امتحان التاريخ — تانية بكالوريا",
+          "level": "مستوى متوسط · مصر 1981-2011",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
         }
       ]
     },
     {
       "id": "math",
       "name": "الرياضيات",
-      "count": 12,
+      "count": 14,
       "exams": [
         {
           "slug": "exam-hard",
@@ -1203,13 +1363,45 @@
           "pass_mark": 20,
           "engine": "majlis-exam",
           "date": "2027-01-01"
+        },
+        {
+          "slug": "math-exam-12-2027-01-01",
+          "chapter": "الهندسة التحليلية",
+          "chapter_no": 7,
+          "subject": "math",
+          "file": "math-exam-12-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-12-2027-01-01.html",
+          "title": "امتحان الرياضيات — تانية بكالوريا",
+          "level": "مستوى متوسط · الهندسة التحليلية",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "math-exam-13-2027-01-01",
+          "chapter": "المتطابقات المثلثية",
+          "chapter_no": 8,
+          "subject": "math",
+          "file": "math-exam-13-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/math-exam-13-2027-01-01.html",
+          "title": "امتحان الرياضيات — تانية بكالوريا",
+          "level": "مستوى متوسط · المتطابقات المثلثية",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
         }
       ]
     },
     {
       "id": "programming",
       "name": "البرمجة (بايثون)",
-      "count": 12,
+      "count": 14,
       "exams": [
         {
           "slug": "programming-exam-01-2027-01-01",
@@ -1396,6 +1588,38 @@
           "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/programming-exam-12-2027-01-01.html",
           "title": "امتحان البرمجة (بايثون) — تانية بكالوريا",
           "level": "مستوى متوسط · القوائم والقواميس",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "programming-exam-13-2027-01-01",
+          "chapter": "الشروط والحلقات",
+          "chapter_no": 8,
+          "subject": "programming",
+          "file": "programming-exam-13-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/programming-exam-13-2027-01-01.html",
+          "title": "امتحان البرمجة (بايثون) — تانية بكالوريا",
+          "level": "مستوى متوسط · الشروط والحلقات",
+          "questions": 30,
+          "minutes": 90,
+          "marks": 30,
+          "pass_mark": 20,
+          "engine": "majlis-exam",
+          "date": "2027-01-01"
+        },
+        {
+          "slug": "programming-exam-14-2027-01-01",
+          "chapter": "الدوال",
+          "chapter_no": 9,
+          "subject": "programming",
+          "file": "programming-exam-14-2027-01-01.html",
+          "url": "https://omkhjcg686yv-lab.github.io/majlis-exam-50/programming-exam-14-2027-01-01.html",
+          "title": "امتحان البرمجة (بايثون) — تانية بكالوريا",
+          "level": "مستوى متوسط · الدوال",
           "questions": 30,
           "minutes": 90,
           "marks": 30,
