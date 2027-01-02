@@ -71,8 +71,8 @@
 
 /* ── حالات: تحميل / فاضي / خطأ ── */
 .mj-state {
-  margin: 10px 0 16px;
-  padding: 18px 14px;
+  margin: 6px 0 12px;
+  padding: 14px 12px;
   border-radius: 16px;
   border: 1px dashed var(--line, #e2d8c1);
   background: var(--soft-bg, #e3ede6);
