@@ -95,6 +95,16 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
       </button>
     </div>
 
+    <div class="notif-nudge" id="notifNudge" hidden>
+      <span class="nn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M10.5 20a2 2 0 0 0 3 0"/></svg></span>
+      <span class="nn-body">
+        <strong>فعّل الإشعارات</strong>
+        <small>تنبيه الصلاة وورد اليوم — وتقدر تقفلها في أي وقت</small>
+      </span>
+      <button class="btn small" id="notifNudgeOn" type="button">فعّل</button>
+      <button class="nn-x" id="notifNudgeOff" type="button" aria-label="مش دلوقتي">✕</button>
+    </div>
+
     <h2 class="home-title">العوالم</h2>
     <div class="home-grid" id="homeGrid"></div>
 
@@ -177,7 +187,7 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
       <button class="set-row" type="button" data-set="notif">الإشعارات <span id="setNotif">—</span></button>
       <button class="set-row" type="button" data-set="install">تثبيت التطبيق <span id="setInstall">—</span></button>
       <button class="set-row" type="button" data-set="about">عن المنصة <span>›</span></button>
-      <div class="set-row static" id="verRow">إصدار المنصة <span id="verNum">v4.20</span></div>
+      <div class="set-row static" id="verRow">إصدار المنصة <span id="verNum">v4.21</span></div>
     </div>
   </section>
 

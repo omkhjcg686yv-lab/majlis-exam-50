@@ -699,3 +699,4 @@
 .mj-onb-actions .mj-btn-ghost{border:0;background:none;color:#7b8b81;padding:10px 12px;font-weight:600}
 /* زرار الحساب مايتقسمش سطرين على ٣٦٠ */
 .mj-account .mj-btn{flex:0 0 auto;-webkit-flex:0 0 auto;white-space:nowrap}
+.mj-onb-go{margin:2px 0 10px}

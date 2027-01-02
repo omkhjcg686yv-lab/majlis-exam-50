@@ -553,6 +553,15 @@
       card.appendChild(el('small', 'mj-onb-step', 'الخطوة ' + ar(i + 1) + ' من ' + ar(ONB_STEPS.length)));
       card.appendChild(el('strong', 'mj-onb-title', ONB_STEPS[i].t));
       card.appendChild(el('p', 'mj-onb-text', ONB_STEPS[i].d));
+      if (i === 1) {
+        var goAcc = el('button', 'mj-btn-ghost mj-btn-sm mj-onb-go', 'افتح حسابي دلوقتي');
+        goAcc.type = 'button';
+        goAcc.onclick = function () {
+          close();
+          try { location.hash = '#/account'; } catch (e) {}
+        };
+        card.appendChild(goAcc);
+      }
       var dots = el('div', 'mj-onb-dots');
       dots.setAttribute('dir', 'rtl');
       ONB_STEPS.forEach(function (_, k) {
