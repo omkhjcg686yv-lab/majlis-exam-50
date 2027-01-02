@@ -658,5 +658,5 @@
 .mj-kh-cert-sub{display:block;margin-top:6px;font-size:.72rem;color:#7b8b81}
 
 /* الرأس يفضل ظاهر تحت هيدر المنصة وهو بينزل بالصفحة */
-.mj-head{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:14;background:var(--bg,#f7f2e6);padding:6px 0 6px;margin:-6px 0 8px;border-radius:0 0 10px 10px}
-.mj-head::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:linear-gradient(180deg,rgba(247,242,230,.9),rgba(247,242,230,0));pointer-events:none}
+.mj-head{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:14;background:var(--bg,#f4efe2);padding:6px 0 6px;margin:-6px 0 8px;border-radius:0 0 10px 10px}
+.mj-head::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:linear-gradient(180deg,var(--bg,#f4efe2),rgba(244,239,226,0));pointer-events:none}
