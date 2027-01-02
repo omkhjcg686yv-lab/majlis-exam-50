@@ -671,3 +671,9 @@
 :root[data-theme="night"] .mj-msg.mine .mj-reply{background:rgba(0,0,0,.07);color:#1d2a22;border-inline-start-color:#6b5320}
 :root[data-theme="night"] .mj-msg.mine .mj-reply strong{color:#15180f}
 :root[data-theme="night"] .mj-msg.mine .mj-reply-del{color:#5b4614}
+
+/* زرار مسح رسالتك أنت بس */
+.mj-msg-del{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:2px 10px;font-size:.72rem;color:#ffe0b0;cursor:pointer;font-family:inherit;line-height:1.7}
+.mj-msg-del:active{transform:translateY(1px)}
+.mj-msg-del:disabled{opacity:.55}
+.mj-msg-del[data-armed="1"]{background:#8a3b2a;border-color:#8a3b2a;color:#fff6ea}

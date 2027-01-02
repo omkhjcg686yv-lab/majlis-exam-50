@@ -1007,6 +1007,26 @@
     });
   }
 
+  function exDelMessage(id, btn) {
+    var reset = function () {
+      if (!btn) return;
+      btn.disabled = false;
+      btn.dataset.armed = '';
+      btn.textContent = 'امسح';
+    };
+    exCall('msgdel', '/messages/' + id + '/delete', {}, function (j) {
+      if (!j) {
+        reset();
+        toast('مش قادر أمسح الرسالة دلوقتي');
+        return;
+      }
+      msgs = (msgs || []).filter(function (m) { return String(m.id) !== String(id); });
+      EX.replies[String(id)] = [];
+      toast('الرسالة اتمسحت');
+      if (screen === 'room') renderRoomMessages();
+    });
+  }
+
   function drawRoom() {
     if (!room) { body.appendChild(stateBox('بيحمّل الغرفة…')); return; }
 
@@ -1099,6 +1119,24 @@
           if (cn.className === 'mj-reply' || cn.className === 'mj-reply-form') { anchor = cn; break; }
         }
         if (anchor) ex.insertBefore(rep, anchor); else ex.appendChild(rep);
+      }
+      if (token && m.mine) {
+        var dbtn = el('button', 'mj-msg-del', 'امسح');
+        dbtn.type = 'button';
+        dbtn.onclick = function () {
+          if (dbtn.dataset.armed !== '1') {
+            dbtn.dataset.armed = '1';
+            dbtn.textContent = 'متأكد؟';
+            setTimeout(function () {
+              if (dbtn.parentNode) { dbtn.dataset.armed = ''; dbtn.textContent = 'امسح'; }
+            }, 4000);
+            return;
+          }
+          dbtn.disabled = true;
+          dbtn.textContent = 'بيمسح…';
+          exDelMessage(m.id, dbtn);
+        };
+        ex.appendChild(dbtn);
       }
       bubble.appendChild(ex);
     } else if (token && !m.mine) {
