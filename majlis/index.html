@@ -197,9 +197,11 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
       <button class="set-row" type="button" data-set="theme">الوضع الليلي <span id="setTheme">—</span></button>
       <button class="set-row" type="button" data-set="notif">الإشعارات <span id="setNotif">—</span></button>
       <button class="set-row" type="button" data-set="install">تثبيت التطبيق <span id="setInstall">—</span></button>
+      
+      <button class="set-row" type="button" id="adhanRow">الأذان <span id="adhanState">—</span></button>
       <a class="set-row static" id="appRow" href="https://omkhjcg686yv-lab.github.io/majlis-exam-50/majlis/majlis-al-qurra.apk" target="_blank" rel="noopener">تطبيق أندرويد <span>نزّل ›</span></a>
       <button class="set-row" type="button" data-set="about">عن المنصة <span>›</span></button>
-      <div class="set-row static" id="verRow">إصدار المنصة <span id="verNum">v4.49</span></div>
+      <div class="set-row static" id="verRow">إصدار المنصة <span id="verNum">v4.51</span></div>
     </div>
   </section>
 
@@ -589,6 +591,20 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
 
 <nav class="tabbar" id="tabbar" aria-label="الأقسام"></nav>
 
+
+<div class="adhan-sheet" id="adhanSheet" hidden role="dialog" aria-label="إعدادات الأذان">
+  <div class="as-card">
+    <div class="as-head"><strong>الأذان</strong><button class="as-x" id="adhanClose" type="button" aria-label="إغلاق">✕</button></div>
+    <label class="as-switch"><input type="checkbox" id="adhanOn"> <span>أذّن في ميعاد الصلاة</span></label>
+    <div class="as-modes">
+      <label><input type="radio" name="adhanMode" value="full"> <span>أذان كامل</span></label>
+      <label><input type="radio" name="adhanMode" value="tone"> <span>تنبيه قصير</span></label>
+      <label><input type="radio" name="adhanMode" value="silent"> <span>صامت</span></label>
+    </div>
+    <div class="as-prayers" id="adhanPrayers"></div>
+    <p class="as-note">بيشتغل والتطبيق في الخلفية. في وضع توفير الطاقة ممكن يتأخر شوية.</p>
+  </div>
+</div>
 <div class="signup-gate" id="signupGate" hidden role="dialog" aria-label="تسجيل">
   <div class="sg-card">
     <div class="sg-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1f6b4f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h7a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2H4z"/><path d="M20 5.5h-7a2 2 0 0 0-2 2v11a2 2 0 0 1 2-2h7z"/></svg></div>
