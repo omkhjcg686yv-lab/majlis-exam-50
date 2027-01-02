@@ -507,7 +507,7 @@
     else if (screen === 'room') setHead(room ? room.title : 'الغرفة', true);
     else if (screen === 'post') setHead('منشور', true);
     else if (screen === 'join') setHead(me ? 'بياناتك' : 'حسابك', true);
-    else if (screen === 'khatma') setHead('ختمة القرآن', true);
+    else if (screen === 'khatma') setHead(isRamadanNow() ? 'ختمة رمضان' : 'ختمة القرآن', true);
     else setHead('المجالس', false);
 
     if (screen === 'board') drawBoard();
@@ -902,14 +902,24 @@
     return HIJRI_MONTHS[mo - 1] + ' ' + ar(y);
   }
 
+  /* إحنا في رمضان؟ (الشهر الهجري ٩) */
+  function isRamadanNow() {
+    try {
+      var parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric' }).formatToParts(new Date());
+      var m = parts.filter(function (x) { return x.type === 'month'; })[0];
+      return !!m && parseInt(m.value, 10) === 9;
+    } catch (e) { return false; }
+  }
+
   function khatmaEntry() {
     var card = el('button', 'mj-khatma-entry');
     card.type = 'button';
     var main = el('span', 'mj-board-main');
-    main.appendChild(el('strong', 'mj-board-title', 'ختمة القرآن'));
+    var ram = isRamadanNow();
+    main.appendChild(el('strong', 'mj-board-title', ram ? 'ختمة رمضان' : 'ختمة القرآن'));
     main.appendChild(el('small', 'mj-board-note',
       khatma ? monthLabel(khatma.month) + ' · ' + ar(khatma.done_count || 0) + ' من ' + ar(khatma.total || 30) + ' جزء خلصوا'
-             : '٣٠ جزء كل شهر — خد جزء واقرأه'));
+             : (ram ? '٣٠ جزء على رمضان — خد جزء واقرأه' : '٣٠ جزء كل شهر — خد جزء واقرأه')));
     card.appendChild(main);
     card.appendChild(el('span', 'mj-board-count', 'افتح'));
     card.onclick = function () { openKhatma(); };
