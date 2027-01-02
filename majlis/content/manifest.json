@@ -1,6 +1,6 @@
 {
- "version": "4.52",
- "updated": "2027-01-02T20:26:31+02:00",
+ "version": "4.53",
+ "updated": "2027-01-02T20:27:44+02:00",
  "site": {
   "name": "مجلس القراء",
   "tagline": "رفيقك في القرآن والذكر والعلم",
@@ -1249,7 +1249,7 @@
  },
  "counts": {
   "surahs": 114,
-  "reciters": 256,
+  "reciters": 252,
   "hadith": 36104,
   "hadithBooks": 10,
   "adhkarSets": 24
