@@ -673,6 +673,20 @@
       joinBusy = false;
       toast(wasEditing ? 'اتحفظ' : 'أهلًا ' + me.name);
       open(returnScreen || 'boards');
+      /* لو حساب المجالس لسه من غير صورة وعندك صورة في حساب التطبيق، نرفعها له */
+      if (!me.avatar) {
+        var appAv = '';
+        try { appAv = (JSON.parse(localStorage.getItem('majlis:profile') || 'null') || {}).avatar || ''; } catch (e3) { appAv = ''; }
+        if (appAv && appAv.indexOf('data:') === 0) {
+          api('/me', { method: 'POST', body: { name: me.name, avatar: appAv } }).then(function (d2) {
+            if (d2 && d2.user) {
+              me = d2.user;
+              storeSet('profile', { name: me.name, avatar: me.avatar || '' });
+              if (screen === 'boards' || screen === 'join') render();
+            }
+          }).catch(function () {});
+        }
+      }
     }).catch(function (err) {
       joinBusy = false;
       button.disabled = false;
