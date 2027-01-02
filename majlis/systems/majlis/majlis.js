@@ -50,10 +50,13 @@
 
   function exChip() {
     var chip = document.getElementById('mjOnline');
-    if (chip) chip.textContent = EX.presence > 0 ? ar(EX.presence) + ' فاتحين دلوقتي' : '';
+    if (!chip) return;
+    if (EX.presence > 1) chip.textContent = ar(EX.presence) + ' فاتحين دلوقتي';
+    else if (EX.presence === 1) chip.textContent = token ? 'إنت لوحدك دلوقتي' : 'فاتح واحد دلوقتي';
+    else chip.textContent = '';
   }
 
-  /* نبضة حضور: نافذة السيرفر ٧٠ ثانية، فبنبعت كل ٢٥ ثانية */
+  /* نبضة حضور: نافذة السيرفر ٧٠ ثانية، والحد ٦ نبضات/دقيقة — فبنبعت كل ٣٠ ثانية */
   function exPing() {
     if (!token || !room) return;
     exCall('presence', '/presence', { room: room.id }, function () {});
@@ -1525,6 +1528,7 @@
     if (document.hidden || screen !== 'room' || !room) return;
     pollStep = 0;
     lastActivity = Date.now();
+    exPing();          // رجعت للتاب؟ خليني حاضر على طول بدل ما أستنى النبضة الجاية
     updateHint();
     if (!msgBusy) loadRoom(false);
     schedulePoll();
