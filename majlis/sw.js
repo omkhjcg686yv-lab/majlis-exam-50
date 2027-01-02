@@ -1,6 +1,6 @@
 /* مجلس القراء — service worker
    بيخلي التطبيق يفتح من غير نت، وبيحدّث الملفات الأساسية في الخلفية */
-var CACHE = 'majlis-v4_44-202701021148';
+var CACHE = 'majlis-v4_45-202701021816';
 var SHELL = ['./', './index.html', './app.js', './app2.js', './style.css', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {

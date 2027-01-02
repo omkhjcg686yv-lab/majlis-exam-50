@@ -805,6 +805,11 @@
     navWrap.id = 'mwTabsWrap';
     var nav = el('nav', 'mw-tabs');
     nav.id = 'mwTabs';
+    /* مفيش قصّ على الحرف ومفيش سهم فوق التابات */
+    nav.style.webkitMaskImage = 'none';
+    nav.style.maskImage = 'none';
+    nav.style.paddingLeft = '14px';
+    nav.style.paddingRight = '14px';
     TABS.forEach(function (t) {
       var b = el('button', 'mw-tab' + (state.tab === t.id ? ' on' : ''));
       b.type = 'button';
@@ -826,14 +831,15 @@
     more.setAttribute('aria-label', 'باقي الأقسام');
     more.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
     more.addEventListener('click', function () { scrollTabs(nav, -1); });
-    navWrap.appendChild(more);
+    /* الأسهم مش بندخلها الشريط: كانت دايرة غامقة فوق أول تاب. الشريط بيتزحلق باللمس. */
+    more.style.display = 'none';
     var prev = el('button', 'mw-tabs-more mw-tabs-prev');
     prev.type = 'button';
     prev.id = 'mwTabsPrev';
     prev.setAttribute('aria-label', 'الأقسام السابقة');
     prev.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
     prev.addEventListener('click', function () { scrollTabs(nav, 1); });
-    navWrap.appendChild(prev);
+    prev.style.display = 'none';
     nav.addEventListener('scroll', updateTabsMore, false);
     if (window.addEventListener) {
       var onResize = function () { updateTabsMore(); };

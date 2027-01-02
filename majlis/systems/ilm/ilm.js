@@ -212,7 +212,7 @@
     }
 
     var tiles = h("div", "ilm-tiles");
-    var t1 = tile("الحديث الشريف", "أحد عشر كتابًا بالنص ورقم الحديث", "hadith", function () {
+    var t1 = tile("الحديث الشريف", "بالنص ورقم الحديث", "hadith", function () {
       setScreen("hadith");
     });
     tiles.appendChild(t1);
@@ -220,13 +220,19 @@
       setScreen("library");
     }));
     w.appendChild(tiles);
-    ensureHadith().then(function (d) {
-      var total = 0;
-      d.books.forEach(function (b) { total += b.count; });
+    /* الأرقام من نفس مصدر الشريط (content/hadith.json) — مش من رقم مكتوب هنا */
+    fetchJSON("content/hadith.json").then(function (m) {
+      if (!m || !m.total || !m.books || !m.books.length) throw new Error("no-manifest");
       var s = t1.querySelector("small");
-      if (s) s.textContent = arNum(d.books.length) + " كتابًا · " + arNum(total) + " حديثًا";
-      publishStats({ books: d.books.length, hadiths: total });
-    }).catch(function () {});
+      if (s) s.textContent = arNum(m.books.length) + " كتب · " + arNum(m.total) + " حديثًا";
+    }).catch(function () {
+      ensureHadith().then(function (d) {
+        var total = 0;
+        d.books.forEach(function (b) { total += b.count; });
+        var s = t1.querySelector("small");
+        if (s) s.textContent = arNum(d.books.length) + " كتب · " + arNum(total) + " حديثًا";
+      }).catch(function () {});
+    });
 
     var quick = h("div", "ilm-quick");
     quick.appendChild(chip("أحاديث مشروحة", function () { setScreen("sharh"); }));
@@ -274,7 +280,7 @@
 
   SCREENS.hadith = function () {
     var w = h("div", "ilm-wrap");
-    w.appendChild(topBar("الحديث الشريف", "أحد عشر كتابًا", { onBack: function () { view.stack = []; setScreen("home", {}, false); } }));
+    w.appendChild(topBar("الحديث الشريف", "بالنص ورقم الحديث", { onBack: function () { view.stack = []; setScreen("home", {}, false); } }));
     var grid = h("div", "ilm-grid");
     w.appendChild(grid);
     grid.appendChild(loadingBox("بيجهّز الكتب…"));
@@ -283,8 +289,9 @@
       var total = 0;
       d.books.forEach(function (b) { total += b.count; });
       var sub = w.querySelector(".ilm-top-t small");
-      if (sub) sub.textContent = arNum(d.books.length) + " كتابًا · " + arNum(total) + " حديثًا";
-      publishStats({ books: d.books.length, hadiths: total });
+      if (sub) sub.textContent = arNum(d.books.length) + " كتابًا";
+      /* مبنبعتش أرقام ilm للشريط — الشريط بيقرا من content/hadith.json،
+         وأرقام ilm من مجموعة بيانات تانية (١١ كتابًا · ٣٩٨٧٧) فمكانها مش هنا. */
       d.books.forEach(function (b) {
         var c = h("button", "ilm-book");
         c.type = "button";
