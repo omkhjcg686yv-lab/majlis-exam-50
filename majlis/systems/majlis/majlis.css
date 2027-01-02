@@ -711,3 +711,5 @@
 .mj-kh-cert-n{font-size:.72rem;color:var(--muted,#61736a)}
 :root[data-theme="night"] .mj-kh-certs{background:var(--card);border-color:var(--line)}
 :root[data-theme="night"] .mj-kh-cert-row{border-color:var(--line)}
+.mj-char-count{display:block;margin:2px 4px 4px;font-size:.7rem;color:var(--muted,#61736a);text-align:left}
+.mj-char-count.is-near{color:#b4432f;font-weight:700}

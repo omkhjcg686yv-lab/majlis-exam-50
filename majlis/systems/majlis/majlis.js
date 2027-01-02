@@ -62,7 +62,7 @@
         if (screen !== 'room' || document.hidden || !room) return;
         exCall('presence', '/presence', { room: room.id }, function () {});
         exSync(false);
-      }, 25000);
+      }, 30000);
     }
   }
 
@@ -130,9 +130,24 @@
   }
 
   /* التفاعل: واحد لكل مستخدم لكل رسالة — نفس الإيموجي = إزالة، غيره = استبدال */
+  /* تفاعلاتي محفوظة على الجهاز: السيرفر مش بيرجّع mine في القراءة، فده مصدرنا الوحيد بعد الريفريش */
+  function reactStoreKey() { return 'reacts:' + ((room && room.id) || 'general'); }
+  function reactLoad() {
+    try { EX.mine = storeGet(reactStoreKey(), {}) || {}; } catch (e) { EX.mine = {}; }
+  }
+  function reactSave() {
+    try { storeSet(reactStoreKey(), EX.mine || {}); } catch (e) {}
+  }
+
   function exReact(id, emo) {
     if (!token) { toast('اعمل حساب عشان تتفاعل'); open('join'); return; }
+    /* التفاعل تبديل ومالوش idempotency: دوسة مكررة بسرعة = بيتشال. بنقفل الطلب لحد ما يرد. */
+    EX.reactBusy = EX.reactBusy || {};
+    var key = String(id) + ':' + emo;
+    if (EX.reactBusy[key]) return;
+    EX.reactBusy[key] = true;
     exCall('reactions', '/messages/' + id + '/react', { emoji: emo }, function (j) {
+      EX.reactBusy[key] = false;
       if (!j) { toast('التفاعل مش راضي يتبعت'); return; }
       var mid = String(id);
       if (Array.isArray(j.mine)) {
@@ -147,6 +162,7 @@
           if (typeof j.counts[e] === 'number') EX.reactions[mid][e] = j.counts[e];
         });
       }
+      reactSave();
       EX.kSince = '';
       if (screen === 'room') renderRoomMessages();
       exSync(false);
@@ -169,9 +185,16 @@
     var f = el('div', 'mj-reply-form');
     var inp = document.createElement('input');
     inp.type = 'text';
-    inp.maxLength = 400;
+    inp.maxLength = 300;              // السيرفر بيقص عند ٣٠٠ بصمت — فبنمنع الزيادة من الأول
     inp.className = 'mj-input mj-reply-input';
     inp.placeholder = 'رد على ' + ((m.author && m.author.name) || 'الرسالة') + '\u2026';
+    var counter = el('small', 'mj-char-count', '');
+    var paintCount = function () {
+      var n = String(inp.value || '').length;
+      counter.textContent = n >= 240 ? ar(n) + ' / ٣٠٠' : '';
+      counter.classList.toggle('is-near', n >= 280);
+    };
+    inp.oninput = function () { paintCount(); noteActivity(); };
     var ok = el('button', 'mj-btn mj-btn-sm', 'ابعت');
     ok.type = 'button';
     ok.onclick = function () {
@@ -192,7 +215,8 @@
     var cancel = el('button', 'mj-btn-ghost mj-btn-sm', 'إلغاء');
     cancel.type = 'button';
     cancel.onclick = function () { if (f.parentNode) f.parentNode.removeChild(f); };
-    f.appendChild(inp); f.appendChild(ok); f.appendChild(cancel);
+    f.appendChild(inp); f.appendChild(counter); f.appendChild(ok); f.appendChild(cancel);
+    paintCount();
     host.appendChild(f);
     try { inp.focus(); } catch (e) {}
   }
@@ -221,7 +245,9 @@
         var line = el('div', 'mj-reply');
         line.appendChild(el('strong', '', ((r.author && r.author.name) || 'عضو') + ': '));
         line.appendChild(el('span', '', String(r.text || '')));
-        if (r.mine) {
+        var myId = exMeId();
+        var mineReply = !!r.mine || !!(myId && r.author && String(r.author.id) === String(myId));
+        if (mineReply) {
           var del = el('button', 'mj-reply-del', '\u062D\u0630\u0641');
           del.type = 'button';
           del.onclick = function () { exDelReply(r.id); };
@@ -1083,6 +1109,20 @@
   }
 
   function takeJuz(juz, btn) {
+    /* خد جزء انت صاحبه = بيصفّر «خلصته». لازم تأكيد. */
+    var mineNow = myJuz();
+    if (mineNow && Number(mineNow.juz) === Number(juz) && mineNow.done) {
+      if (!btn || btn.dataset.armed !== '1') {
+        if (btn) {
+          btn.dataset.armed = '1';
+          var old = btn.innerHTML;
+          btn.innerHTML = '<strong>ده هيصفّر «خلصته»</strong><small>دوس تاني لو متأكد</small>';
+          setTimeout(function () { if (btn && btn.dataset.armed === '1') { btn.dataset.armed = ''; btn.innerHTML = old; } }, 4000);
+        }
+        return;
+      }
+      btn.dataset.armed = '';
+    }
     if (btn) { btn.disabled = true; }
     api('/khatma/take', { method: 'POST', body: { juz: juz } }).then(function () {
       toast('الجزء ' + ar(juz) + ' بقى ليك — ربنا يوفقك');
@@ -1662,6 +1702,7 @@
     msgErr = null;
     msgLoading = true;
     exReset();
+    reactLoad();
     open('room');
     loadRoom(true);
     startPolling();
