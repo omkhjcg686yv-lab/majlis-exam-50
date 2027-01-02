@@ -63,31 +63,29 @@ html[data-theme="night"] .mw-root,
 .mw-brand-t { display: flex; flex-direction: column; min-width: 0; }
 .mw-brand-t b { color: #f7f1df; font-size: 1.06rem; letter-spacing: .2px; }
 .mw-brand-t small { color: #c6b795; font-size: .7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mw-place {
+.mw-root .mw-place {
   display: inline-flex; align-items: center; gap: 5px;
-  background: rgba(255, 255, 255, .08); color: #f0e9d6;
-  border: 1px solid rgba(200, 162, 74, .35); border-radius: 999px;
+  background: rgba(255, 255, 255, .16); color: #f7f2e2;
+  border: 1px solid rgba(255, 255, 255, .26); border-radius: 999px;
   padding: 6px 11px; font-size: .76rem; white-space: nowrap;
 }
 .mw-place svg { width: 14px; height: 14px; opacity: .9; }
 .mw-tabs {
-  display: flex; gap: 6px; overflow-x: auto; padding: 12px 0 10px;
+  display: flex; gap: 5px; overflow-x: auto; padding: 12px 0 10px;
   scrollbar-width: none; -webkit-overflow-scrolling: touch;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px);
-  mask-image: linear-gradient(to right, transparent 0, #000 18px);
 }
 .mw-tabs::-webkit-scrollbar { display: none; }
 .mw-tabs-wrap { position: relative; }
-.mw-tabs { padding-left: 26px; padding-right: 26px; }
+.mw-tabs { padding-left: 14px; padding-right: 14px; }
 .mw-tabs-wrap.more::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 42px;
-  background: linear-gradient(to left, rgba(15, 61, 46, 0), rgba(11, 31, 24, .93));
-  pointer-events: none; z-index: 1;
+  background: linear-gradient(to left, rgba(11, 31, 24, 0), rgba(11, 31, 24, .96));
+  pointer-events: none; z-index: 2;
 }
 .mw-tabs-wrap.back::after {
   content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 42px;
-  background: linear-gradient(to right, rgba(15, 61, 46, 0), rgba(11, 31, 24, .93));
-  pointer-events: none; z-index: 1;
+  background: linear-gradient(to right, rgba(11, 31, 24, 0), rgba(11, 31, 24, .96));
+  pointer-events: none; z-index: 2;
 }
 .mw-tabs-more {
   position: absolute; left: 1px; top: 50%; margin-top: -14px;
@@ -97,14 +95,14 @@ html[data-theme="night"] .mw-root,
   box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
 }
 .mw-tabs-prev { left: auto; right: 1px; }
-.mw-tab {
+.mw-root .mw-tab {
   display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
-  background: rgba(255, 255, 255, .07); color: #e8e0cb;
-  border: 1px solid rgba(255, 255, 255, .12); border-radius: 999px;
-  padding: 7px 12px; font-size: .8rem; transition: .18s;
+  background: rgba(255, 255, 255, .13); color: #f2ecd9;
+  border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px;
+  padding: 6px 10px; font-size: .78rem; transition: .18s;
 }
 .mw-tab svg { width: 15px; height: 15px; opacity: .85; }
-.mw-tab.on {
+.mw-root .mw-tab.on {
   background: linear-gradient(180deg, #e3c274, #c8a24a); background: linear-gradient(180deg, var(--mw-gold-2), var(--mw-gold));
   color: #241c06; border-color: #e3c274; border-color: var(--mw-gold-2); font-weight: 700;
   box-shadow: 0 4px 12px rgba(200, 162, 74, .28);
