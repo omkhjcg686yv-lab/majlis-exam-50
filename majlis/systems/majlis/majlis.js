@@ -77,11 +77,15 @@
     var rid = room.id, changed = false;
     /* السيرفر بيرجّع ١٠٠ بالكتير وبصمت — فمبنطلبش أكتر. ولما يدعم tail=1 بنستخدمه تلقائيًا. */
     var rq = '/rooms/' + rid + '/replies?limit=100'
-      + (EX.rSince ? '&since=' + encodeURIComponent(EX.rSince) : '')
-      + (EX.tailOn ? '&tail=1' : '');
+      + (EX.rSince ? '&since=' + encodeURIComponent(EX.rSince) : '&tail=1');
     exCall('replies', rq, null, function (j) {
       if (j) {
-        if (typeof j.has_more !== 'undefined') { EX.tailOn = true; EX.hasMore = !!j.has_more; }
+        if (typeof j.has_older !== 'undefined') EX.hasOlder = !!j.has_older;
+        if (j.replies && j.replies.length) {
+          var oldest = EX.rOldest;
+          j.replies.forEach(function (r) { if (!oldest || Number(r.id) < Number(oldest)) oldest = r.id; });
+          EX.rOldest = oldest;
+        }
         if (j.cursor) EX.rSince = j.cursor;
         var map = {};
         Object.keys(EX.replies || {}).forEach(function (k) {
@@ -183,6 +187,32 @@
       EX.rSince = '';
       EX.replies = {};
       exSync(true);
+    });
+  }
+
+  /* سحب لورا: الردود الأقدم من أقدم رد عندنا */
+  function exLoadOlder(btn) {
+    if (!room) return;
+    var before = EX.rOldest;
+    if (!before) return;
+    if (btn) { btn.disabled = true; btn.textContent = 'بنجيب…'; }
+    exCall('replies', '/rooms/' + room.id + '/replies?limit=100&before=' + encodeURIComponent(before), null, function (j) {
+      if (btn) { btn.disabled = false; btn.textContent = 'شوف ردود أقدم'; }
+      if (!j) { toast('مش قادر أجيب الأقدم دلوقتي'); return; }
+      var map = {};
+      Object.keys(EX.replies || {}).forEach(function (k) { map[k] = (EX.replies[k] || []).slice(); });
+      (j.replies || []).forEach(function (r) {
+        var k = String(r.message_id || '');
+        if (!k) return;
+        var arr = map[k] = map[k] || [];
+        var hit = false;
+        for (var i = 0; i < arr.length; i++) { if (String(arr[i].id) === String(r.id)) { hit = true; break; } }
+        if (!hit) arr.unshift(r);
+      });
+      EX.replies = map;
+      if (j.replies && j.replies.length) EX.rOldest = j.replies[0].id;
+      EX.hasOlder = !!j.has_older;
+      if (screen === 'room') renderRoomMessages();
     });
   }
 
@@ -1237,6 +1267,7 @@
   }
 
   function takeJuz(juz, btn) {
+    if (!token) { toast('اعمل حساب الأول'); open('join'); return; }
     /* خد جزء انت صاحبه = بيصفّر «خلصته». لازم تأكيد. */
     var mineNow = myJuz();
     if (mineNow && Number(mineNow.juz) === Number(juz) && mineNow.done) {
@@ -1263,6 +1294,7 @@
   }
 
   function doneJuz(juz, btn) {
+    if (!token) { toast('اعمل حساب الأول'); open('join'); return; }
     if (btn) { btn.disabled = true; btn.textContent = 'بنعلّم…'; }
     api('/khatma/done', { method: 'POST', body: { juz: juz } }).then(function () {
       toast('مبروك — الجزء ' + ar(juz) + ' اتعلّم خلص');
@@ -1274,7 +1306,19 @@
   }
 
   function releaseJuz(juz, btn) {
-    if (btn) { btn.disabled = true; }
+    if (!token) { toast('اعمل حساب الأول'); open('join'); return; }
+    /* التنازل مبيرجعش — لازم تأكيد. الزرار بيفنك لوحده بعد ٤ ثواني. */
+    if (!btn || btn.dataset.armed !== '1') {
+      if (btn) {
+        btn.dataset.armed = '1';
+        var old = btn.innerHTML;
+        btn.innerHTML = '<strong>هترجع الجزء ده للكل — متأكد؟</strong><small>دوس تاني</small>';
+        setTimeout(function () { if (btn && btn.dataset.armed === '1') { btn.dataset.armed = ''; btn.innerHTML = old; } }, 4000);
+      }
+      return;
+    }
+    btn.dataset.armed = '';
+    if (btn) { btn.disabled = true; btn.textContent = 'بنرجّع…'; }
     api('/khatma/release', { method: 'POST', body: { juz: juz } }).then(function () {
       toast('الجزء ' + ar(juz) + ' رجع متاح لغيره');
       loadKhatma();
@@ -1383,6 +1427,12 @@
     if (!msgs.length) {
       chatWrap.appendChild(stateBox(msgLoading ? 'بيحمّل الرسايل…' : 'مفيش رسايل لسه — ابدأ الكلام.', null));
       return;
+    }
+    if (EX.hasOlder) {
+      var older = el('button', 'mj-older-btn', 'شوف ردود أقدم');
+      older.type = 'button';
+      older.onclick = function () { exLoadOlder(older); };
+      chatWrap.appendChild(older);
     }
     msgs.forEach(function (m) { chatWrap.appendChild(bubbleNode(m)); });
     trimChat();

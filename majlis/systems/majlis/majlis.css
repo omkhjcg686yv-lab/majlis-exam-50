@@ -713,3 +713,11 @@
 :root[data-theme="night"] .mj-kh-cert-row{border-color:var(--line)}
 .mj-char-count{display:block;margin:2px 4px 4px;font-size:.7rem;color:var(--muted,#61736a);text-align:left}
 .mj-char-count.is-near{color:#b4432f;font-weight:700}
+/* كود الاسترجاع */
+.mj-rec-code{margin:14px 0;padding:18px 12px;border-radius:14px;border:2px dashed rgba(200,162,74,.6);background:rgba(200,162,74,.1);text-align:center;font-size:1.35rem;font-weight:700;letter-spacing:.14em;direction:ltr;font-family:ui-monospace,Menlo,Consolas,monospace;color:#0b3d2e;user-select:all}
+.mj-rec .mj-btn{margin-left:8px}
+.mj-link-btn{background:none;border:0;color:var(--muted,#61736a);font:inherit;font-size:.82rem;text-decoration:underline;padding:10px 4px;cursor:pointer}
+.mj-rec-input{direction:ltr;text-align:center;letter-spacing:.12em;font-family:ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme="night"] .mj-rec-code{color:#f3e6c2;background:rgba(200,162,74,.12)}
+.mj-older-btn{display:block;width:100%;margin:4px 0 10px;padding:9px 12px;background:var(--card,#fffdf7);border:1px dashed var(--line,#e2d8c1);border-radius:12px;color:var(--muted,#61736a);font:inherit;font-size:.8rem;cursor:pointer}
+:root[data-theme="night"] .mj-older-btn{background:var(--card);border-color:var(--line);color:var(--muted)}
