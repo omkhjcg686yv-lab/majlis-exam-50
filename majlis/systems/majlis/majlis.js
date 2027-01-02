@@ -13,7 +13,7 @@
      مبنيّة حرفيًا على عقد الـAPI المتفق عليه (راجع backlog.md).
      كل ميزة لوحدها: 404 على مسارها = مش منشورة → نقفلها ونكمل عادي. */
   var EX = {
-    replies: {}, reactions: {}, mine: {}, presence: 0,
+    replies: {}, reactions: {}, mine: {}, presence: 0, names: [],
     off: { replies: false, reactions: false, presence: false },
     rSince: '', kSince: '', pingTimer: null, busy: false, cool: 0
   };
@@ -97,6 +97,14 @@
           EX.busy = false;
           if (p && typeof p.count === 'number') {
             if (p.count !== EX.presence) { EX.presence = p.count; changed = true; }
+            var nm = (p.users || []).map(function (u) { return u.name || ''; }).filter(Boolean);
+            if (nm.join('|') !== (EX.names || []).join('|')) { EX.names = nm; changed = true; }
+            try {
+              var nEl = document.getElementById('mjOnlineNames');
+              if (nEl) nEl.textContent = (EX.names || []).join('، ');
+              var cEl = document.getElementById('mjOnline');
+              if (cEl) cEl.textContent = EX.presence > 0 ? ar(EX.presence) + ' فاتحين دلوقتي' : '';
+            } catch (e2) {}
             exChip();
           }
           if (changed && rerender !== false && screen === 'room') renderRoomMessages();
@@ -212,6 +220,7 @@
   var root = null, ctx = null, body = null, titleEl = null, backBtn = null, refreshBtn = null;
   var token = '', me = null;
   var screen = 'boards';
+  var khatma = null, khatmaErr = null, khatmaLoading = false, cert = null;
   var boards = null, boardsErr = null, boardsLoading = false;
   var board = null, posts = [], postsLoaded = false, postsErr = null, postsLoading = false;
   var hasMore = false, nextBefore = 0;
@@ -482,12 +491,14 @@
     else if (screen === 'room') setHead(room ? room.title : 'الغرفة', true);
     else if (screen === 'post') setHead('منشور', true);
     else if (screen === 'join') setHead(me ? 'بياناتك' : 'حسابك', true);
+    else if (screen === 'khatma') setHead('ختمة القرآن', true);
     else setHead('المجالس', false);
 
     if (screen === 'board') drawBoard();
     else if (screen === 'room') drawRoom();
     else if (screen === 'post') drawPost();
     else if (screen === 'join') drawJoin();
+    else if (screen === 'khatma') drawKhatma();
     else drawBoards();
   }
 
@@ -502,6 +513,7 @@
     if (!boards) { body.appendChild(stateBox('بيحمّل المجالس…')); return; }
 
     body.appendChild(roomsCard());
+    body.appendChild(khatmaEntry());
 
     var list = el('div', 'mj-boards');
     boards.forEach(function (b) {
@@ -779,6 +791,189 @@
     });
   }
 
+  /* ===== ختمة القرآن: ٣٠ جزء في الشهر الهجري ===== */
+  var HIJRI_MONTHS = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة',
+    'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+
+  function monthLabel(m) {
+    var s = String(m || '');
+    var parts = s.split('-');
+    var y = parseInt(parts[0], 10), mo = parseInt(parts[1], 10);
+    if (!y || !mo || mo < 1 || mo > 12) return s;
+    return HIJRI_MONTHS[mo - 1] + ' ' + ar(y);
+  }
+
+  function khatmaEntry() {
+    var card = el('button', 'mj-khatma-entry');
+    card.type = 'button';
+    var main = el('span', 'mj-board-main');
+    main.appendChild(el('strong', 'mj-board-title', 'ختمة القرآن'));
+    main.appendChild(el('small', 'mj-board-note',
+      khatma ? monthLabel(khatma.month) + ' · ' + ar(khatma.done_count || 0) + ' من ' + ar(khatma.total || 30) + ' جزء خلصوا'
+             : '٣٠ جزء كل شهر — خد جزء واقرأه'));
+    card.appendChild(main);
+    card.appendChild(el('span', 'mj-board-count', 'افتح'));
+    card.onclick = function () { openKhatma(); };
+    return card;
+  }
+
+  function openKhatma() {
+    screen = 'khatma'; cert = null; khatmaErr = null;
+    render(); loadKhatma();
+  }
+
+  function loadKhatma() {
+    if (khatmaLoading) return;
+    khatmaLoading = true;
+    api('/khatma').then(function (d) {
+      khatma = d; khatmaErr = null;
+    }).catch(function (e) {
+      khatmaErr = e;
+    }).then(function () {
+      khatmaLoading = false;
+      if (screen === 'khatma') render();
+    });
+  }
+
+  function myJuz() {
+    if (!khatma || !me) return null;
+    var t = khatma.taken || [];
+    for (var i = 0; i < t.length; i++) {
+      var u = t[i].user || {};
+      if (u.id === me.id) return t[i];
+    }
+    return null;
+  }
+
+  function drawKhatma() {
+    if (khatmaErr) { body.appendChild(stateBox(errText(khatmaErr), loadKhatma)); return; }
+    if (!khatma) { body.appendChild(stateBox('بيحمّل الختمة…')); return; }
+
+    var head = el('div', 'mj-kh-head');
+    head.appendChild(el('strong', 'mj-kh-month', monthLabel(khatma.month)));
+    head.appendChild(el('small', 'mj-kh-count',
+      ar(khatma.done_count || 0) + ' من ' + ar(khatma.total || 30) + ' جزء خلصوا · ' +
+      ar((khatma.taken || []).length) + ' جزء محجوز'));
+    body.appendChild(head);
+    body.appendChild(el('p', 'mj-intro',
+      'خد جزء من الثلاثين، اقرأه في الشهر، ولما تخلص علّم عليه. الجزء الواحد لواحد بس — اللي بيحجزه بيسيبه لو مش قادر.'));
+
+    if (!token) {
+      var inv = el('div', 'mj-invite');
+      inv.appendChild(el('p', 'mj-invite-text', 'عشان تحجز جزء، اعمل حساب باسم وصورة.'));
+      var jb = el('button', 'mj-btn mj-btn-gold', 'اعمل حساب');
+      jb.type = 'button';
+      jb.onclick = function () { returnScreen = 'khatma'; open('join'); };
+      inv.appendChild(jb);
+      body.appendChild(inv);
+    }
+
+    var mine = myJuz();
+    var grid = el('div', 'mj-kh-grid');
+    for (var n = 1; n <= (khatma.total || 30); n++) {
+      (function (juz) {
+        var entry = null;
+        (khatma.taken || []).forEach(function (t) { if (t.juz === juz) entry = t; });
+        var cell = el('button', 'mj-kh-cell');
+        cell.type = 'button';
+        var isMine = !!(entry && me && entry.user && entry.user.id === me.id);
+        cell.appendChild(el('span', 'mj-kh-num', ar(juz)));
+        if (entry && entry.done) {
+          cell.className += ' done';
+          cell.appendChild(el('span', 'mj-kh-state', 'خلصه ' + ((entry.user && entry.user.name) || 'عضو')));
+        } else if (entry) {
+          cell.className += isMine ? ' mine' : ' taken';
+          cell.appendChild(el('span', 'mj-kh-state', isMine ? 'جزئك' : ((entry.user && entry.user.name) || 'محجوز')));
+        } else {
+          cell.className += ' free';
+          cell.appendChild(el('span', 'mj-kh-state', 'متاح'));
+        }
+        cell.onclick = function () {
+          if (!token) { toast('اعمل حساب الأول'); return; }
+          if (entry && !isMine) { toast('الجزء ده محجوز لـ' + ((entry.user && entry.user.name) || 'عضو')); return; }
+          if (isMine) return;
+          takeJuz(juz, cell);
+        };
+        grid.appendChild(cell);
+      })(n);
+    }
+    body.appendChild(grid);
+
+    if (mine) {
+      var box = el('div', 'mj-kh-mine');
+      box.appendChild(el('strong', '', 'جزئك رقم ' + ar(mine.juz) + (mine.done ? ' — خلصته' : '')));
+      if (!mine.done) {
+        var doneBtn = el('button', 'mj-btn mj-btn-gold', 'خلصته');
+        doneBtn.type = 'button';
+        doneBtn.onclick = function () { doneJuz(mine.juz, doneBtn); };
+        box.appendChild(doneBtn);
+      } else {
+        var certBtn = el('button', 'mj-btn mj-btn-gold', 'شهادتي');
+        certBtn.type = 'button';
+        certBtn.onclick = function () { loadCert(certBtn); };
+        box.appendChild(certBtn);
+      }
+      var rel = el('button', 'mj-btn mj-btn-ghost', 'اتنازل عنه');
+      rel.type = 'button';
+      rel.onclick = function () { releaseJuz(mine.juz, rel); };
+      box.appendChild(rel);
+      body.appendChild(box);
+    }
+
+    if (cert) {
+      var c = el('div', 'mj-kh-cert');
+      c.appendChild(el('strong', 'mj-kh-cert-name', cert.name || ''));
+      c.appendChild(el('span', 'mj-kh-cert-line', 'أتمّ الجزء ' + ar(cert.juz) + ' من ختمة ' + monthLabel(cert.month)));
+      c.appendChild(el('small', 'mj-kh-cert-sub', 'مع ' + ar(cert.done_count || 0) + ' مشارك في الختمة'));
+      body.appendChild(c);
+    }
+  }
+
+  function takeJuz(juz, btn) {
+    if (btn) { btn.disabled = true; }
+    api('/khatma/take', { method: 'POST', body: { juz: juz } }).then(function () {
+      toast('الجزء ' + ar(juz) + ' بقى ليك — ربنا يوفقك');
+      loadKhatma();
+    }).catch(function (e) {
+      if (e.status === 409) { toast('الجزء ده محجوز'); loadKhatma(); return; }
+      toast(errText(e));
+      if (btn) { btn.disabled = false; }
+    });
+  }
+
+  function doneJuz(juz, btn) {
+    if (btn) { btn.disabled = true; btn.textContent = 'بنعلّم…'; }
+    api('/khatma/done', { method: 'POST', body: { juz: juz } }).then(function () {
+      toast('مبروك — الجزء ' + ar(juz) + ' اتعلّم خلص');
+      loadKhatma();
+    }).catch(function (e) {
+      toast(errText(e));
+      if (btn) { btn.disabled = false; btn.textContent = 'خلصته'; }
+    });
+  }
+
+  function releaseJuz(juz, btn) {
+    if (btn) { btn.disabled = true; }
+    api('/khatma/release', { method: 'POST', body: { juz: juz } }).then(function () {
+      toast('الجزء ' + ar(juz) + ' رجع متاح لغيره');
+      loadKhatma();
+    }).catch(function (e) {
+      toast(errText(e));
+      if (btn) { btn.disabled = false; }
+    });
+  }
+
+  function loadCert(btn) {
+    if (btn) { btn.disabled = true; btn.textContent = 'بنجهّز…'; }
+    api('/khatma/certificate').then(function (d) {
+      cert = d;
+      if (screen === 'khatma') render();
+    }).catch(function (e) {
+      toast(errText(e));
+      if (btn) { btn.disabled = false; btn.textContent = 'شهادتي'; }
+    });
+  }
+
   function drawRoom() {
     if (!room) { body.appendChild(stateBox('بيحمّل الغرفة…')); return; }
 
@@ -786,6 +981,9 @@
     chip.id = 'mjOnline';
     chip.textContent = EX.presence > 0 ? ar(EX.presence) + ' فاتحين دلوقتي' : '';
     body.appendChild(chip);
+    var nEl0 = el('small', 'mj-online-names', (EX.names || []).join('، '));
+    nEl0.id = 'mjOnlineNames';
+    body.appendChild(nEl0);
     chatWrap = el('div', 'mj-chat');
     body.appendChild(chatWrap);
     renderRoomMessages();
