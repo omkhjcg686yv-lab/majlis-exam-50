@@ -1,6 +1,6 @@
 {
- "version": "4.51",
- "updated": "2027-01-02T19:41:25+02:00",
+ "version": "4.52",
+ "updated": "2027-01-02T20:26:31+02:00",
  "site": {
   "name": "مجلس القراء",
   "tagline": "رفيقك في القرآن والذكر والعلم",
@@ -46,7 +46,7 @@
   "audioTemplate": "{server}{surah3}.mp3",
   "audioSource": "MP3Quran CDN (mp3quran.net)",
   "defaultReciter": {
-   "id": "r62",
+   "id": "r59",
    "name": "مشاري العفاسي",
    "reciter": "مشاري العفاسي",
    "rewaya": "حفص عن عاصم - مرتل",
@@ -1249,7 +1249,7 @@
  },
  "counts": {
   "surahs": 114,
-  "reciters": 34,
+  "reciters": 256,
   "hadith": 36104,
   "hadithBooks": 10,
   "adhkarSets": 24
