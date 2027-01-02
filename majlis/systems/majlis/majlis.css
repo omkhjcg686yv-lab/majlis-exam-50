@@ -652,11 +652,22 @@
 .mj-kh-cell.done .mj-kh-num{color:#2f6b45}
 .mj-kh-mine{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;padding:12px;border-radius:14px;background:#fdf3d9;border:1px solid rgba(200,162,74,.45)}
 .mj-kh-mine strong{flex:1 1 100%;font-size:.9rem;color:#5b4614}
-.mj-kh-cert{margin:12px 0;padding:16px;border-radius:16px;border:2px solid #b8903a;background:linear-gradient(180deg,#fffdf7,#f7efdc);text-align:center}
-.mj-kh-cert-name{display:block;font-size:1.1rem;color:#2f4a3c;margin-bottom:6px}
-.mj-kh-cert-line{display:block;font-size:.85rem;color:#5b4614;line-height:1.9}
-.mj-kh-cert-sub{display:block;margin-top:6px;font-size:.72rem;color:#7b8b81}
+.mj-kh-cert{position:relative;margin:14px 0 18px;padding:20px 18px 22px;border-radius:18px;border:1px solid #b8903a;background:linear-gradient(180deg,#fffdf6,#f8f0dc);text-align:center;box-shadow:0 8px 22px rgba(47,74,60,.10)}
+.mj-kh-cert::before{content:"";position:absolute;inset:6px;border:1px solid rgba(184,144,58,.45);border-radius:13px;pointer-events:none}
+.mj-kh-cert-mark{display:block;font-size:.66rem;letter-spacing:.16em;color:#8a6a24;margin-bottom:10px}
+.mj-kh-cert-title{display:block;font-size:1.05rem;font-weight:800;color:#8a6a24;letter-spacing:.02em}
+.mj-kh-cert-name{display:block;font-size:1.5rem;font-weight:800;color:#1f3a2c;margin:10px 0 8px;line-height:1.4}
+.mj-kh-cert-line{display:block;font-size:.9rem;color:#5b4614;line-height:1.9}
+.mj-kh-cert-sub{display:block;margin-top:10px;font-size:.72rem;color:#7b8b81}
 
 /* الرأس يفضل ظاهر تحت هيدر المنصة وهو بينزل بالصفحة */
 .mj-head{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:14;background:var(--bg,#f4efe2);padding:6px 0 6px;margin:-6px 0 8px;border-radius:0 0 10px 10px}
 .mj-head::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:linear-gradient(180deg,var(--bg,#f4efe2),rgba(244,239,226,0));pointer-events:none}
+
+/* الرد جوّه رسالة بتاعتك: البابل غامق، فالرد لازم يبان عليه */
+.mj-msg.mine .mj-reply{background:rgba(255,255,255,.14);color:#eef5ef;border-inline-start-color:#e2c579}
+.mj-msg.mine .mj-reply strong{color:#ffe6a8}
+.mj-msg.mine .mj-reply-del{color:#ffe6a8}
+:root[data-theme="night"] .mj-msg.mine .mj-reply{background:rgba(0,0,0,.07);color:#1d2a22;border-inline-start-color:#6b5320}
+:root[data-theme="night"] .mj-msg.mine .mj-reply strong{color:#15180f}
+:root[data-theme="night"] .mj-msg.mine .mj-reply-del{color:#5b4614}

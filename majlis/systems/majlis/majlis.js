@@ -69,10 +69,18 @@
       if (j) {
         if (j.cursor) EX.rSince = j.cursor;
         var map = {};
+        Object.keys(EX.replies || {}).forEach(function (k) {
+          map[k] = (EX.replies[k] || []).slice();
+        });
         (j.replies || []).forEach(function (r) {
           var k = String(r.message_id || '');
           if (!k) return;
-          (map[k] = map[k] || []).push(r);
+          var arr = map[k] = map[k] || [];
+          var hit = false;
+          for (var qi = 0; qi < arr.length; qi++) {
+            if (String(arr[qi].id) === String(r.id)) { arr[qi] = r; hit = true; break; }
+          }
+          if (!hit) arr.push(r);
         });
         if (JSON.stringify(map) !== JSON.stringify(EX.replies)) { EX.replies = map; changed = true; }
       }
@@ -845,6 +853,19 @@
     return null;
   }
 
+  function certNode() {
+    var c = el('div', 'mj-kh-cert');
+    c.appendChild(el('small', 'mj-kh-cert-mark', 'مجلس القراء'));
+    c.appendChild(el('strong', 'mj-kh-cert-title', 'شهادة ختمة'));
+    c.appendChild(el('strong', 'mj-kh-cert-name', cert.name || ''));
+    c.appendChild(el('span', 'mj-kh-cert-line', 'أتمّ الجزء ' + ar(cert.juz) + ' من ختمة ' + monthLabel(cert.month)));
+    var n = cert.done_count || 0;
+    c.appendChild(el('small', 'mj-kh-cert-sub', n > 1
+      ? 'مع ' + ar(n) + ' مشاركين خلّصوا في الختمة'
+      : 'أول واحد يخلّص في ختمة الشهر'));
+    return c;
+  }
+
   function drawKhatma() {
     if (khatmaErr) { body.appendChild(stateBox(errText(khatmaErr), loadKhatma)); return; }
     if (!khatma) { body.appendChild(stateBox('بيحمّل الختمة…')); return; }
@@ -869,6 +890,7 @@
     }
 
     var mine = myJuz();
+    if (cert) body.appendChild(certNode());
     var grid = el('div', 'mj-kh-grid');
     for (var n = 1; n <= (khatma.total || 30); n++) {
       (function (juz) {
@@ -920,13 +942,6 @@
       body.appendChild(box);
     }
 
-    if (cert) {
-      var c = el('div', 'mj-kh-cert');
-      c.appendChild(el('strong', 'mj-kh-cert-name', cert.name || ''));
-      c.appendChild(el('span', 'mj-kh-cert-line', 'أتمّ الجزء ' + ar(cert.juz) + ' من ختمة ' + monthLabel(cert.month)));
-      c.appendChild(el('small', 'mj-kh-cert-sub', 'مع ' + ar(cert.done_count || 0) + ' مشارك في الختمة'));
-      body.appendChild(c);
-    }
   }
 
   function takeJuz(juz, btn) {
@@ -967,7 +982,11 @@
     if (btn) { btn.disabled = true; btn.textContent = 'بنجهّز…'; }
     api('/khatma/certificate').then(function (d) {
       cert = d;
-      if (screen === 'khatma') render();
+      if (screen === 'khatma') {
+        render();
+        var cEl = document.querySelector('.mj-kh-cert');
+        if (cEl) { try { cEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e2) { cEl.scrollIntoView(); } }
+      }
     }).catch(function (e) {
       toast(errText(e));
       if (btn) { btn.disabled = false; btn.textContent = 'شهادتي'; }
@@ -1636,6 +1655,9 @@
     loadBoards();
     loadRooms();
     loadMe();
+    try {
+      if (/#\/majalis\/khatma/.test(location.hash || '')) setTimeout(openKhatma, 0);
+    } catch (e) {}
   }
 
   function unmount() {
