@@ -187,7 +187,7 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
       <button class="set-row" type="button" data-set="notif">الإشعارات <span id="setNotif">—</span></button>
       <button class="set-row" type="button" data-set="install">تثبيت التطبيق <span id="setInstall">—</span></button>
       <button class="set-row" type="button" data-set="about">عن المنصة <span>›</span></button>
-      <div class="set-row static" id="verRow">إصدار المنصة <span id="verNum">v4.21</span></div>
+      <div class="set-row static" id="verRow">إصدار المنصة <span id="verNum">v4.22</span></div>
     </div>
   </section>
 
@@ -501,6 +501,19 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
     </div>
     <ul class="ims-list" id="imsList"></ul>
     <p class="ims-note" id="imsNote"></p>
+    <button class="btn small ghost ims-month-btn" id="imsMonthBtn" type="button">اعرض جدول الشهر كله</button>
+    <div class="ims-month" id="imsMonth" hidden>
+      <div class="ims-month-head">
+        <strong id="imsMonthTitle">رمضان كامل</strong>
+        <button class="btn small" id="imsMonthShot" type="button">نزّل صورة</button>
+      </div>
+      <div class="ims-table-wrap">
+        <table class="ims-table" id="imsTable">
+          <thead><tr><th>يوم</th><th>الإمساك</th><th>الفجر</th><th>المغرب</th><th>العشاء</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
   </section>
 
   <section class="view" id="view-library" hidden>
