@@ -740,10 +740,10 @@
 
   function drawBoards() {
     body.appendChild(el('p', 'mj-intro',
-      'مجالس المنصة: اكتب في المجلس اللي يناسبك، علّق على اللي بيعجبك، واسأل. اللي بتكتبه بيوصل لكل اللي فاتح المنصة.'));
-    /* المجالس للنقاش، والمحتوى نفسه في المكتبة — الفرق ده لازم يبان عشان حد ميفتكرش إن الحديث فاضي */
+      'مجلس واحد للكلام: اكتب اللي في بالك، علّق على اللي يعجبك، واسأل. اللي بتكتبه بيوصل لكل اللي فاتح المنصة.'));
+    /* المحتوى نفسه في المكتبة، والمجلس ده للكلام — الفرق يبان من غير ما ندوّر */
     body.appendChild(el('p', 'mj-intro-note',
-      'المجالس هنا للنقاش. القرآن كامل والأحاديث نفسها في «المكتبة».'));
+      'المحتوى كله — القرآن والأحاديث — في «المكتبة». وهنا الكلام.'));
     body.appendChild(accountRow());
 
     /* السيرفر واقع أو بطّل يرد: رسالة واحدة للشاشة كلها، مش رسالة للمجالس
@@ -762,17 +762,6 @@
       main.appendChild(el('small', 'mj-board-note', b.note));
       item.appendChild(main);
       item.appendChild(el('span', 'mj-board-count', b.posts ? ar(b.posts) + (b.posts === 1 ? ' منشور' : ' منشور') : 'مفيش نقاش لسه'));
-      /* المجالس دي نقاش — والمحتوى نفسه في المكتبة، فبنحط الطريق في نفس الكارت */
-      var libRoute = { quran: '#/quran', hadith: '#/hadith' }[b.id];
-      if (libRoute) {
-        var lib = el('span', 'mj-board-lib', 'المكتبة ←');
-        lib.onclick = function (ev) {
-          if (ev && ev.stopPropagation) ev.stopPropagation();
-          if (ev && ev.preventDefault) ev.preventDefault();
-          location.hash = libRoute;
-        };
-        item.appendChild(lib);
-      }
       item.onclick = function () { openBoard(b); };
       list.appendChild(item);
     });
