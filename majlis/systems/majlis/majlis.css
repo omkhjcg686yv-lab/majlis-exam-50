@@ -597,3 +597,40 @@
   cursor: pointer;
 }
 .mj-chat-hint-btn:active { background: var(--soft-bg, #e3ede6); }
+
+/* ===== إضافات الغرفة: تفاعلات، ردود، عدّاد فاتحين ===== */
+.mj-online{display:block;color:#7b8b81;font-size:.72rem;margin:0 2px 6px;min-height:1em}
+.mj-extra{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px}
+.mj-react,.mj-reply-btn{background:#fffdf7;border:1px solid rgba(200,162,74,.35);border-radius:999px;padding:2px 9px;font-size:.72rem;color:#5b4614;cursor:pointer;line-height:1.7;font-family:inherit}
+.mj-react.on{background:rgba(200,162,74,.18);border-color:rgba(200,162,74,.7)}
+.mj-react:active,.mj-reply-btn:active{transform:translateY(1px)}
+.mj-reply{width:100%;margin-top:4px;padding:4px 8px;border-right:2px solid rgba(200,162,74,.5);font-size:.78rem;color:#3a4a41;background:rgba(200,162,74,.06);border-radius:6px}
+.mj-reply strong{font-weight:700}
+.mj-reply-form{display:flex;gap:6px;margin-top:6px;width:100%}
+.mj-reply-input{flex:1 1 auto;min-width:0}
+.mj-btn-sm{padding:6px 10px;font-size:.78rem;white-space:nowrap}
+.mj-extra .mj-react{min-width:34px;text-align:center}
+.mj-reply-form .mj-btn-ghost{border:0;background:none;color:#7b8b81}
+.mj-reply-form .mj-btn{border-radius:10px}
+
+/* ===== إصلاحات طبقة الردود/التفاعلات (الدفعة ٤.٨) ===== */
+.mj-msg{align-items:flex-start}
+.mj-msg-body{max-width:88%;min-width:0}
+.mj-extra{width:auto;max-width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.mj-reply{width:auto;max-width:100%;box-sizing:border-box;margin-top:0;padding:5px 9px;line-height:1.7;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.mj-reply span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.mj-reply-del{margin-inline-start:auto;background:none;border:0;color:#9a7b3a;font-size:.72rem;font-family:inherit;cursor:pointer;padding:0 2px}
+.mj-reply-form{width:auto;max-width:100%;box-sizing:border-box;flex-wrap:wrap}
+.mj-reply-form .mj-reply-input{flex:1 1 170px}
+.mj-extra .mj-react{min-width:38px}
+
+/* v4.8: actions inside the card, reply strip hugs the message */
+.mj-msg{padding-inline-end:10px;align-items:flex-start}
+.mj-msg .mj-msg-report{display:inline-block;margin:6px 0 0;align-self:flex-start;font-size:.72rem;color:#8a6d2f;background:none;border:0;padding:2px 4px}
+.mj-bubble .mj-extra{margin-top:8px;padding-top:7px;border-top:1px dashed rgba(200,162,74,.38);width:100%;max-width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mj-bubble .mj-msg-report{margin-top:6px}
+.mj-reply{display:block;width:100%;max-width:100%;box-sizing:border-box;margin-top:5px;padding:5px 9px;border-right:0;border-inline-start:2px solid rgba(200,162,74,.62);border-radius:6px;font-size:.78rem;line-height:1.85;color:#3a4a41;background:rgba(200,162,74,.07);overflow-wrap:anywhere;word-break:break-word}
+.mj-reply strong{font-weight:700;margin-inline-end:3px}
+.mj-reply-del{display:inline-block;margin-inline-start:8px;background:none;border:0;color:#9a7b3a;font-size:.72rem;font-family:inherit;cursor:pointer;padding:0}
+.mj-reply-form{width:100%;max-width:100%;box-sizing:border-box;display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.mj-reply-form .mj-reply-input{flex:1 1 170px;min-width:0}

@@ -9,6 +9,206 @@
   var HOST = 'https://majlis-al-qurra-production.up.railway.app';
   var API = HOST + '/api/community';
 
+  /* ===== إضافات الغرفة: ردود، تفاعلات، حضور =====
+     مبنيّة حرفيًا على عقد الـAPI المتفق عليه (راجع backlog.md).
+     كل ميزة لوحدها: 404 على مسارها = مش منشورة → نقفلها ونكمل عادي. */
+  var EX = {
+    replies: {}, reactions: {}, mine: {}, presence: 0,
+    off: { replies: false, reactions: false, presence: false },
+    rSince: '', kSince: '', pingTimer: null, busy: false, cool: 0
+  };
+  var EX_EMOJI = { heart: '\u2665', dua: '\u062F\u0639\u0627\u0621', star: '\u2605' };
+
+  function exCall(kind, path, body, cb) {
+    if (kind && EX.off[kind]) { if (cb) cb(null); return; }
+    if (EX.cool && Date.now() < EX.cool) { if (cb) cb(null); return; }
+    var opt = { method: body ? 'POST' : 'GET', headers: {}, cache: 'no-store' };
+    if (body) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+    if (token) opt.headers['Authorization'] = 'Bearer ' + token;
+    fetch(HOST + '/api/community' + path, opt).then(function (r) {
+      if (r.status === 429) { EX.cool = Date.now() + 20000; return null; }
+      if (r.status === 404 || r.status === 405 || r.status === 501) { if (kind) EX.off[kind] = true; return null; }
+      return r.json().catch(function () { return null; });
+    }).then(function (j) { if (cb) cb(j && j.ok ? j : null); }).catch(function () { if (cb) cb(null); });
+  }
+
+  function exMeId() { return me && me.id != null ? String(me.id) : ''; }
+
+  function exReset() {
+    EX.replies = {}; EX.reactions = {}; EX.mine = {}; EX.presence = 0;
+    EX.rSince = ''; EX.kSince = ''; EX.cool = 0;
+    if (EX.pingTimer) { clearInterval(EX.pingTimer); EX.pingTimer = null; }
+  }
+
+  function exChip() {
+    var chip = document.getElementById('mjOnline');
+    if (chip) chip.textContent = EX.presence > 0 ? ar(EX.presence) + ' فاتحين دلوقتي' : '';
+  }
+
+  /* نبضة حضور: نافذة السيرفر ٧٠ ثانية، فبنبعت كل ٢٥ ثانية */
+  function exPing() {
+    if (!token || !room) return;
+    exCall('presence', '/presence', { room: room.id }, function () {});
+    if (!EX.pingTimer) {
+      EX.pingTimer = setInterval(function () {
+        if (screen !== 'room' || document.hidden || !room) return;
+        exCall('presence', '/presence', { room: room.id }, function () {});
+        exSync(false);
+      }, 25000);
+    }
+  }
+
+  /* مزامنة بالـcursor: بنبعت since اللي معانا وناخد الجديد */
+  function exSync(rerender) {
+    if (!room) return;
+    if (EX.busy) return;
+    EX.busy = true;
+    var rid = room.id, changed = false;
+    var rq = '/rooms/' + rid + '/replies?limit=200' + (EX.rSince ? '&since=' + encodeURIComponent(EX.rSince) : '');
+    exCall('replies', rq, null, function (j) {
+      if (j) {
+        if (j.cursor) EX.rSince = j.cursor;
+        var map = {};
+        (j.replies || []).forEach(function (r) {
+          var k = String(r.message_id || '');
+          if (!k) return;
+          (map[k] = map[k] || []).push(r);
+        });
+        if (JSON.stringify(map) !== JSON.stringify(EX.replies)) { EX.replies = map; changed = true; }
+      }
+      var kq = '/rooms/' + rid + '/reactions?limit=500' + (EX.kSince ? '&since=' + encodeURIComponent(EX.kSince) : '');
+      exCall('reactions', kq, null, function (k) {
+        if (k && k.reactions) {
+          var rm = {};
+          Object.keys(EX.reactions).forEach(function (mid) {
+            rm[mid] = {};
+            Object.keys(EX.reactions[mid]).forEach(function (e) { rm[mid][e] = EX.reactions[mid][e]; });
+          });
+          (k.reactions || []).forEach(function (x) {
+            var mid = String(x.message_id || '');
+            if (!mid) return;
+            rm[mid] = rm[mid] || {};
+            rm[mid][x.emoji] = x.count || 0;
+          });
+          if (k.cursor) EX.kSince = k.cursor;
+          if (JSON.stringify(rm) !== JSON.stringify(EX.reactions)) { EX.reactions = rm; changed = true; }
+        }
+        exCall('presence', '/presence?room=' + rid, null, function (p) {
+          EX.busy = false;
+          if (p && typeof p.count === 'number') {
+            if (p.count !== EX.presence) { EX.presence = p.count; changed = true; }
+            exChip();
+          }
+          if (changed && rerender !== false && screen === 'room') renderRoomMessages();
+        });
+      });
+    });
+  }
+
+  /* التفاعل: واحد لكل مستخدم لكل رسالة — نفس الإيموجي = إزالة، غيره = استبدال */
+  function exReact(id, emo) {
+    if (!token) { open('join'); return; }
+    exCall('reactions', '/messages/' + id + '/react', { emoji: emo }, function (j) {
+      if (!j) { toast('التفاعل مش راضي يتبعت'); return; }
+      var mid = String(id);
+      if (Array.isArray(j.mine)) {
+        EX.mine[mid] = j.mine.slice();
+      } else {
+        // السيرفر الحي بيرجّع {ok, room, reactions, changed, cursor} من غير mine/counts
+        EX.mine[mid] = (EX.mine[mid] || []).indexOf(emo) === -1 ? [emo] : [];
+      }
+      if (j.counts) {
+        EX.reactions[mid] = EX.reactions[mid] || {};
+        ['heart', 'dua', 'star'].forEach(function (e) {
+          if (typeof j.counts[e] === 'number') EX.reactions[mid][e] = j.counts[e];
+        });
+      }
+      EX.kSince = '';
+      if (screen === 'room') renderRoomMessages();
+      exSync(false);
+    });
+  }
+
+  function exDelReply(id) {
+    if (!token) { open('join'); return; }
+    exCall('replies', '/replies/' + id + '/delete', {}, function (j) {
+      if (!j) { toast('مش قادر أحذف الرد'); return; }
+      EX.rSince = '';
+      EX.replies = {};
+      exSync(true);
+    });
+  }
+
+  function exReplyForm(m, host) {
+    if (!token) { open('join'); return; }
+    if (host.querySelector('.mj-reply-form')) return;
+    var f = el('div', 'mj-reply-form');
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.maxLength = 400;
+    inp.className = 'mj-input mj-reply-input';
+    inp.placeholder = 'رد على ' + ((m.author && m.author.name) || 'الرسالة') + '\u2026';
+    var ok = el('button', 'mj-btn mj-btn-sm', 'ابعت');
+    ok.type = 'button';
+    ok.onclick = function () {
+      var t = String(inp.value || '').trim();
+      if (!t) return;
+      ok.disabled = true; ok.textContent = 'بيبعت\u2026';
+      var cid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      exCall('replies', '/messages/' + m.id + '/reply', { room: room.id, text: t, client_id: cid }, function (j) {
+        ok.disabled = false; ok.textContent = 'ابعت';
+        if (!j) { toast('الرد مش راضي يبعت \u2014 جرّب تاني'); return; }
+        if (f.parentNode) f.parentNode.removeChild(f);
+        toast('الرد اتبعت');
+        EX.rSince = '';
+        EX.replies = {};
+        exSync(true);
+      });
+    };
+    var cancel = el('button', 'mj-btn-ghost mj-btn-sm', 'إلغاء');
+    cancel.type = 'button';
+    cancel.onclick = function () { if (f.parentNode) f.parentNode.removeChild(f); };
+    f.appendChild(inp); f.appendChild(ok); f.appendChild(cancel);
+    host.appendChild(f);
+    try { inp.focus(); } catch (e) {}
+  }
+
+  function exNode(m) {
+    if (EX.off.replies && EX.off.reactions) return null;
+    var wrap = el('div', 'mj-extra');
+    var mid = String(m.id);
+    var mineList = EX.mine[mid] || [];
+    if (!EX.off.reactions) {
+      ['heart', 'dua', 'star'].forEach(function (emo) {
+        var n = (EX.reactions[mid] && EX.reactions[mid][emo]) || 0;
+        var on = mineList.indexOf(emo) !== -1;
+        var b = el('button', 'mj-react' + (on ? ' on' : ''), EX_EMOJI[emo] + (n ? ' ' + ar(n) : ''));
+        b.type = 'button';
+        b.onclick = function () { exReact(mid, emo); };
+        wrap.appendChild(b);
+      });
+    }
+    if (!EX.off.replies) {
+      var rb = el('button', 'mj-reply-btn', '\u0631\u062F\u0651');
+      rb.type = 'button';
+      rb.onclick = function () { exReplyForm(m, wrap); };
+      wrap.appendChild(rb);
+      (EX.replies[mid] || []).forEach(function (r) {
+        var line = el('div', 'mj-reply');
+        line.appendChild(el('strong', '', ((r.author && r.author.name) || 'عضو') + ': '));
+        line.appendChild(el('span', '', String(r.text || '')));
+        if (r.mine) {
+          var del = el('button', 'mj-reply-del', '\u062D\u0630\u0641');
+          del.type = 'button';
+          del.onclick = function () { exDelReply(r.id); };
+          line.appendChild(del);
+        }
+        wrap.appendChild(line);
+      });
+    }
+    return wrap;
+  }
+
   var root = null, ctx = null, body = null, titleEl = null, backBtn = null, refreshBtn = null;
   var token = '', me = null;
   var screen = 'boards';
@@ -582,6 +782,10 @@
   function drawRoom() {
     if (!room) { body.appendChild(stateBox('بيحمّل الغرفة…')); return; }
 
+    var chip = el('small', 'mj-online');
+    chip.id = 'mjOnline';
+    chip.textContent = EX.presence > 0 ? ar(EX.presence) + ' فاتحين دلوقتي' : '';
+    body.appendChild(chip);
     chatWrap = el('div', 'mj-chat');
     body.appendChild(chatWrap);
     renderRoomMessages();
@@ -652,11 +856,25 @@
     bubble.appendChild(el('small', 'mj-msg-time', clock(m.created_at)));
     wrap.appendChild(bubble);
     if (m.hidden) wrap.appendChild(el('small', 'mj-msg-hidden', 'مخفي لحد ما الإدارة تراجعه'));
-    if (token && !m.mine) {
-      var rep = el('button', 'mj-msg-report', 'بلّغ');
-      rep.type = 'button';
-      rep.onclick = function () { reportMessage(m); };
-      wrap.appendChild(rep);
+    var ex = exNode(m);
+    if (ex) {
+      if (token && !m.mine) {
+        var rep = el('button', 'mj-msg-report', 'بلّغ');
+        rep.type = 'button';
+        rep.onclick = function () { reportMessage(m); };
+        var anchor = null;
+        for (var ci = 0; ci < ex.children.length; ci++) {
+          var cn = ex.children[ci];
+          if (cn.className === 'mj-reply' || cn.className === 'mj-reply-form') { anchor = cn; break; }
+        }
+        if (anchor) ex.insertBefore(rep, anchor); else ex.appendChild(rep);
+      }
+      bubble.appendChild(ex);
+    } else if (token && !m.mine) {
+      var rep2 = el('button', 'mj-msg-report', 'بلّغ');
+      rep2.type = 'button';
+      rep2.onclick = function () { reportMessage(m); };
+      bubble.appendChild(rep2);
     }
     row.appendChild(wrap);
     return row;
@@ -795,6 +1013,7 @@
       });
       if (data.cursor && data.cursor > msgCursor) msgCursor = data.cursor;
       if (reset) renderRoomMessages(); else appendBubbles(fresh);
+      exSync(true);
       finish();
     }).catch(function (err) {
       msgLoading = false;
@@ -1049,9 +1268,11 @@
     msgCursor = 0;
     msgErr = null;
     msgLoading = true;
+    exReset();
     open('room');
     loadRoom(true);
     startPolling();
+    exPing();
   }
 
   function openBoard(b) {
