@@ -72,9 +72,13 @@
     if (EX.busy) return;
     EX.busy = true;
     var rid = room.id, changed = false;
-    var rq = '/rooms/' + rid + '/replies?limit=200' + (EX.rSince ? '&since=' + encodeURIComponent(EX.rSince) : '');
+    /* السيرفر بيرجّع ١٠٠ بالكتير وبصمت — فمبنطلبش أكتر. ولما يدعم tail=1 بنستخدمه تلقائيًا. */
+    var rq = '/rooms/' + rid + '/replies?limit=100'
+      + (EX.rSince ? '&since=' + encodeURIComponent(EX.rSince) : '')
+      + (EX.tailOn ? '&tail=1' : '');
     exCall('replies', rq, null, function (j) {
       if (j) {
+        if (typeof j.has_more !== 'undefined') { EX.tailOn = true; EX.hasMore = !!j.has_more; }
         if (j.cursor) EX.rSince = j.cursor;
         var map = {};
         Object.keys(EX.replies || {}).forEach(function (k) {
@@ -92,7 +96,7 @@
         });
         if (JSON.stringify(map) !== JSON.stringify(EX.replies)) { EX.replies = map; changed = true; }
       }
-      var kq = '/rooms/' + rid + '/reactions?limit=500' + (EX.kSince ? '&since=' + encodeURIComponent(EX.kSince) : '');
+      var kq = '/rooms/' + rid + '/reactions?limit=100' + (EX.kSince ? '&since=' + encodeURIComponent(EX.kSince) : '');
       exCall('reactions', kq, null, function (k) {
         if (k && k.reactions) {
           var rm = {};
@@ -263,6 +267,7 @@
   var token = '', me = null;
   var screen = 'boards';
   var khatma = null, khatmaErr = null, khatmaLoading = false, cert = null, certMonths = null;
+  var recCode = '', recNote = '', recBack = 'boards';
   var boards = null, boardsErr = null, boardsLoading = false;
   var board = null, posts = [], postsLoaded = false, postsErr = null, postsLoading = false;
   var hasMore = false, nextBefore = 0;
@@ -534,6 +539,8 @@
     else if (screen === 'post') setHead('منشور', true);
     else if (screen === 'join') setHead(me ? 'بياناتك' : 'حسابك', true);
     else if (screen === 'khatma') setHead(khatmaIsRamadan() ? 'ختمة رمضان' : 'ختمة القرآن', true);
+    else if (screen === 'code') setHead('كود الاسترجاع', true);
+    else if (screen === 'recover') setHead('استرجاع حساب', true);
     else setHead('المجالس', false);
 
     if (screen === 'board') drawBoard();
@@ -541,6 +548,8 @@
     else if (screen === 'post') drawPost();
     else if (screen === 'join') drawJoin();
     else if (screen === 'khatma') drawKhatma();
+    else if (screen === 'code') drawCode();
+    else if (screen === 'recover') drawRecover();
     else drawBoards();
   }
 
@@ -751,8 +760,116 @@
       skip.type = 'button';
       skip.onclick = function () { open('boards'); };
       form.appendChild(skip);
+      var have = el('button', 'mj-link-btn', 'معايا كود استرجاع');
+      have.type = 'button';
+      have.onclick = function () { open('recover'); };
+      form.appendChild(have);
+    } else {
+      var rot = el('button', 'mj-btn mj-btn-ghost mj-btn-sm', 'كود استرجاع');
+      rot.type = 'button';
+      rot.onclick = function () { rotateRecovery(rot); };
+      form.appendChild(rot);
     }
     body.appendChild(form);
+  }
+
+  /* ===== كود استرجاع الحساب ===== */
+  function copyText(t) {
+    var done = function () { toast('اتنسخ'); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(done, function () { toast('اضغط مطوّل على الكود عشان تنسخه'); });
+        return;
+      }
+    } catch (e) {}
+    toast('اضغط مطوّل على الكود عشان تنسخه');
+  }
+
+  function drawCode() {
+    var wrap = el('div', 'mj-rec');
+    wrap.appendChild(el('p', 'mj-intro', recNote || 'الكود ده بيظهر مرة واحدة بس.'));
+    var box = el('div', 'mj-rec-code');
+    box.textContent = recCode || '';
+    wrap.appendChild(box);
+    var copy = el('button', 'mj-btn mj-btn-gold', 'انسخه');
+    copy.type = 'button';
+    copy.onclick = function () { copyText(recCode || ''); };
+    wrap.appendChild(copy);
+    var done = el('button', 'mj-btn mj-btn-ghost', 'حفظته — كمّل');
+    done.type = 'button';
+    done.onclick = function () { recCode = ''; recNote = ''; open(recBack || 'boards'); };
+    wrap.appendChild(done);
+    wrap.appendChild(el('small', 'mj-hint mj-hint-warn',
+      'الكود ده لو ضاع، الحساب بيروح. صوره أو احفظه. ولو قفلت الشاشة قبل ما تحفظه، تقدر تعمل كود جديد من «بياناتك» في أي وقت.'));
+    body.appendChild(wrap);
+  }
+
+  function drawRecover() {
+    body.appendChild(el('p', 'mj-intro', 'اكتب كود الاسترجاع اللي حفظته، وهنرجّع حسابك على الجهاز ده.'));
+    var form = el('div', 'mj-join');
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'mj-input mj-rec-input';
+    inp.placeholder = 'XXXX-XXXX-XX';
+    inp.maxLength = 24;
+    inp.setAttribute('autocapitalize', 'characters');
+    form.appendChild(inp);
+    var go = el('button', 'mj-btn mj-btn-gold', 'رجّع حسابي');
+    go.type = 'button';
+    go.onclick = function () { submitRecover(inp.value, go); };
+    form.appendChild(go);
+    var back = el('button', 'mj-btn mj-btn-ghost', 'رجوع');
+    back.type = 'button';
+    back.onclick = function () { open('join'); };
+    form.appendChild(back);
+    body.appendChild(form);
+  }
+
+  function submitRecover(code, btn) {
+    var c = String(code || '').trim();
+    if (c.replace(/[^A-Za-z0-9]/g, '').length < 8) { toast('الكود قصير — اكتبه زي ما هو'); return; }
+    btn.disabled = true; btn.textContent = 'بندوّر…';
+    api('/recover', { method: 'POST', body: { code: c } }).then(function (d) {
+      if (d.token) { token = d.token; storeSet('token', token); }
+      me = d.user;
+      storeSet('profile', { name: me.name, avatar: me.avatar || '' });
+      if (d.recovery_code) {
+        recCode = d.recovery_code;
+        recNote = 'رجعت لحسابك، وده الكود الجديد — الكود القديم بطّل شغال.';
+        recBack = 'boards';
+        screen = 'code';
+        render();
+        return;
+      }
+      toast('أهلًا تاني ' + me.name);
+      open('boards');
+    }).catch(function (e) {
+      btn.disabled = false; btn.textContent = 'رجّع حسابي';
+      var code = (e && e.code) || '';
+      if (code === 'not_found') toast('الكود مش صح — راجع الحروف وجرّب تاني');
+      else if (code === 'invalid_code') toast('صيغة الكود مش صح — شوفه تاني');
+      else if (code === 'slow_down') toast('محاولات كتير — استنى شوية وجرّب');
+      else toast(errText(e));
+    });
+  }
+
+  function rotateRecovery(btn) {
+    if (btn) { btn.disabled = true; btn.textContent = 'بنجهّز…'; }
+    api('/recovery-code', { method: 'POST', body: {} }).then(function (d) {
+      if (btn) { btn.disabled = false; btn.textContent = 'كود استرجاع'; }
+      if (d && d.recovery_code) {
+        recCode = d.recovery_code;
+        recNote = 'ده كود جديد — الكود القديم بطّل شغاله.';
+        recBack = 'join';
+        screen = 'code';
+        render();
+      }
+    }).catch(function (e) {
+      if (btn) { btn.disabled = false; btn.textContent = 'كود استرجاع'; }
+      var code = (e && e.code) || '';
+      if (code === 'slow_down') toast('عملت كود جديد كذا مرة — استنى شوية');
+      else toast(errText(e));
+    });
   }
 
   function submitJoin(name, button) {
@@ -778,8 +895,16 @@
       draft.name = me.name;
       pendingAvatar = '';
       joinBusy = false;
-      toast(wasEditing ? 'اتحفظ' : 'أهلًا ' + me.name);
-      open(returnScreen || 'boards');
+      if (data.recovery_code) {
+        recCode = data.recovery_code;
+        recNote = 'دي أول وآخر مرة تظهر. صورها أو احفظها في مكان آمن.';
+        recBack = returnScreen || 'boards';
+        screen = 'code';
+        render();
+      } else {
+        toast(wasEditing ? 'اتحفظ' : 'أهلًا ' + me.name);
+        open(returnScreen || 'boards');
+      }
       /* لو حساب المجالس لسه من غير صورة وعندك صورة في حساب التطبيق، نرفعها له */
       if (!me.avatar) {
         var appAv = '';
