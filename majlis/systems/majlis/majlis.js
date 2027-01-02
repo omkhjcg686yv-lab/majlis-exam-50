@@ -507,7 +507,7 @@
     else if (screen === 'room') setHead(room ? room.title : 'الغرفة', true);
     else if (screen === 'post') setHead('منشور', true);
     else if (screen === 'join') setHead(me ? 'بياناتك' : 'حسابك', true);
-    else if (screen === 'khatma') setHead(isRamadanNow() ? 'ختمة رمضان' : 'ختمة القرآن', true);
+    else if (screen === 'khatma') setHead(khatmaIsRamadan() ? 'ختمة رمضان' : 'ختمة القرآن', true);
     else setHead('المجالس', false);
 
     if (screen === 'board') drawBoard();
@@ -911,11 +911,18 @@
     } catch (e) { return false; }
   }
 
+  /* اسم الختمة واسم الشهر لازم ييجوا من نفس المصدر:
+     لو السيرفر باعت الشهر، بنحكم عليه هو — مش على ساعة الجهاز. */
+  function khatmaIsRamadan() {
+    if (khatma && khatma.month) return /-09$/.test(String(khatma.month));
+    return isRamadanNow();
+  }
+
   function khatmaEntry() {
     var card = el('button', 'mj-khatma-entry');
     card.type = 'button';
     var main = el('span', 'mj-board-main');
-    var ram = isRamadanNow();
+    var ram = khatmaIsRamadan();
     main.appendChild(el('strong', 'mj-board-title', ram ? 'ختمة رمضان' : 'ختمة القرآن'));
     main.appendChild(el('small', 'mj-board-note',
       khatma ? monthLabel(khatma.month) + ' · ' + ar(khatma.done_count || 0) + ' من ' + ar(khatma.total || 30) + ' جزء خلصوا'
