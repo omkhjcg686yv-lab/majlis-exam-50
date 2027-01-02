@@ -176,7 +176,7 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
       <button class="set-row" type="button" data-set="notif">الإشعارات <span id="setNotif">—</span></button>
       <button class="set-row" type="button" data-set="install">تثبيت التطبيق <span id="setInstall">—</span></button>
       <button class="set-row" type="button" data-set="about">عن المنصة <span>›</span></button>
-      <div class="set-row static" id="verRow">إصدار المنصة <span id="verNum">v4.6</span></div>
+      <div class="set-row static" id="verRow">إصدار المنصة <span id="verNum">v4.7</span></div>
     </div>
   </section>
 
@@ -278,6 +278,7 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
         <strong id="readerName">—</strong>
         <small id="readerMeta">—</small>
       </div>
+      <button class="icon-btn hifz-btn" id="hifzBtn" type="button" aria-label="وضع الحفظ" aria-pressed="false">حفظ</button>
       <button class="icon-btn" id="favBtn" type="button" aria-label="أضف للمفضلة">☆</button>
       <button class="icon-btn" id="readerMore" type="button" aria-haspopup="true" aria-expanded="false" aria-label="خيارات تانية">⋯</button>
     </div>
@@ -288,6 +289,16 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
 
     <div class="bismillah" id="bismillah" hidden>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
 
+    <div class="hifz-bar" id="hifzBar" hidden>
+      <span class="hifz-count" id="hifzCount">—</span>
+      <div class="hifz-levels">
+        <button class="chip" type="button" data-lv="1">صناديق الكلمات</button>
+        <button class="chip" type="button" data-lv="2">نص الكلمات</button>
+        <button class="chip" type="button" data-lv="3">الآية كلها</button>
+      </div>
+      <button class="chip" id="hifzFirst" type="button">اكشف أول كلمة</button>
+      <button class="btn small ghost" id="hifzExit" type="button">اقفل</button>
+    </div>
     <article class="quran-text" id="quranText" aria-live="polite"></article>
 
     <div class="reader-actions" id="readerActions">
