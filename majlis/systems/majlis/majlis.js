@@ -526,11 +526,15 @@
   ];
 
   function onboardSeen() {
-    try { return localStorage.getItem('majlis:majalis:onboard') === '1'; } catch (e) { return true; }
+    try {
+      if (localStorage.getItem('majalis:majalis:onboard') === '1') return true;
+    } catch (e) { return true; }
+    return storeGet('onboard', 0) === 1;
   }
 
   function markOnboard() {
-    try { localStorage.setItem('majlis:majalis:onboard', '1'); } catch (e) {}
+    try { localStorage.setItem('majalis:majalis:onboard', '1'); } catch (e) {}
+    storeSet('onboard', 1);
   }
 
   function showOnboard() {
