@@ -7,6 +7,9 @@
 
   var API = 'https://majlis-al-qurra-production.up.railway.app/api/ai';
   var MIN = 3, MAX = 600;
+  // ⬇⬇ مفتاح القفل: اقلبها false وشاشة المساعد بتتقفل على طول من غير أي تعديل تاني
+  var AI_ENABLED = true;
+  var NOTE = 'الرد ده مولّد بالذكاء الاصطناعي ومش مرجع — راجع الآية أو الحديث جوه المنصة.';
   var root = null, ctxRef = null, busy = false, log = [];
 
   var SUGGEST = [
@@ -37,16 +40,36 @@
       .replace(/^#{1,6}\s*/gm, '')
       .replace(/`([^`]+)`/g, '$1')
       .replace(/^\s*[-*]\s+/gm, '• ')
+      .replace(/^\s+/gm, '')
       .trim();
   }
 
-  function addMsg(who, text) {
+  // السيرفر بيرجّع النقط مرصوصة في سطر واحد («… 1. … 2. …») — بنفصلها سطور
+  function lines(t) {
+    return String(t).replace(/\s+(?=[0-9\u0660-\u0669]{1,2}[.)]\s)/g, '\n');
+  }
+
+  // أرقام عربية زي باقي المنصة (بنسيب الأرقام اللي جوّه كلمة لاتينية)
+  function arNum(t) {
+    return String(t).replace(/([A-Za-z])?([0-9]+)([A-Za-z])?/g, function (m, a, d, b) {
+      if (a || b) return m;
+      return d.replace(/[0-9]/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'[+x]; });
+    });
+  }
+
+  function addMsg(who, text, withNote) {
     var wrap = document.createElement('div');
-    wrap.className = 'ai-msg ' + who;
+    wrap.className = 'ai-msg ' + who + (withNote ? ' has-note' : '');
     var b = document.createElement('div');
     b.className = 'ai-bubble';
     b.textContent = text;
     wrap.appendChild(b);
+    if (withNote) {
+      var n = document.createElement('div');
+      n.className = 'ai-note';
+      n.textContent = NOTE;
+      wrap.appendChild(n);
+    }
     root.querySelector('.ai-log').appendChild(wrap);
     root.querySelector('.ai-log').scrollTop = 1e6;
     log.push({ who: who, text: text });
@@ -86,7 +109,7 @@
       if (res.code === 429) { addMsg('bot', 'في طلبات كتير في وقت واحد — استنى دقيقة وجرّب تاني.'); return; }
       if (res.code === 400) { addMsg('bot', 'السؤال مش مقبول من السيرفر. جرّب تصيغه تاني.'); return; }
       if (!res.d || res.d.ok !== true || !a) { addMsg('bot', 'مش قادر أجاوب دلوقتي. جرّب تاني بعد شوية.'); return; }
-      addMsg('bot', cleanAnswer(String(a)));
+      addMsg('bot', arNum(lines(cleanAnswer(String(a)))), true);
     }).catch(function () {
       pending.remove();
       log.pop();
@@ -98,11 +121,21 @@
     });
   }
 
+  function closed(container) {
+    root.innerHTML =
+      '<div class="sys-head">' +
+        '<h1>عالم الذكاء</h1>' +
+      '</div>' +
+      '<p class="ai-off">المساعد مقفول دلوقتي لحد ما نراجع إجاباته.</p>';
+    container.appendChild(root);
+  }
+
   function mount(container, ctx) {
     ctxRef = ctx || {};
     busy = false; log = [];
     root = document.createElement('div');
     root.className = 'ai-wrap';
+    if (!AI_ENABLED) { closed(container); return; }
     root.innerHTML =
       '<div class="sys-head">' +
         '<h1>عالم الذكاء</h1>' +

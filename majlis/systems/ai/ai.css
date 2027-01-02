@@ -32,3 +32,6 @@
 }
 .ai-send[disabled] { opacity: .55; cursor: default; }
 .ai-status { margin: 8px 2px 0; font-size: 12.5px; color: var(--danger); min-height: 1em; }
+.ai-msg.bot.has-note { flex-wrap: wrap; }
+.ai-note { width: 100%; margin-top: 5px; padding-inline: 4px; font-size: 11.5px; line-height: 1.7; color: var(--muted); text-align: right; }
+.ai-off { padding: 18px 14px; font-size: 14.5px; line-height: 1.9; color: var(--ink); }
