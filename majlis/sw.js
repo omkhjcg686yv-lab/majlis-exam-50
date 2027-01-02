@@ -1,6 +1,6 @@
 /* مجلس القراء — service worker
    بيخلي التطبيق يفتح من غير نت، وبيحدّث الملفات الأساسية في الخلفية */
-var CACHE = 'majlis-v2_1g-202701020230';
+var CACHE = 'majlis-v2_1h-202701020245';
 var SHELL = ['./', './index.html', './app.js', './app2.js', './style.css', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -63,15 +63,17 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  // ملفات الكود: شبكة أولًا (عشان أي تحديث يوصل من أول فتحة) والكاش احتياطي
-  if (/\/(app\.js|style\.css|index\.html)$/.test(url.pathname) || url.pathname.slice(-1) === '/') {
+  // ملفات الكود: من الكاش أولًا (أسرع على الشبكات البطيئة)، وأي تحديث بيوصل
+  // برفع اسم CACHE في نفس دفعة النشر
+  if (/\/(app\.js|app2\.js|style\.css|index\.html)$/.test(url.pathname) || url.pathname.slice(-1) === '/') {
     e.respondWith(
-      fetch(req, { cache: 'no-store' }).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        return res;
-      }).catch(function () {
-        return caches.match(req, { ignoreSearch: true });
+      caches.match(req, { ignoreSearch: true }).then(function (hit) {
+        if (hit) return hit;
+        return fetch(req).then(function (res) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+          return res;
+        });
       })
     );
     return;
