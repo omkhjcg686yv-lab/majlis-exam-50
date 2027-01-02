@@ -685,7 +685,7 @@
     var editing = !!me;
     body.appendChild(el('p', 'mj-intro', editing
       ? 'غيّر اسمك أو صورتك. الاسم والصورة هما كل حاجة الناس هتشوفها.'
-      : 'اسم وصورة بس — مفيش إيميل ولا باسورد. الحساب بيتحفظ على الجهاز ده، وتقدر تغيّره في أي وقت.'));
+      : 'اسم وصورة بس — مفيش إيميل ولا باسورد. الحساب على الجهاز ده. لو مسحت بيانات المتصفح أو غيّرت الموبايل، هتحتاج تعمل حساب جديد.'));
 
     var form = el('div', 'mj-join');
     var avatar = avatarNode({ name: draft.name || '؟', avatar: pendingAvatar || (me && me.avatar) || '' }, 68);
@@ -711,6 +711,10 @@
     input.oninput = function () { draft.name = input.value; };
     form.appendChild(input);
 
+    if (editing) {
+      form.appendChild(el('small', 'mj-hint mj-hint-warn',
+        'الحساب مربوط بالجهاز ده — مفيش استرجاع لو مسحت بيانات المتصفح. الاسم والصورة بيتغيروا هنا في أي وقت.'));
+    }
     var save = el('button', 'mj-btn mj-btn-gold', editing ? 'حفظ' : 'ابدأ');
     save.type = 'button';
     save.onclick = function () { submitJoin(input.value, save); };
