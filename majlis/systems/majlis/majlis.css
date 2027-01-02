@@ -143,6 +143,11 @@
   font-size: 11.5px;
   color: var(--muted, #61736a);
 }
+.mj-account-code{display:block;margin-top:3px;font-size:11px;color:#8a6a24;line-height:1.6}
+.mj-account{flex-wrap:wrap}
+.mj-account-who{flex:1 1 calc(100% - 60px)}
+.mj-account-acts{flex:1 1 100%;display:flex;gap:8px;justify-content:flex-end;margin-top:8px;margin-right:0}
+.mj-rec-once{margin:6px 0 10px;font-size:.84rem;font-weight:800;color:#a2402a;line-height:1.7}
 
 /* ── الصور الرمزية ── */
 .mj-av {
@@ -178,6 +183,8 @@
 /* ── قائمة المجالس ── */
 .mj-boards { margin-top: 4px; }
 .mj-board {
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
   display: -webkit-box;
   display: -webkit-flex;
   display: flex;
@@ -213,6 +220,7 @@
   font-size: 12px;
   color: var(--muted, #61736a);
 }
+.mj-board-lib{flex:1 1 100%;margin-top:7px;padding-top:7px;border-top:1px dashed rgba(200,162,74,.45);font-size:.78rem;font-weight:700;color:#8a6a24;cursor:pointer}
 .mj-board-count {
   -webkit-flex: none;
   flex: none;
@@ -652,6 +660,11 @@
 .mj-kh-cell.done .mj-kh-num{color:#2f6b45}
 .mj-kh-mine{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;padding:12px;border-radius:14px;background:#fdf3d9;border:1px solid rgba(200,162,74,.45)}
 .mj-kh-mine strong{flex:1 1 100%;font-size:.9rem;color:#5b4614}
+.mj-kh-mine small{flex:1 1 100%;display:block;font-size:.8rem;color:#6b5620;line-height:1.7}
+.mj-kh-mine small.mj-lose-cert{font-weight:800;color:#a2402a;margin-top:2px}
+.mj-kh-last{display:block;margin:12px 0;padding:11px 13px;border-radius:12px;background:#fdf3d9;border:1px solid rgba(200,162,74,.5)}
+.mj-kh-last strong{display:block;font-size:.86rem;color:#5b4614;line-height:1.7}
+.mj-kh-last small{display:block;margin-top:3px;font-size:.76rem;color:#7b6a3a;line-height:1.7}
 .mj-kh-cert{position:relative;margin:14px 0 18px;padding:20px 18px 22px;border-radius:18px;border:1px solid #b8903a;background:linear-gradient(180deg,#fffdf6,#f8f0dc);text-align:center;box-shadow:0 8px 22px rgba(47,74,60,.10)}
 .mj-kh-cert::before{content:"";position:absolute;inset:6px;border:1px solid rgba(184,144,58,.45);border-radius:13px;pointer-events:none}
 .mj-kh-cert-mark{display:block;font-size:.66rem;letter-spacing:.16em;color:#8a6a24;margin-bottom:10px}
@@ -719,5 +732,12 @@
 .mj-link-btn{background:none;border:0;color:var(--muted,#61736a);font:inherit;font-size:.82rem;text-decoration:underline;padding:10px 4px;cursor:pointer}
 .mj-rec-input{direction:ltr;text-align:center;letter-spacing:.12em;font-family:ui-monospace,Menlo,Consolas,monospace}
 :root[data-theme="night"] .mj-rec-code{color:#f3e6c2;background:rgba(200,162,74,.12)}
+.mj-intro-note{margin:-6px 0 12px;font-size:.8rem;color:#6b7a6f;line-height:1.7}
+.mj-room-prompt{margin:10px 0 12px;padding:11px 13px;border-radius:12px;background:#f7f3e6;border:1px dashed rgba(200,162,74,.55)}
+.mj-room-prompt strong{display:block;font-size:.86rem;color:#3d5747;line-height:1.7}
+.mj-room-prompt small{display:block;margin-top:4px;font-size:.78rem;color:#6b7a6f;line-height:1.7}
+.mj-new-pill{display:block;width:100%;margin:4px 0 10px;padding:9px 12px;border-radius:999px;border:1px solid rgba(200,162,74,.55);background:#fdf3d9;color:#5b4614;font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+.mj-new-pill:active{transform:scale(.99)}
+.mj-new-dot{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;background:#2f4a3c;color:#f6efd9;font-size:.68rem;font-weight:700}
 .mj-older-btn{display:block;width:100%;margin:4px 0 10px;padding:9px 12px;background:var(--card,#fffdf7);border:1px dashed var(--line,#e2d8c1);border-radius:12px;color:var(--muted,#61736a);font:inherit;font-size:.8rem;cursor:pointer}
 :root[data-theme="night"] .mj-older-btn{background:var(--card);border-color:var(--line);color:var(--muted)}

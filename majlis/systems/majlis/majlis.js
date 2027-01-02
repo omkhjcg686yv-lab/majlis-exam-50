@@ -150,6 +150,73 @@
     try { storeSet(reactStoreKey(), EX.mine || {}); } catch (e) {}
   }
 
+  /* ── مسودات محفوظة على الجهاز + طابور إرسال ─────────────────────────
+     الرد بيتحفظ وهو مكتوب، ولو الإرسال فشل بيفضل في طابور وبيتبعت لوحده
+     بنفس client_id (السيرفر بيرجّع نفس الرد بدل ما يعمل واحد جديد). */
+  function draftSet(k, v) { try { storeSet('draft:' + k, v || ''); } catch (e) {} }
+  function draftGet(k) { try { return storeGet('draft:' + k, '') || ''; } catch (e) { return ''; } }
+  function outqLoad() { try { var q = storeGet('outq', []); return (q && q.length ? q : []); } catch (e) { return []; } }
+  function outqSave(q) { try { storeSet('outq', (q || []).slice(0, 8)); } catch (e) {} }
+  function outqAdd(it) {
+    var q = outqLoad();
+    for (var i = 0; i < q.length; i++) { if (q[i].cid === it.cid) return; }
+    q.push(it); outqSave(q);
+  }
+  function outqDel(cid) { outqSave(outqLoad().filter(function (x) { return x.cid !== cid; })); }
+  var outqTimer = null;
+  function outqRun() {
+    var q = outqLoad();
+    if (!q.length) { if (outqTimer) { clearInterval(outqTimer); outqTimer = null; } return; }
+    if (!token) return;
+    EX.outBusy = EX.outBusy || {};
+    q.forEach(function (it) {
+      if (!it || it.k !== 'reply' || !it.msg) return;
+      if (EX.outBusy[it.cid]) return;          /* مش بنبعت نفس العنصر مرتين وهو في الطريق */
+      EX.outBusy[it.cid] = true;
+      fetch(HOST + '/api/community/messages/' + it.msg + '/reply', {
+        method: 'POST', cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ text: it.text, room: it.room, client_id: it.cid })
+      }).then(function (r) {
+        EX.outBusy[it.cid] = false;
+        if (r.status === 200 || r.status === 201) {
+          outqDel(it.cid);
+          draftSet('reply:' + it.room + ':' + it.msg, '');
+          if (screen === 'room' && room && String(room.id) === String(it.room)) { EX.rSince = ''; exSync(true); }
+          toast('الرد اللي كان مستني النت اتبعت');
+        }
+      }).catch(function () { EX.outBusy[it.cid] = false; });
+    });
+  }
+  function outqKick() {
+    if (!outqLoad().length) return;
+    outqRun();
+    if (!outqTimer) outqTimer = setInterval(function () { outqRun(); }, 20000);
+  }
+
+  /* ── الردود الجديدة اللي لسه محدش شافها ─────────────────────────── */
+  function seenGet(rid) { try { return Number(storeGet('seen:' + rid, 0)) || 0; } catch (e) { return 0; } }
+  function seenSet(rid, v) { try { storeSet('seen:' + rid, Number(v) || 0); } catch (e) {} }
+  function exNewInfo() {
+    var rid = (room && room.id) || 'general';
+    var seen = seenGet(rid);
+    var count = 0, maxId = 0, firstRid = '', onMe = false;
+    var mineId = exMeId();
+    var mineMsg = {};
+    (msgs || []).forEach(function (m) { if (m && (m.mine || (mineId && m.author && String(m.author.id) === mineId))) mineMsg[String(m.id)] = 1; });
+    Object.keys(EX.replies || {}).forEach(function (mid) {
+      (EX.replies[mid] || []).forEach(function (r) {
+        if (!r || Number(r.id) <= seen) return;
+        if (mineId && r.author && String(r.author.id) === mineId) return;
+        count++;
+        if (Number(r.id) > maxId) maxId = Number(r.id);
+        if (!firstRid || Number(r.id) < Number(firstRid)) firstRid = String(r.id);
+        if (mineMsg[mid]) onMe = true;
+      });
+    });
+    return { count: count, maxId: maxId, firstRid: firstRid, onMe: onMe };
+  }
+
   function exReact(id, emo) {
     if (!token) { toast('اعمل حساب عشان تتفاعل'); open('join'); return; }
     /* التفاعل تبديل ومالوش idempotency: دوسة مكررة بسرعة = بيتشال. بنقفل الطلب لحد ما يرد. */
@@ -225,13 +292,16 @@
     inp.maxLength = 300;              // السيرفر بيقص عند ٣٠٠ بصمت — فبنمنع الزيادة من الأول
     inp.className = 'mj-input mj-reply-input';
     inp.placeholder = 'رد على ' + ((m.author && m.author.name) || 'الرسالة') + '\u2026';
+    var dKey = 'reply:' + (room ? room.id : 'general') + ':' + m.id;
+    var saved = draftGet(dKey);
+    if (saved) inp.value = saved;
     var counter = el('small', 'mj-char-count', '');
     var paintCount = function () {
       var n = String(inp.value || '').length;
       counter.textContent = n >= 240 ? ar(n) + ' / ٣٠٠' : '';
       counter.classList.toggle('is-near', n >= 280);
     };
-    inp.oninput = function () { paintCount(); noteActivity(); };
+    inp.oninput = function () { paintCount(); noteActivity(); draftSet(dKey, inp.value); };
     var ok = el('button', 'mj-btn mj-btn-sm', 'ابعت');
     ok.type = 'button';
     ok.onclick = function () {
@@ -239,11 +309,21 @@
       if (!t) return;
       ok.disabled = true; ok.textContent = 'بيبعت\u2026';
       var cid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      draftSet(dKey, t);
       exCall('replies', '/messages/' + m.id + '/reply', { room: room.id, text: t, client_id: cid }, function (j) {
         ok.disabled = false; ok.textContent = 'ابعت';
-        if (!j) { toast('الرد مش راضي يبعت \u2014 جرّب تاني'); return; }
+        if (!j) {
+          /* النص مبيضيعش: بنحفظه وبنحطه في طابور، والسيرفر بيمنع التكرار بالـclient_id */
+          outqAdd({ k: 'reply', room: (room ? room.id : 'general'), msg: m.id, text: t, cid: cid, t: Date.now() });
+          outqKick();
+          toast('مش قادر أبعت دلوقتي \u2014 النص محفوظ وهيتابع لوحده');
+          return;
+        }
+        outqDel(cid);
+        draftSet(dKey, '');
         if (f.parentNode) f.parentNode.removeChild(f);
         toast('الرد اتبعت');
+        try { if (j.reply && j.reply.id) seenSet(room.id, j.reply.id); } catch (e1) {}
         EX.rSince = '';
         EX.replies = {};
         exSync(true);
@@ -280,6 +360,7 @@
       wrap.appendChild(rb);
       (EX.replies[mid] || []).forEach(function (r) {
         var line = el('div', 'mj-reply');
+        try { line.setAttribute('data-rid', String(r.id)); } catch (e0) {}
         line.appendChild(el('strong', '', ((r.author && r.author.name) || 'عضو') + ': '));
         line.appendChild(el('span', '', String(r.text || '')));
         var myId = exMeId();
@@ -300,6 +381,7 @@
   var token = '', me = null;
   var screen = 'boards';
   var khatma = null, khatmaErr = null, khatmaLoading = false, cert = null, certMonths = null;
+  var khClosedInfo = null;   /* جزء من شهر سابق لسه مخلصش — بنفضل نقوله طول الجلسة */
   var recCode = '', recNote = '', recBack = 'boards';
   var boards = null, boardsErr = null, boardsLoading = false;
   var board = null, posts = [], postsLoaded = false, postsErr = null, postsLoading = false;
@@ -659,6 +741,9 @@
   function drawBoards() {
     body.appendChild(el('p', 'mj-intro',
       'مجالس المنصة: اكتب في المجلس اللي يناسبك، علّق على اللي بيعجبك، واسأل. اللي بتكتبه بيوصل لكل اللي فاتح المنصة.'));
+    /* المجالس للنقاش، والمحتوى نفسه في المكتبة — الفرق ده لازم يبان عشان حد ميفتكرش إن الحديث فاضي */
+    body.appendChild(el('p', 'mj-intro-note',
+      'المجالس هنا للنقاش. القرآن كامل والأحاديث نفسها في «المكتبة».'));
     body.appendChild(accountRow());
 
     /* السيرفر واقع أو بطّل يرد: رسالة واحدة للشاشة كلها، مش رسالة للمجالس
@@ -676,7 +761,18 @@
       main.appendChild(el('strong', 'mj-board-title', b.title));
       main.appendChild(el('small', 'mj-board-note', b.note));
       item.appendChild(main);
-      item.appendChild(el('span', 'mj-board-count', b.posts ? ar(b.posts) + ' منشور' : 'لسه فاضي'));
+      item.appendChild(el('span', 'mj-board-count', b.posts ? ar(b.posts) + (b.posts === 1 ? ' منشور' : ' منشور') : 'مفيش نقاش لسه'));
+      /* المجالس دي نقاش — والمحتوى نفسه في المكتبة، فبنحط الطريق في نفس الكارت */
+      var libRoute = { quran: '#/quran', hadith: '#/hadith' }[b.id];
+      if (libRoute) {
+        var lib = el('span', 'mj-board-lib', 'المكتبة ←');
+        lib.onclick = function (ev) {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          if (ev && ev.preventDefault) ev.preventDefault();
+          location.hash = libRoute;
+        };
+        item.appendChild(lib);
+      }
       item.onclick = function () { openBoard(b); };
       list.appendChild(item);
     });
@@ -689,6 +785,27 @@
     boards = null; boardsErr = null; rooms = null; roomsErr = null;
     loadBoards();
     loadRooms();
+  }
+
+  /* علامة «ردود جديدة» على كارت الغرفة — بتتأكد مرة كل دقيقة بالكتير */
+  function roomNewChip(card, r) {
+    var seen = seenGet(r.id);
+    if (!seen) return;
+    var cache = (EX.boardNew || {})[r.id];
+    if (cache && Date.now() - cache.at < 60000) {
+      if (cache.n > 0) card.appendChild(el('span', 'mj-new-dot', 'ردود جديدة'));
+      return;
+    }
+    fetch(HOST + '/api/community/rooms/' + r.id + '/replies?tail=1&limit=1', { cache: 'no-store' })
+      .then(function (x) { return x.json(); })
+      .then(function (j) {
+        var arr = (j && j.replies) || [];
+        var last = arr.length ? Number(arr[arr.length - 1].id) : 0;
+        var n = last > seen ? 1 : 0;
+        EX.boardNew = EX.boardNew || {};
+        EX.boardNew[r.id] = { at: Date.now(), n: n };
+        if (n && card && card.parentNode) card.appendChild(el('span', 'mj-new-dot', 'ردود جديدة'));
+      }).catch(function () {});
   }
 
   function roomsCard() {
@@ -708,7 +825,7 @@
     var r = rooms[0];
     var top = el('span', 'mj-room-top');
     top.appendChild(el('strong', 'mj-room-title', r.title));
-    var count = 'لسه فاضي';
+    var count = 'مفيش رسايل لسه';
     if (r.messages === 1) count = 'رسالة واحدة';
     else if (r.messages > 1) count = ar(r.messages) + ' رسايل';
     top.appendChild(el('span', 'mj-room-count', count));
@@ -716,6 +833,7 @@
     var last = r.last;
     card.appendChild(el('p', 'mj-room-last', last ? (last.name + ': ' + last.text) : r.note));
     card.appendChild(el('span', 'mj-room-go', 'ادخل الغرفة ←'));
+    roomNewChip(card, r);
     card.onclick = function () { openRoom(r); };
     return card;
   }
@@ -726,11 +844,19 @@
       var who = el('div', 'mj-account-who');
       who.appendChild(el('strong', 'mj-account-name', me.name));
       who.appendChild(el('small', 'mj-account-hint', 'حسابك محفوظ على الجهاز'));
+      var cAt = codeAtGet();
+      who.appendChild(el('small', 'mj-account-code', cAt ? ('آخر مرة عملت كود: ' + fmtWhen(cAt)) : 'لسه معملتش كود من الجهاز ده'));
       row.appendChild(who);
+      var acts = el('div', 'mj-account-acts');
       var edit = el('button', 'mj-btn mj-btn-ghost', 'تعديل');
       edit.type = 'button';
       edit.onclick = function () { returnScreen = screen; pendingAvatar = ''; open('join'); };
-      row.appendChild(edit);
+      acts.appendChild(edit);
+      var newCode = el('button', 'mj-btn mj-btn-ghost', 'كود جديد');
+      newCode.type = 'button';
+      newCode.onclick = function () { rotateRecovery(newCode); };
+      acts.appendChild(newCode);
+      row.appendChild(acts);
     } else if (!me && token) {
       var who3 = el('div', 'mj-account-who');
       who3.appendChild(el('strong', 'mj-account-name', 'بيتحقق من حسابك…'));
@@ -807,6 +933,42 @@
   }
 
   /* ===== كود استرجاع الحساب ===== */
+  function codeAtGet() { try { return Number(storeGet('codeAt', 0)) || 0; } catch (e) { return 0; } }
+  function codeAtSet() { try { storeSet('codeAt', Date.now()); } catch (e) {} }
+  function fmtWhen(ts) {
+    if (!ts) return '';
+    try {
+      var d = new Date(ts);
+      var days = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+      var months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      var hh = d.getHours(), mm = d.getMinutes();
+      var ap = hh < 12 ? 'ص' : 'م';
+      var h12 = hh % 12; if (h12 === 0) h12 = 12;
+      return days[d.getDay()] + ' ' + ar(d.getDate()) + ' ' + months[d.getMonth()] + ' ' + ar(d.getFullYear()) + ' — ' + ar(h12) + ':' + (mm < 10 ? '٠' : '') + ar(mm) + ' ' + ap;
+    } catch (e) { return ''; }
+  }
+  /* نزّل الكود كملف نصي — عشان يتحفظ بره التطبيق */
+  function saveCodeFile(code) {
+    if (!code) return;
+    var when = fmtWhen(Date.now());
+    var txt = 'مجلس القراء — كود استرجاع حسابك\n\n'
+      + 'الكود: ' + code + '\n'
+      + 'تاريخ الإنشاء: ' + when + '\n\n'
+      + 'ده مفتاح حسابك. متحتاجوش إلا لو مسحت التطبيق أو غيّرت الموبايل — ساعتها بترجّع حسابك بيه.\n'
+      + 'متحطهوش في مكان حد يشوفه، ولو حسيت إن حد عرفه اعمل كود جديد من «بياناتك».\n';
+    try {
+      var blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'majlis-recovery-' + String(code).replace(/[^A-Za-z0-9]/g, '') + '.txt';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+      toast('اتحفظ ملف الكود على جهازك');
+    } catch (e) { toast('مش قادر أنزّل الملف — انسخ الكود بزرار «انسخه»'); }
+  }
+
   function copyText(t) {
     var done = function () { toast('اتنسخ'); };
     try {
@@ -819,15 +981,21 @@
   }
 
   function drawCode() {
+    if (recCode) codeAtSet();
     var wrap = el('div', 'mj-rec');
     wrap.appendChild(el('p', 'mj-intro', recNote || 'الكود ده بيظهر مرة واحدة بس.'));
     var box = el('div', 'mj-rec-code');
     box.textContent = recCode || '';
     wrap.appendChild(box);
+    wrap.appendChild(el('p', 'mj-rec-once', 'الكود ده مش هيظهر تاني — احفظه دلوقتي.'));
     var copy = el('button', 'mj-btn mj-btn-gold', 'انسخه');
     copy.type = 'button';
     copy.onclick = function () { copyText(recCode || ''); };
     wrap.appendChild(copy);
+    var save = el('button', 'mj-btn mj-btn-gold', 'احفظ نسختي');
+    save.type = 'button';
+    save.onclick = function () { saveCodeFile(recCode || ''); };
+    wrap.appendChild(save);
     var done = el('button', 'mj-btn mj-btn-ghost', 'حفظته — كمّل');
     done.type = 'button';
     done.onclick = function () { recCode = ''; recNote = ''; open(recBack || 'boards'); };
@@ -893,7 +1061,8 @@
       if (d && d.recovery_code) {
         recCode = d.recovery_code;
         recNote = 'ده كود جديد — الكود القديم بطّل شغاله.';
-        recBack = 'join';
+        /* نرجّعه للمكان اللي طلب منه: من «بياناتك» في الرئيسية، مش لشاشة التعديل */
+        recBack = (screen === 'join') ? 'join' : 'boards';
         screen = 'code';
         render();
       }
@@ -1090,6 +1259,12 @@
     return HIJRI_MONTHS[mo - 1] + ' ' + ar(y);
   }
 
+  /* آخر جزء كان مع المستخدم في الشهر اللي فات — محفوظ على الجهاز.
+     السيرفر بيرجّع أجزاء الشهر الحالي بس، فده مصدرنا الوحيد للتذكير. */
+  function khStateKey() { return 'khState:' + ((me && me.id) || 'me'); }
+  function khStateGet() { try { return storeGet(khStateKey(), null); } catch (e) { return null; } }
+  function khStateSet(v) { try { storeSet(khStateKey(), v || null); } catch (e) {} }
+
   /* إحنا في رمضان؟ (الشهر الهجري ٩) */
   function isRamadanNow() {
     try {
@@ -1197,6 +1372,18 @@
     }
 
     var mine = myJuz();
+    /* الشهر اتغيّر ومعاك جزء لسه مخلصتوش؟ نقول له الحقيقة: الشهر خلص والجزء اتقفل */
+    var prev = khStateGet();
+    if (!khClosedInfo && prev && prev.m && khatma && khatma.month && prev.m !== khatma.month && prev.juz && !prev.done) {
+      khClosedInfo = { m: prev.m, juz: prev.juz };
+    }
+    if (khClosedInfo) {
+      var closedNote = el('div', 'mj-kh-last');
+      closedNote.appendChild(el('strong', '', 'الشهر اللي فات (' + monthLabel(khClosedInfo.m) + ') كان معاك الجزء ' + ar(khClosedInfo.juz) + ' ولسه مخلصتوش.'));
+      closedNote.appendChild(el('small', '', 'الشهر ده بدأ، والجزء القديم اتقفل — خد جزء جديد لو عايز.'));
+      body.appendChild(closedNote);
+    }
+    khStateSet({ m: (khatma && khatma.month) || '', juz: mine ? mine.juz : 0, done: mine ? !!mine.done : false, at: Date.now() });
     if (cert) body.appendChild(certNode());
     var grid = el('div', 'mj-kh-grid');
     for (var n = 1; n <= (khatma.total || 30); n++) {
@@ -1284,6 +1471,7 @@
     }
     if (btn) { btn.disabled = true; }
     api('/khatma/take', { method: 'POST', body: { juz: juz } }).then(function () {
+      khClosedInfo = null;   /* خد جزء جديد — مفيش داعي نفضل نذكّره بالقديم */
       toast('الجزء ' + ar(juz) + ' بقى ليك — ربنا يوفقك');
       loadKhatma();
     }).catch(function (e) {
@@ -1312,7 +1500,11 @@
       if (btn) {
         btn.dataset.armed = '1';
         var old = btn.innerHTML;
-        btn.innerHTML = '<strong>هترجع الجزء ده للكل — متأكد؟</strong><small>دوس تاني</small>';
+        var mj = myJuz();
+        var loseCert = !!(mj && mj.done);
+        btn.innerHTML = '<strong>هترجع الجزء ده للكل — متأكد؟</strong>' +
+          (loseCert ? '<small class="mj-lose-cert">هتخسر شهادة الجزء ده</small>' : '') +
+          '<small>دوس تاني</small>';
         setTimeout(function () { if (btn && btn.dataset.armed === '1') { btn.dataset.armed = ''; btn.innerHTML = old; } }, 4000);
       }
       return;
@@ -1373,6 +1565,15 @@
     var nEl0 = el('small', 'mj-online-names', (EX.names || []).join('، '));
     nEl0.id = 'mjOnlineNames';
     body.appendChild(nEl0);
+    /* غرفة هادية: بنقول له يعمل إيه بدل ما يقع في فراغ */
+    var replyCount = 0;
+    Object.keys(EX.replies || {}).forEach(function (k) { replyCount += (EX.replies[k] || []).length; });
+    if ((msgs || []).length <= 2 && replyCount === 0) {
+      var quiet = el('div', 'mj-room-prompt');
+      quiet.appendChild(el('strong', '', 'الغرفة دي لكل اللي فاتح المنصة — ولسه هادية.'));
+      quiet.appendChild(el('small', '', 'ابدأ بسطر بسيط: «أهلاً»، أو آية بتحبها، أو سؤال في بالك.'));
+      body.appendChild(quiet);
+    }
     chatWrap = el('div', 'mj-chat');
     body.appendChild(chatWrap);
     renderRoomMessages();
@@ -1384,7 +1585,10 @@
       chatInput.className = 'mj-input mj-chat-input';
       chatInput.maxLength = 400;
       chatInput.placeholder = 'اكتب رسالة…';
-      chatInput.oninput = function () { noteActivity(); };
+      var cKey = 'msg:' + (room ? room.id : 'general');
+      var cSaved = draftGet(cKey);
+      if (cSaved) chatInput.value = cSaved;
+      chatInput.oninput = function () { noteActivity(); draftSet(cKey, chatInput.value); };
       chatInput.onkeydown = function (e) {
         if (e && e.key === 'Enter') {
           e.preventDefault();
@@ -1404,7 +1608,7 @@
       updateHint();
     } else {
       var invite = el('div', 'mj-invite');
-      invite.appendChild(el('p', 'mj-invite-text', 'عشان تتكلم في الغرفة، اعمل حساب باسم وصورة.'));
+      invite.appendChild(el('p', 'mj-invite-text', 'القراءة من غير حساب خالص. عشان تكتب، محتاج اسم وصورة بس — مفيش إيميل ولا باسورد.'));
       var joinBtn = el('button', 'mj-btn mj-btn-gold', 'اعمل حساب');
       joinBtn.type = 'button';
       joinBtn.onclick = function () {
@@ -1427,6 +1631,18 @@
     if (!msgs.length) {
       chatWrap.appendChild(stateBox(msgLoading ? 'بيحمّل الرسايل…' : 'مفيش رسايل لسه — ابدأ الكلام.', null));
       return;
+    }
+    var ni = exNewInfo();
+    if (ni.count > 0) {
+      var pill = el('button', 'mj-new-pill', 'فيه ' + ar(ni.count) + (ni.count === 1 ? ' رد جديد' : ' ردود جديدة') + (ni.onMe ? ' \u2014 منهم رد عليك' : ''));
+      pill.type = 'button';
+      pill.onclick = function () {
+        seenSet(room.id, ni.maxId);
+        renderRoomMessages();
+        var t = ni.firstRid ? chatWrap.querySelector('[data-rid="' + ni.firstRid + '"]') : null;
+        if (t) { try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e3) { t.scrollIntoView(); } }
+      };
+      chatWrap.appendChild(pill);
     }
     if (EX.hasOlder) {
       var older = el('button', 'mj-older-btn', 'شوف ردود أقدم');
@@ -1644,6 +1860,7 @@
     api('/rooms/' + room.id + '/messages', { method: 'POST', body: { text: text } }).then(function (data) {
       if (button) { button.disabled = false; button.textContent = 'ابعت'; }
       if (chatInput) chatInput.value = '';
+      draftSet('msg:' + (room ? room.id : 'general'), '');
       var m = data.message;
       if (!seenMsg[m.id]) { seenMsg[m.id] = 1; msgs.push(m); }
       if (m.id > msgCursor) msgCursor = m.id;
@@ -1655,8 +1872,10 @@
       }
     }).catch(function (err) {
       if (button) { button.disabled = false; button.textContent = 'ابعت'; }
-      toast(errText(err));
-      if (err.code === 'unauthorized') open('join');
+      if (err && err.code === 'unauthorized') { open('join'); return; }
+      /* الرسالة مش idempotent (مفيش client_id ليها) — فمش بنعيدها لوحدنا، بس النص بيفضل محفوظ */
+      draftSet('msg:' + (room ? room.id : 'general'), text);
+      toast('مش قادر أبعت دلوقتي \u2014 النص محفوظ، دوس ابعت تاني');
     });
   }
 
@@ -2013,6 +2232,9 @@
       document.addEventListener('pagehide', onPageHide);
       document.addEventListener('pageshow', onPageShow);
     }
+    if (window.addEventListener) window.addEventListener('online', outqKick);
+    outqKick();
+    khClosedInfo = null;
     screen = 'boards';
 
     root = document.createElement('div');
