@@ -236,7 +236,7 @@
   var root = null, ctx = null, body = null, titleEl = null, backBtn = null, refreshBtn = null;
   var token = '', me = null;
   var screen = 'boards';
-  var khatma = null, khatmaErr = null, khatmaLoading = false, cert = null;
+  var khatma = null, khatmaErr = null, khatmaLoading = false, cert = null, certMonths = null;
   var boards = null, boardsErr = null, boardsLoading = false;
   var board = null, posts = [], postsLoaded = false, postsErr = null, postsLoading = false;
   var hasMore = false, nextBefore = 0;
@@ -938,7 +938,7 @@
   }
 
   function openKhatma() {
-    screen = 'khatma'; cert = null; khatmaErr = null;
+    screen = 'khatma'; cert = null; khatmaErr = null; certMonths = null;
     render(); loadKhatma();
   }
 
@@ -952,7 +952,17 @@
     }).then(function () {
       khatmaLoading = false;
       if (screen === 'khatma') render();
+      loadCertMonths();
     });
+  }
+
+  /* شهور فيها أجزاء أنا خلّصتها — عشان الشهادات القديمة تبقى ليها طريق */
+  function loadCertMonths() {
+    if (!token) return;
+    api('/khatma/months').then(function (d) {
+      certMonths = (d && d.months) || [];
+      if (screen === 'khatma') render();
+    }).catch(function () { certMonths = null; });
   }
 
   function myJuz() {
@@ -1055,6 +1065,21 @@
       body.appendChild(box);
     }
 
+    /* شهادات الشهور اللي فاتت — بتظهر بس لو فيه أكتر من شهر */
+    if (certMonths && certMonths.length > 1) {
+      var cms = el('div', 'mj-kh-certs');
+      cms.appendChild(el('strong', 'mj-kh-certs-t', 'شهاداتك'));
+      certMonths.forEach(function (m) {
+        var row = el('button', 'mj-kh-cert-row');
+        row.type = 'button';
+        row.appendChild(el('span', 'mj-kh-cert-m', monthLabel(m.month)));
+        row.appendChild(el('small', 'mj-kh-cert-n', ar(m.done_count || 1) + ' جزء خلّصته'));
+        row.onclick = function () { loadCert(null, m.month); };
+        cms.appendChild(row);
+      });
+      body.appendChild(cms);
+    }
+
   }
 
   function takeJuz(juz, btn) {
@@ -1091,9 +1116,9 @@
     });
   }
 
-  function loadCert(btn) {
+  function loadCert(btn, month) {
     if (btn) { btn.disabled = true; btn.textContent = 'بنجهّز…'; }
-    api('/khatma/certificate').then(function (d) {
+    api('/khatma/certificate' + (month ? '?month=' + encodeURIComponent(month) : '')).then(function (d) {
       cert = d;
       if (screen === 'khatma') {
         render();
