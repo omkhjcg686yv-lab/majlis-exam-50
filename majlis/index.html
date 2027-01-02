@@ -175,7 +175,7 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
       <button class="set-row" type="button" data-set="notif">الإشعارات <span id="setNotif">—</span></button>
       <button class="set-row" type="button" data-set="install">تثبيت التطبيق <span id="setInstall">—</span></button>
       <button class="set-row" type="button" data-set="about">عن المنصة <span>›</span></button>
-      <div class="set-row static" id="verRow">إصدار المنصة <span id="verNum">v4.0</span></div>
+      <div class="set-row static" id="verRow">إصدار المنصة <span id="verNum">v4.1</span></div>
     </div>
   </section>
 
@@ -430,10 +430,30 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
   </section>
 
   <!-- المكتبة -->
+  <section class="view" id="view-imsakiya" hidden>
+    <div class="ims-head">
+      <button class="icon-btn back" id="imsBack" type="button" aria-label="رجوع">→</button>
+      <div class="ims-title">
+        <strong>إمساكية رمضان</strong>
+        <small id="imsSub">—</small>
+      </div>
+    </div>
+    <div class="ims-next" id="imsNext">
+      <small id="imsNextLabel">باقي</small>
+      <strong id="imsNextTime">—</strong>
+      <small id="imsNextName">—</small>
+    </div>
+    <ul class="ims-list" id="imsList"></ul>
+    <p class="ims-note" id="imsNote"></p>
+  </section>
+
   <section class="view" id="view-library" hidden>
     <details class="acc" open>
     <summary>أدوات <small>مسبحة · قبلة · تاريخ</small></summary>
     <div class="tools-grid" id="toolsGrid">
+      <button class="tool-card" type="button" data-tool="imsakiya">
+        <span class="tool-ico">☾</span><strong>إمساكية رمضان</strong><small>إمساك · فجر · مغرب</small>
+      </button>
       <button class="tool-card" type="button" data-tool="tasbih">
         <span class="tool-ico">◎</span><strong>المسبحة</strong><small>عدّ التسبيح</small>
       </button>
