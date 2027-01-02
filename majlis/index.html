@@ -175,7 +175,7 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
       <button class="set-row" type="button" data-set="notif">الإشعارات <span id="setNotif">—</span></button>
       <button class="set-row" type="button" data-set="install">تثبيت التطبيق <span id="setInstall">—</span></button>
       <button class="set-row" type="button" data-set="about">عن المنصة <span>›</span></button>
-      <div class="set-row static" id="verRow">إصدار المنصة <span id="verNum">v4.3</span></div>
+      <div class="set-row static" id="verRow">إصدار المنصة <span id="verNum">v4.4</span></div>
     </div>
   </section>
 
@@ -430,6 +430,17 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
   </section>
 
   <!-- المكتبة -->
+  <section class="view" id="view-khatma" hidden>
+    <div class="ims-head">
+      <button class="icon-btn back" id="khBack" type="button" aria-label="رجوع">→</button>
+      <div class="ims-title">
+        <strong>ختمة المنصة</strong>
+        <small id="khSub">٣٠ جزء — كل واحد ياخد جزء</small>
+      </div>
+    </div>
+    <div id="khBody"></div>
+  </section>
+
   <section class="view" id="view-ramadan" hidden>
     <div class="ims-head">
       <button class="icon-btn back" id="ramBack" type="button" aria-label="رجوع">→</button>
@@ -462,6 +473,9 @@ try{var _lg=!window.CSS||!CSS.supports||!CSS.supports('display','grid');if(!_lg)
     <details class="acc" open>
     <summary>أدوات <small>مسبحة · قبلة · تاريخ</small></summary>
     <div class="tools-grid" id="toolsGrid">
+      <button class="tool-card" type="button" data-tool="platformKhatma">
+        <span class="tool-ico">✦</span><strong>ختمة المنصة</strong><small>٣٠ جزء بين كل الأعضاء</small>
+      </button>
       <button class="tool-card" type="button" data-tool="imsakiya">
         <span class="tool-ico">☾</span><strong>إمساكية رمضان</strong><small>إمساك · فجر · مغرب</small>
       </button>
